@@ -1,5 +1,5 @@
 import { useEffect, useId, useImperativeHandle, useRef } from 'react'
-import { AlertCircle, CalendarDays, CheckCircle2, Info, LoaderCircle, Search, X } from './icons'
+import { AlertCircle, CalendarDays, CheckCircle2, Info, LoaderCircle, Search, X } from './icons.js'
 import { animateOverlay, cancelOverlayMotion } from './motion.js'
 import './motion.css'
 

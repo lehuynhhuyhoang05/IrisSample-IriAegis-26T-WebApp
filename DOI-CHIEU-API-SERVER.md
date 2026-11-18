@@ -56,44 +56,44 @@ Với path trùng, công cụ giữ cả hai định nghĩa để kiểm tra. C�
 
 | Method + endpoint | API mô tả | Tham số / trường gửi | Frontend |
 |---|---|---|---|
-| `GET /health` | implemented | Không có body/query riêng | Kết nối → Kiểm tra kết nối — [source](src/server/Auth.jsx) |
-| `POST /auth/login` | implemented | `email`, `username`, `password` | Đăng nhập bằng email hoặc mã — [source](src/server/Session.jsx) |
-| `POST /auth/refresh` | implemented | `refresh_token` | Tự làm mới token sau 401 — [source](src/server/client.js) |
-| `GET /auth/me` | implemented | Không có body/query riêng | Khôi phục phiên — [source](src/server/Session.jsx) |
-| `POST /auth/logout` | planned | `refresh_token` | Đăng xuất — [source](src/server/Session.jsx) |
-| `POST /auth/forgot-password` | planned | `email` | Yêu cầu mã qua email — [source](src/server/Auth.jsx) |
-| `POST /auth/reset-password` | planned | `email`, `reset_token`, `new_password` | Đặt lại mật khẩu — [source](src/server/Auth.jsx) |
-| `POST /auth/change-password` | planned | `current_password`, `new_password` | Hồ sơ / lần đăng nhập đầu — [source](src/server/Operations.jsx) |
-| `POST /auth/register` | planned | `email`, `password`, `full_name`, `admin_id`, `admin_code`, `phone`, `role` | Super Admin → tạo tài khoản, chọn vai trò — [source](src/server/Catalog.jsx) |
-| `GET /students` | Có định nghĩa trùng | `limit`, `offset`, `q`, `sort` | Danh sách, tìm kiếm, sắp xếp, phân trang — [source](src/server/Catalog.jsx) |
-| `POST /students` | Có định nghĩa trùng | `student_id`, `full_name`, `email`, `phone`, `checkin_password`, `subject_id` | Thêm sinh viên, có thể ghi danh ngay — [source](src/server/Catalog.jsx) |
-| `GET /students/{student_id}/photo` | planned | Không có body/query riêng | Tải ảnh qua Bearer token — [source](src/server/Catalog.jsx) |
-| `POST /students/{student_id}/photo` | planned | `file` | Chụp/chọn và upload JPEG/PNG — [source](src/server/Catalog.jsx) |
-| `GET /subjects` | planned | `limit`, `offset`, `q`, `sort`, `status`, `instructor_id` | Tìm, lọc status/instructor_id, sắp xếp, phân trang — [source](src/server/Catalog.jsx) |
-| `POST /subjects` | planned | `subject_id`, `subject_name`, `time_slot`, `instructor_id`, `subject_status`, `semester_start_date`, `semester_end_date` | Tạo môn có trạng thái và thông tin học kỳ — [source](src/server/Catalog.jsx) |
-| `GET /subjects/{subject_id}` | planned | Không có body/query riêng | Chi tiết môn — [source](src/server/Catalog.jsx) |
-| `PUT /subjects/{subject_id}` | planned | `subject_name`, `time_slot`, `instructor_id`, `subject_status`, `semester_start_date`, `semester_end_date` | Sửa môn — [source](src/server/Catalog.jsx) |
-| `DELETE /subjects/{subject_id}` | planned | Không có body/query riêng | Xóa mềm môn — [source](src/server/Catalog.jsx) |
-| `GET /subjects/{subject_id}/students` | planned | `limit`, `offset`, `q`, `sort` | Danh sách ghi danh, q/sort/phân trang — [source](src/server/Catalog.jsx) |
-| `POST /subjects/{subject_id}/students` | planned | `student_id`, `enrollment_status` | Ghi danh, enrollment_status — [source](src/server/Catalog.jsx) |
-| `DELETE /subjects/{subject_id}/students/{student_id}` | planned | Không có body/query riêng | Bỏ khỏi môn — [source](src/server/Catalog.jsx) |
-| `GET /checkins` | planned | `subject_id`, `student_id`, `date_from`, `date_to`, `limit`, `offset`, `sort` | Lịch sử theo môn/mã SV/khoảng ngày/sort/phân trang — [source](src/server/Reports.jsx) |
-| `DELETE /checkins/{checkin_id}` | planned | Không có body/query riêng | Xóa mềm lượt điểm danh — [source](src/server/Reports.jsx) |
-| `POST /attendance` | Có định nghĩa trùng | `student_id`, `subject_id`, `checkin_date`, `checkin_time`, `uuid`, `device_id` | Điểm danh thủ công, UUID ổn định khi retry — [source](src/server/Attendance.jsx) |
-| `GET /subjects/{subject_id}/attendance-summary` | planned | `date_from`, `date_to` | Tổng hợp theo khoảng ngày — [source](src/server/Reports.jsx) |
-| `GET /admins` | planned | `limit`, `offset`, `q`, `sort`, `role` | Danh sách tài khoản; ADMIN chỉ xem chính mình theo API — [source](src/server/Catalog.jsx) |
-| `GET /admins/{admin_id}` | planned | Không có body/query riêng | Chi tiết tài khoản theo quyền — [source](src/server/Catalog.jsx) |
-| `GET /subjects/{subject_id}/email-recipients` | planned | Không có body/query riêng | Danh sách người nhận — [source](src/server/Operations.jsx) |
-| `POST /subjects/{subject_id}/email-recipients` | planned | `email_address`, `recipient_name`, `is_selected` | Thêm người nhận — [source](src/server/Operations.jsx) |
-| `PUT /subjects/{subject_id}/email-recipients/{email_id}` | planned | `email_address`, `recipient_name`, `is_selected` | Sửa người nhận, is_selected — [source](src/server/Operations.jsx) |
-| `DELETE /subjects/{subject_id}/email-recipients/{email_id}` | planned | Không có body/query riêng | Xóa người nhận — [source](src/server/Operations.jsx) |
-| `POST /subjects/{subject_id}/send-report` | planned | `date_from`, `date_to` | Gửi với khoảng ngày tùy chọn, chờ job — [source](src/server/Operations.jsx) |
-| `POST /import/csv` | implemented | `file`, `type`, `subject_id` | Ba loại CSV, subject_id tùy chọn, xem trước và gửi — [source](src/server/Jobs.jsx) |
-| `GET /jobs/{id}` | implemented | Không có body/query riêng | Polling/tra cứu trạng thái tác vụ — [source](src/server/Jobs.jsx) |
-| `GET /students/{id}` | Không ghi x-status | Không có body/query riêng | Chi tiết sinh viên — [source](src/server/Catalog.jsx) |
-| `PUT /students/{id}` | Không ghi x-status | `full_name`, `email`, `phone`, `photo_path` | Sửa sinh viên; ảnh qua endpoint ảnh — [source](src/server/Catalog.jsx) |
-| `DELETE /students/{id}` | Không ghi x-status | Không có body/query riêng | Xóa mềm hồ sơ — [source](src/server/Catalog.jsx) |
-| `GET /attendance` | Không ghi x-status | `subject_id`, `date`, `limit`, `offset` | Lượt điểm danh theo môn/ngày — [source](src/server/Reports.jsx) |
+| `GET /health` | implemented | Không có body/query riêng | Kết nối → Kiểm tra kết nối — [source](src/server/auth/ServerAuthPage.jsx) |
+| `POST /auth/login` | implemented | `email`, `username`, `password` | Đăng nhập bằng email hoặc mã — [source](src/server/auth/ServerSessionProvider.jsx) |
+| `POST /auth/refresh` | implemented | `refresh_token` | Tự làm mới token sau 401 — [source](src/server/api/api-client.js) |
+| `GET /auth/me` | implemented | Không có body/query riêng | Khôi phục phiên — [source](src/server/auth/ServerSessionProvider.jsx) |
+| `POST /auth/logout` | planned | `refresh_token` | Đăng xuất — [source](src/server/auth/ServerSessionProvider.jsx) |
+| `POST /auth/forgot-password` | planned | `email` | Yêu cầu mã qua email — [source](src/server/auth/ServerAuthPage.jsx) |
+| `POST /auth/reset-password` | planned | `email`, `reset_token`, `new_password` | Đặt lại mật khẩu — [source](src/server/auth/ServerAuthPage.jsx) |
+| `POST /auth/change-password` | planned | `current_password`, `new_password` | Hồ sơ / lần đăng nhập đầu — [source](src/server/auth/ServerProfilePage.jsx) |
+| `POST /auth/register` | planned | `email`, `password`, `full_name`, `admin_id`, `admin_code`, `phone`, `role` | Super Admin → tạo tài khoản, chọn vai trò — [source](src/server/catalog/ServerEntityForm.jsx) |
+| `GET /students` | Có định nghĩa trùng | `limit`, `offset`, `q`, `sort` | Danh sách, tìm kiếm, sắp xếp, phân trang — [source](src/server/catalog/ServerCatalogPage.jsx) |
+| `POST /students` | Có định nghĩa trùng | `student_id`, `full_name`, `email`, `phone`, `checkin_password`, `subject_id` | Thêm sinh viên, có thể ghi danh ngay — [source](src/server/catalog/ServerEntityForm.jsx) |
+| `GET /students/{student_id}/photo` | planned | Không có body/query riêng | Tải ảnh qua Bearer token — [source](src/server/catalog/StudentPhotoDialog.jsx) |
+| `POST /students/{student_id}/photo` | planned | `file` | Chụp/chọn và upload JPEG/PNG — [source](src/server/catalog/StudentPhotoDialog.jsx) |
+| `GET /subjects` | planned | `limit`, `offset`, `q`, `sort`, `status`, `instructor_id` | Tìm, lọc status/instructor_id, sắp xếp, phân trang — [source](src/server/catalog/ServerCatalogPage.jsx) |
+| `POST /subjects` | planned | `subject_id`, `subject_name`, `time_slot`, `instructor_id`, `subject_status`, `semester_start_date`, `semester_end_date` | Tạo môn có trạng thái và thông tin học kỳ — [source](src/server/catalog/ServerEntityForm.jsx) |
+| `GET /subjects/{subject_id}` | planned | Không có body/query riêng | Chi tiết môn — [source](src/server/catalog/ServerDetailPage.jsx) |
+| `PUT /subjects/{subject_id}` | planned | `subject_name`, `time_slot`, `instructor_id`, `subject_status`, `semester_start_date`, `semester_end_date` | Sửa môn — [source](src/server/catalog/ServerEntityForm.jsx) |
+| `DELETE /subjects/{subject_id}` | planned | Không có body/query riêng | Xóa mềm môn — [source](src/server/catalog/ServerCatalogPage.jsx) |
+| `GET /subjects/{subject_id}/students` | planned | `limit`, `offset`, `q`, `sort` | Danh sách ghi danh, q/sort/phân trang — [source](src/server/catalog/ServerDetailPage.jsx) |
+| `POST /subjects/{subject_id}/students` | planned | `student_id`, `enrollment_status` | Ghi danh, enrollment_status — [source](src/server/catalog/ServerDetailPage.jsx) |
+| `DELETE /subjects/{subject_id}/students/{student_id}` | planned | Không có body/query riêng | Bỏ khỏi môn — [source](src/server/catalog/ServerDetailPage.jsx) |
+| `GET /checkins` | planned | `subject_id`, `student_id`, `date_from`, `date_to`, `limit`, `offset`, `sort` | Lịch sử theo môn/mã SV/khoảng ngày/sort/phân trang — [source](src/server/reports/ServerReportsPage.jsx) |
+| `DELETE /checkins/{checkin_id}` | planned | Không có body/query riêng | Xóa mềm lượt điểm danh — [source](src/server/reports/ServerReportsPage.jsx) |
+| `POST /attendance` | Có định nghĩa trùng | `student_id`, `subject_id`, `checkin_date`, `checkin_time`, `uuid`, `device_id` | Điểm danh thủ công, UUID ổn định khi retry — [source](src/server/attendance/ServerAttendancePage.jsx) |
+| `GET /subjects/{subject_id}/attendance-summary` | planned | `date_from`, `date_to` | Tổng hợp theo khoảng ngày — [source](src/server/reports/ServerReportsPage.jsx) |
+| `GET /admins` | planned | `limit`, `offset`, `q`, `sort`, `role` | Danh sách tài khoản; ADMIN chỉ xem chính mình theo API — [source](src/server/catalog/ServerCatalogPage.jsx) |
+| `GET /admins/{admin_id}` | planned | Không có body/query riêng | Chi tiết tài khoản theo quyền — [source](src/server/catalog/ServerDetailPage.jsx) |
+| `GET /subjects/{subject_id}/email-recipients` | planned | Không có body/query riêng | Danh sách người nhận — [source](src/server/email/ServerEmailPage.jsx) |
+| `POST /subjects/{subject_id}/email-recipients` | planned | `email_address`, `recipient_name`, `is_selected` | Thêm người nhận — [source](src/server/email/ServerEmailPage.jsx) |
+| `PUT /subjects/{subject_id}/email-recipients/{email_id}` | planned | `email_address`, `recipient_name`, `is_selected` | Sửa người nhận, is_selected — [source](src/server/email/ServerEmailPage.jsx) |
+| `DELETE /subjects/{subject_id}/email-recipients/{email_id}` | planned | Không có body/query riêng | Xóa người nhận — [source](src/server/email/ServerEmailPage.jsx) |
+| `POST /subjects/{subject_id}/send-report` | planned | `date_from`, `date_to` | Gửi với khoảng ngày tùy chọn, chờ job — [source](src/server/email/ServerEmailPage.jsx) |
+| `POST /import/csv` | implemented | `file`, `type`, `subject_id` | Ba loại CSV, subject_id tùy chọn, xem trước và gửi — [source](src/server/jobs/CsvImportDialog.jsx) |
+| `GET /jobs/{id}` | implemented | Không có body/query riêng | Polling/tra cứu trạng thái tác vụ — [source](src/server/jobs/JobProgress.jsx) |
+| `GET /students/{id}` | Không ghi x-status | Không có body/query riêng | Chi tiết sinh viên — [source](src/server/catalog/ServerDetailPage.jsx) |
+| `PUT /students/{id}` | Không ghi x-status | `full_name`, `email`, `phone`, `photo_path` | Sửa sinh viên; ảnh qua endpoint ảnh — [source](src/server/catalog/ServerEntityForm.jsx) |
+| `DELETE /students/{id}` | Không ghi x-status | Không có body/query riêng | Xóa mềm hồ sơ — [source](src/server/catalog/ServerCatalogPage.jsx) |
+| `GET /attendance` | Không ghi x-status | `subject_id`, `date`, `limit`, `offset` | Lượt điểm danh theo môn/ngày — [source](src/server/reports/ServerReportsPage.jsx) |
 
 ## 4. Có chức năng nào thừa không?
 
@@ -143,7 +143,7 @@ Chỉ khi phải thử với source backend cũ và đã biết sự khác biệ
 VITE_API_PROFILE=legacy-source
 ```
 
-Chế độ này đổi tên trường auth, giới hạn tạo tài khoản ADMIN theo source cũ và chuyển cú pháp sort. **Nó không làm xuất hiện các endpoint còn thiếu**, không thay route chưa có bằng dữ liệu giả. Lớp ánh xạ nằm trong `src/server/contract.js`.
+Chế độ này đổi tên trường auth, giới hạn tạo tài khoản ADMIN theo source cũ và chuyển cú pháp sort. **Nó không làm xuất hiện các endpoint còn thiếu**, không thay route chưa có bằng dữ liệu giả. Lớp ánh xạ nằm trong `src/server/api/api-contract.js`.
 
 ### 5.3. Các phần chưa có API
 

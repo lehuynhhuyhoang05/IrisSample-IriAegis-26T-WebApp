@@ -131,7 +131,7 @@ src/server/
   server.css         Bố cục tác vụ theo token, không thêm theme riêng
 ```
 
-Các luồng demo cũ nằm trong `src/portal`; phần camera chung ở `src/App.jsx`. Token/component chung tiếp tục ở `src/ui`. Không copy API call vào từng nút hoặc tự mở thêm MediaStream khi tích hợp liveness.
+Các luồng demo cũ nằm trong `src/portal`; phần camera chung ở `src/camera/CameraCapture.jsx`. Token/component chung tiếp tục ở `src/ui`. Không copy API call vào từng nút hoặc tự mở thêm MediaStream khi tích hợp liveness.
 
 ## 8. Kiểm thử và giới hạn xác nhận
 

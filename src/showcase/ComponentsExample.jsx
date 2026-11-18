@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Camera, Check, Plus, Trash2 } from '../ui/icons'
-import { Badge, Button, Dialog, EmptyState, Field, LoadingState, Notice, PageHeader } from '../ui'
+import { Camera, Check, Plus, Trash2 } from '../ui/icons.js'
+import { Badge, Button, Dialog, EmptyState, Field, LoadingState, Notice, PageHeader } from '../ui/index.js'
 
 function Example({ number, title, children, code }) {
   return <section className="ui-spec-section"><div className="ui-spec-heading"><span>{number}</span><h2>{title}</h2></div><div className="ui-spec-content">{children}{code && <pre className="ui-code"><code>{code}</code></pre>}</div></section>

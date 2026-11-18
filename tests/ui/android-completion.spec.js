@@ -1,7 +1,7 @@
 /* global localStorage, document */
 import { test, expect } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
-import { seedData } from '../../src/portal/domain.js'
+import { seedData } from '../../src/demo/data/demo-domain.js'
 
 async function login(page) {
   await page.addInitScript(() => localStorage.setItem('aegis.data-mode', 'demo'))

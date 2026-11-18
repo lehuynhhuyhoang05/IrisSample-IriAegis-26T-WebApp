@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Download, Pencil, Plus, RotateCcw, Trash2 } from '../ui/icons'
-import { Badge, Button, DataTable, Dialog, EmptyState, Field, IconButton, Notice, PageHeader, SearchField } from '../ui'
+import { Download, Pencil, Plus, RotateCcw, Trash2 } from '../ui/icons.js'
+import { Badge, Button, DataTable, Dialog, EmptyState, Field, IconButton, Notice, PageHeader, SearchField } from '../ui/index.js'
 
 const initialStudents = [
   { id: 'SV001', name: 'Nguyễn Minh Anh', course: 'Lập trình Web', face: 'ready' },

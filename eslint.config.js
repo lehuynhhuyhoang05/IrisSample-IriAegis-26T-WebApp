@@ -20,7 +20,7 @@ export default [
     rules: { 'no-unused-vars': 'off' },
   },
   {
-    files: ['vite.config.js', 'eslint.config.js'],
+    files: ['tests/unit/**/*.test.js', 'vite.config.js', 'eslint.config.js'],
     languageOptions: { globals: globals.node },
   },
 ]

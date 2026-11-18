@@ -2,7 +2,7 @@
 
 ## Nguồn quy chuẩn
 
-Nhận diện lấy từ app Android, các token gốc ở `src/android-tokens.css`. Dùng ảnh menu IriTech do trưởng nhóm cung cấp để định hướng điều hướng mobile: header, nút menu và drawer bên trái. Không sao chép nội dung marketing hoặc chuyển ứng dụng thành landing page.
+Nhận diện lấy từ app Android, các token gốc ở `src/styles/android-tokens.css`. Dùng ảnh menu IriTech do trưởng nhóm cung cấp để định hướng điều hướng mobile: header, nút menu và drawer bên trái. Không sao chép nội dung marketing hoặc chuyển ứng dụng thành landing page.
 
 - Giữ mint `#66CFCF`, teal `#3BA8A8`, nền `#F5FAFA`, mặt phẳng trắng và chữ `#263238` của Android.
 - Biến ngữ nghĩa `--ui-*` ở `src/ui/tokens.css` ánh xạ tới tài nguyên Android. Màu nút/link teal đậm `#236E69` giữ tương phản chữ. Không tự đổi toàn bộ sang navy, xanh dương hoặc một bộ nhận diện mới.
@@ -11,7 +11,7 @@ Nhận diện lấy từ app Android, các token gốc ở `src/android-tokens.c
 
 ## Bố cục điều hướng
 
-`src/portal/PortalShell.jsx` là shell dùng chung cho demo và server.
+`src/ui/PortalShell.jsx` là shell dùng chung cho demo và server.
 
 - Trên điện thoại: header mint, logo bên trái, nhãn môi trường nhỏ và nút Menu bên phải. Không có tabbar cố định phía dưới.
 - Menu mở từ trái, nền trắng, chiếm tối đa 320px và 82% màn hình; nền trang còn lại mờ. Các nhóm Lớp học/Quản lý/Công cụ/Tài khoản có thể thu/mở. Mục đang chọn dùng nền mint nhạt. Không thêm icon trang trí vào từng dòng menu mobile.
@@ -44,7 +44,7 @@ Test WebKit mô phỏng không xác nhận Safari iPhone thật. Test API/livene
 
 ## Tài liệu triển khai
 
-Đọc `UI-GUIDELINES.md` cho cách dùng component. CSS sản phẩm dùng `src/portal/mobile-first.css` và `src/portal/workspace-layout.css`; tránh thêm override màu riêng ở từng màn. Skill frontend-design hỗ trợ quy trình xem/sửa ảnh, không thay thế yêu cầu nhận diện do trưởng nhóm chốt.
+Đọc `UI-GUIDELINES.md` cho cách dùng component. CSS sản phẩm dùng `src/styles/portal-mobile.css` và `src/styles/portal-workspace.css`; tránh thêm override màu riêng ở từng màn. Skill frontend-design hỗ trợ quy trình xem/sửa ảnh, không thay thế yêu cầu nhận diện do trưởng nhóm chốt.
 
 Kết quả đợt điều chỉnh theo ảnh trưởng nhóm: Chrome desktop/mobile 108/108 ca và WebKit 54/54 ca đạt ở lượt chạy đầy đủ. Đã xem ảnh menu trái, báo cáo không bar màu, sao lưu không banner và màn điểm danh. Đây vẫn là kiểm thử trình duyệt tự động; chưa xác nhận bản mới trên iPhone thật.
 

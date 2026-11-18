@@ -1,4 +1,4 @@
-import { detectionRegion, normalizeDetections } from '../face-detection.js'
+import { detectionRegion, normalizeDetections } from '../camera/visible-face-detection.js'
 import { angleDistance } from './liveness-state-machine.js'
 
 // Model copied unchanged from group 4's server branch; see public/models/face-landmarker/README.md.

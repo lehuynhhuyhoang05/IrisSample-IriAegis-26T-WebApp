@@ -1,0 +1,17 @@
+import { useEffect, useState } from 'react'
+import { Button, Dialog, Field } from '../../ui/index.js'
+import CameraCapture from '../../camera/CameraCapture.jsx'
+import { useTask } from '../../shared/use-task.js'
+import { useServer } from '../auth/ServerSessionProvider.jsx'
+import { RequestError } from '../components/ServerResourceControls.jsx'
+
+export function StudentPhotoDialog({ id, onClose }) {
+  const { api } = useServer(), task = useTask()
+  const [source, setSource] = useState(''), [capturing, setCapturing] = useState(false), [file, setFile] = useState(null), [saved, setSaved] = useState(false)
+  useEffect(() => { if (source.startsWith('blob:')) return () => URL.revokeObjectURL(source) }, [source])
+  const path = `/students/${encodeURIComponent(id)}/photo`
+  return <Dialog open title="Ảnh khuôn mặt sinh viên" onClose={() => { if (!task.busy) onClose() }} footer={<><Button variant="secondary" onClick={onClose} disabled={task.busy}>Đóng</Button><Button disabled={!file || capturing} busy={task.busy} onClick={() => task.run(async signal => { const body = new FormData(); body.set('file', file, file.type === 'image/png' ? 'face.png' : 'face.jpg'); await api.request(path, { method: 'POST', body, signal }); setSaved(true); setFile(null) })}>Lưu ảnh lên server</Button></>}>
+    <RequestError error={task.error} />{saved && <p role="status">Đã lưu ảnh lên server.</p>}
+    {capturing ? <><CameraCapture embedded livenessRequired onCapture={async image => { const blob = await (await fetch(image)).blob(); setFile(blob); setSource(image); setCapturing(false); setSaved(false) }} /><Button variant="quiet" onClick={() => setCapturing(false)}>Hủy chụp</Button></> : <div className="portal-form">{source && <img className="server-photo" src={source} alt="Ảnh khuôn mặt sinh viên" />}<div className="ui-actions"><Button variant="secondary" busy={task.busy} onClick={() => task.run(async signal => { const blob = await api.request(path, { blob: true, signal }); setSource(URL.createObjectURL(blob)); setFile(null) })}>Tải ảnh hiện tại</Button><Button onClick={() => setCapturing(true)}>Chụp ảnh mới</Button></div><Field label="Hoặc chọn ảnh JPEG / PNG" type="file" accept="image/jpeg,image/png" onChange={e => { const next = e.target.files?.[0]; if (!next) return; if (!['image/jpeg', 'image/png'].includes(next.type) || next.size > 5 * 1024 * 1024) { task.setError('Chọn ảnh JPEG/PNG tối đa 5 MB.'); return }; task.setError(''); setFile(next); setSource(URL.createObjectURL(next)); setSaved(false) }} /><p className="ui-hint">Camera kiểm tra liveness qua dịch vụ liveness; ảnh chọn từ máy chỉ cập nhật hồ sơ, chưa có bằng chứng liveness hoặc xác minh danh tính.</p></div>}
+  </Dialog>
+}

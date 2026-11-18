@@ -2,9 +2,9 @@
 
 Phiên bản nền 0.1 · Trưởng nhóm duy trì · Áp dụng cho các màn hình Web tuần 2.
 
-**Dữ liệu:** `/#/app` hỗ trợ server và dữ liệu mẫu để kiểm thử giao diện. Thành viên dùng `src/server/client.js`, hook tải dữ liệu và component chung cho các màn server. Không lấy password/vector từ localStorage để xác thực server và không dùng kết quả giả lập làm liveness thật.
+**Dữ liệu:** `/#/app` hỗ trợ server và dữ liệu mẫu để kiểm thử giao diện. Thành viên dùng `src/server/api/api-client.js`, hook tải dữ liệu và component chung cho các màn server. Không lấy password/vector từ localStorage để xác thực server và không dùng kết quả giả lập làm liveness thật.
 
-**Quy chuẩn giao diện nghiệp vụ cập nhật:** đọc `DESIGN.md` và `AGENTS.md`. Portal dùng `src/portal/PortalShell.jsx`: trên mobile có header mint và menu trượt từ trái, không có tabbar dưới; từ 768px có sidebar trắng. Các mô tả `AppShell` và breakpoint UI kit trong tài liệu này là mẫu thư viện, không thay thế bố cục portal. CSS sản phẩm dùng `src/portal/mobile-first.css` và `src/portal/workspace-layout.css`; lớp workspace nạp cuối, giữ nhận diện mint/teal và token Android cho cả chế độ demo và server. Không thêm đoạn giải thích dưới mọi tiêu đề hoặc đưa nguyên menu desktop lên đầu mobile.
+**Quy chuẩn giao diện nghiệp vụ cập nhật:** đọc `DESIGN.md` và `AGENTS.md`. Portal dùng `src/ui/PortalShell.jsx`: trên mobile có header mint và menu trượt từ trái, không có tabbar dưới; từ 768px có sidebar trắng. Các mô tả `AppShell` và breakpoint UI kit trong tài liệu này là mẫu thư viện, không thay thế bố cục portal. CSS sản phẩm dùng `src/styles/portal-mobile.css` và `src/styles/portal-workspace.css`; lớp workspace nạp cuối, giữ nhận diện mint/teal và token Android cho cả chế độ demo và server. Không thêm đoạn giải thích dưới mọi tiêu đề hoặc đưa nguyên menu desktop lên đầu mobile.
 
 ## 1. Mở bộ mẫu
 
@@ -55,23 +55,9 @@ Mẫu sinh viên chỉ dùng để minh họa cách tổ chức UI. Dữ liệu 
 - Không dùng emoji thay icon chức năng. Icon cỡ 18–24 px, đi cùng chữ nếu ý nghĩa không rõ. Không import một thư viện icon khác cho từng màn hình.
 - Câu chữ ngắn, đúng hành động: “Thêm sinh viên”, “Lưu môn học”, “Giữ lại”. Không dùng “Tiếp tục” cho mọi nút nếu người dùng cần biết thao tác cụ thể.
 
-## 3. Cấu trúc và quyền sở hữu file
+## 3. Cấu trúc source giao diện
 
-```text
-src/
-  android-tokens.css      # Dữ liệu trích xuất Android, giữ để truy vết
-  ui/
-    tokens.css           # Token ngữ nghĩa cho Web
-    ui.css               # Style component và responsive, scope .aegis-ui
-    components.jsx       # Button, Field, Dialog, DataTable và trạng thái
-    AppShell.jsx         # Khung navigation/header/nội dung
-    index.js             # Điểm import component
-  showcase/              # Ví dụ thao tác và các trang hướng dẫn trực quan
-  portal/                # Các màn nghiệp vụ và domain/store giả lập
-  Workspace.jsx          # Chọn portal, camera hoặc UI kit bằng hash
-  App.jsx                # Camera hiện tại, giữ cơ chế MediaStream/MediaPipe
-tests/ui/                # Kiểm thử UI kit bằng trình duyệt
-```
+Xem [bản đồ source](SOURCE-MAP.md) để chọn thư mục nghiệp vụ. Component dùng chung ở `src/ui/`, các trang minh họa ở `src/showcase/` và kiểm thử trình duyệt ở `tests/ui/`.
 
 Trưởng nhóm phụ trách `src/ui`, tài liệu này và các mẫu `src/showcase`. Thành viên tạo file màn hình theo phần được phân công, sử dụng component và token chung. Khi cần thêm component/variant hoặc thay đổi token, trao đổi với trưởng nhóm và cập nhật ví dụ tương ứng. Đây là quy trình làm việc, chưa phải cơ chế phân quyền GitHub tự động.
 
@@ -99,12 +85,12 @@ Không sửa các selector global như `button`, `input`, `h1`, `body` trong sty
 Import CSS nền một lần tại root của khu vực UI mới, sau file token Android:
 
 ```jsx
-import './android-tokens.css'
+import './styles/android-tokens.css'
 import './ui/tokens.css'
 import './ui/ui.css'
 ```
 
-Trong UI kit hiện tại, các import này đã được xử lý bởi `main.jsx` và `showcase/Showcase.jsx`. `AppShell` tạo wrapper `.aegis-ui` để token và CSS có hiệu lực. Nếu dùng component ngoài `AppShell`, đặt nó trong wrapper đó. Không lồng nhiều `AppShell`.
+Các import nền được xử lý bởi `src/main.jsx` và `src/app/AppRouter.jsx`. `AppShell` tạo wrapper `.aegis-ui` để token và CSS có hiệu lực. Nếu dùng component ngoài `AppShell`, đặt nó trong wrapper đó. Không lồng nhiều `AppShell`.
 
 ### API chính
 
@@ -167,7 +153,7 @@ Màn hình này phải được render trong `AppShell`. `required` diễn đạ
 
 Cập nhật Nhóm 4: đọc [LIVENESS.md](LIVENESS.md). `<CameraApp embedded livenessRequired onCapture={(image, result) => ...} />` chạy `FullLivenessCamera`: chớp mắt/quay đầu/flash chuyển từ Android nhóm 4, sau đó gọi MiniVision nhóm 4. Callback chỉ mở khi các lớp chủ động và phản xạ đạt, API trả REAL và người dùng chọn dùng ảnh. Không dùng REAL làm đối sánh danh tính hoặc tự thêm trường vào API nhóm 1. Trang `/#/camera/passive` chỉ để thử riêng API, không dùng `passiveOnly` tại màn nghiệp vụ.
 
-Camera ở `App.jsx`, truy cập `/#/camera`; nhúng bằng `<CameraApp embedded livenessRequired onCapture={handlePhoto} />` cho luồng cần chống giả. Callback nhận JPEG data URL và phản hồi dịch vụ liveness khi người dùng bấm Sử dụng ảnh này. Không tự mở một camera thứ hai trong màn hình nghiệp vụ. Chỉ bỏ `livenessRequired` khi màn hình được xác định là chụp ảnh thông thường.
+Camera ở `src/camera/CameraCapture.jsx`, truy cập `/#/camera`. Nhúng bằng `<CameraCapture embedded livenessRequired onCapture={handlePhoto} />` cho luồng cần chống giả. Callback nhận JPEG data URL và phản hồi dịch vụ liveness khi người dùng bấm Sử dụng ảnh này. Màn hình nghiệp vụ dùng chung phiên camera do component quản lý. Chỉ bỏ `livenessRequired` khi màn hình được xác định là chụp ảnh thông thường.
 
 Phải phân biệt “Đã phát hiện khuôn mặt”, “Đã đăng ký ảnh”, “Liveness thành công” và “Điểm danh thành công”. Đây là bốn ý nghĩa khác nhau. Không dùng trạng thái detector hiện tại làm kết quả xác thực. Dữ liệu mẫu phải có nhãn rõ.
 

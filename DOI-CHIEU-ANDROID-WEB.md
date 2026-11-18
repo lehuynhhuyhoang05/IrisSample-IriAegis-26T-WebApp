@@ -1,6 +1,6 @@
 # Đối chiếu chức năng Android và Web
 
-Rà soát ngày 16/11/2026, cập nhật các luồng Server ngày 17/11/2026. Nguồn Android: `../IrisSample-IriAegis-26T/app/src/main/java/com/iritech/irissample/`. Nguồn Web: `src/portal` (demo cục bộ), `src/server` (client API) và `src/liveness` (camera/liveness).
+Rà soát ngày 16/11/2026, cập nhật các luồng Server ngày 17/11/2026. Nguồn Android: `../IrisSample-IriAegis-26T/app/src/main/java/com/iritech/irissample/`. Nguồn Web: `src/demo` (demo cục bộ), `src/server` (client API) và `src/liveness` (camera/liveness).
 
 ## Bổ sung UI sau rà soát
 
@@ -27,25 +27,25 @@ Không dùng “38/38 endpoint” để kết luận “100% chức năng Androi
 
 | Chức năng Android và bằng chứng | Demo cục bộ | Chế độ server / trạng thái thực tế |
 | --- | --- | --- |
-| Khởi tạo Super Admin khi chưa có tài khoản — `LoginActivity.onCreate`, `RegisterAdminActivity` | Có bootstrap khi bộ dữ liệu rỗng: `portal/Auth.jsx`, `domain.js`. | Chưa có bootstrap công khai. `POST /auth/register` yêu cầu Super Admin đã đăng nhập; tài khoản đầu tiên cần server seed. |
-| Đăng nhập/đăng xuất — `LoginActivity.attemptLogin`, `MainActivity` | Có tài khoản/mật khẩu local. | Có login, me, refresh, logout: `server/Session.jsx`, `client.js`. |
+| Khởi tạo Super Admin khi chưa có tài khoản — `LoginActivity.onCreate`, `RegisterAdminActivity` | Có bootstrap khi bộ dữ liệu rỗng: `demo/auth/DemoAuthPage.jsx`, `demo/data/demo-domain.js`. | Chưa có bootstrap công khai. `POST /auth/register` yêu cầu Super Admin đã đăng nhập; tài khoản đầu tiên cần server seed. |
+| Đăng nhập/đăng xuất — `LoginActivity.attemptLogin`, `MainActivity` | Có tài khoản/mật khẩu local. | Có login, me, refresh, logout: `server/auth/ServerSessionProvider.jsx`, `server/api/api-client.js`. |
 | Xác thực mặt sau mật khẩu — `LoginActivity` mở `FaceCaptureActivity` khi đã có ảnh | Có nhánh camera khi tài khoản có ảnh; đối sánh danh tính giả lập. | Chưa có bước xác thực danh tính bằng mặt trong đăng nhập. Login thành công mở phiên từ token. API chưa có hợp đồng cho bước xác thực mặt. |
-| Quên/đặt lại mật khẩu — `ForgotPasswordActivity`, `ResetPasswordActivity` | Có mã mô phỏng; không gửi email. | Có form yêu cầu email/mã/reset: `server/Auth.jsx`. Chưa xác nhận email thật; link `irissample://` của Android không phải link reset của Web. |
-| Hồ sơ cá nhân: tên, email, điện thoại, ngày sinh, giới tính, mô tả, ảnh — `ProfileActivity` | Có xem/sửa local qua `portal/Catalog.jsx`. | Xem tên/email/vai trò và đổi mật khẩu; chưa có cập nhật hồ sơ/ảnh Admin: `server/Operations.jsx`. Thiếu API tương ứng. |
+| Quên/đặt lại mật khẩu — `ForgotPasswordActivity`, `ResetPasswordActivity` | Có mã mô phỏng; không gửi email. | Có form yêu cầu email/mã/reset: `server/auth/ServerAuthPage.jsx`. Chưa xác nhận email thật; link `irissample://` của Android không phải link reset của Web. |
+| Hồ sơ cá nhân: tên, email, điện thoại, ngày sinh, giới tính, mô tả, ảnh — `ProfileActivity` | Có xem/sửa local qua `demo/catalog/DemoCatalogPage.jsx`. | Xem tên/email/vai trò và đổi mật khẩu; chưa có cập nhật hồ sơ/ảnh Admin: `server/auth/ServerProfilePage.jsx`. Thiếu API tương ứng. |
 | Nhắc cập nhật hồ sơ/ảnh lần đầu — `MainActivity.checkFirstLoginAndShowDialog` | Đã có nhắc hồ sơ lần đầu cho tài khoản mới trong demo, dẫn tới hồ sơ và cho để sau. | Có bắt đổi mật khẩu khi `is_first_login === 1`, nhưng chưa phải luồng hoàn thiện ảnh/hồ sơ như Android. |
 | Quản lý Admin: danh sách/chi tiết/thêm/sửa/xóa/CSV — `AdminListActivity`, `AdminDetailActivity`, `RegisterAdminActivity` | Có CRUD, CSV, ảnh. | Có danh sách/chi tiết, tạo qua register và CSV; chưa sửa/xóa Admin, chưa upload ảnh Admin. YAML chưa có các operation đó. |
 | Khóa thiết bị trước thao tác nhạy cảm — `BiometricAuthHelper`, `AdminDetailActivity`, `ProfileActivity` | Thay bằng nhập lại mật khẩu demo. | Có hộp thoại xác nhận, chưa có cơ chế tương đương khóa thiết bị/WebAuthn hoặc xác thực tăng cường được server kiểm chứng. |
-| Môn học: danh sách/tìm/chi tiết/thêm/sửa/xóa/gán giảng viên — `SubjectListActivity`, `AddSubjectActivity` | Có UI đầy đủ nhóm thao tác. | Có CRUD, lọc, sort, phân trang, gán instructor: `server/Catalog.jsx`. |
+| Môn học: danh sách/tìm/chi tiết/thêm/sửa/xóa/gán giảng viên — `SubjectListActivity`, `AddSubjectActivity` | Có UI đầy đủ nhóm thao tác. | Có CRUD, lọc, sort, phân trang, gán instructor: `server/catalog/ServerCatalogPage.jsx`. |
 | Lịch và học kỳ — `AddSubjectActivity`, `AttendanceManagementActivity` | Dùng mảng ca có ID riêng, trường phòng/học kỳ riêng. | Dùng `time_slot`, `semester_start_date`, `semester_end_date` theo YAML. Mô hình nhiều ca local không phải schema API chính thức. |
-| Sinh viên: quản lý toàn hệ thống/trong môn, thêm/sửa/xóa/tìm/CSV — `StudentManagementActivity`, `StudentListActivity`, `AddStudentActivity`, `ImportCsvActivity` | Có UI và lưu local. | Có CRUD, lọc/sort/phân trang/CSV: `server/Catalog.jsx`, `Jobs.jsx`. |
+| Sinh viên: quản lý toàn hệ thống/trong môn, thêm/sửa/xóa/tìm/CSV — `StudentManagementActivity`, `StudentListActivity`, `AddStudentActivity`, `ImportCsvActivity` | Có UI và lưu local. | Có CRUD, lọc/sort/phân trang/CSV: `server/catalog/ServerCatalogPage.jsx`, `server/jobs/CsvImportDialog.jsx`. |
 | Ghi danh/bỏ sinh viên khỏi môn — `StudentListActivity`, `DatabaseHelper` | Có; giữ hồ sơ và lịch sử khi bỏ môn. | Có list/enroll/unenroll theo API. Rule giữ/xóa lịch sử thực tế do backend quyết định. |
 | Chụp/chọn/xem/lưu ảnh sinh viên — `AddStudentActivity`, `FaceCaptureActivity` | Có camera/file/preview/lưu local. | Có tải và upload ảnh qua `/students/{student_id}/photo`; camera có liveness. Chọn ảnh từ file không tạo bằng chứng liveness. |
 | Kiểm tra trùng mặt, kiểm tra ảnh mới là cùng người, vector/cosine — `FaceMatchHelper.compareFaces`, `AddStudentActivity`, `AdminDetailActivity`, `ProfileActivity` | Có lựa chọn kết quả giả lập. | **Chưa triển khai đối sánh danh tính/chống trùng thật.** Liveness REAL không thay thế bước này. API nhóm 1 chưa có endpoint đối sánh/kiểm tra trùng. |
 | Điểm danh chọn sinh viên → mật khẩu → xác thực mặt — `StudentListActivity` | Có luồng UI; mật khẩu local và kết quả match giả lập. | Chọn sinh viên → xác nhận thủ công → POST attendance; camera/liveness là bước có thể mở thêm. Không có API kiểm tra mật khẩu điểm danh hoặc ràng buộc kết quả face/liveness. |
-| Điểm danh bằng nhập mã SV + mật khẩu — `StudentManagementActivity.showCheckinByPasswordDialog` | Có tab nhập mã trong `portal/Attendance.jsx`. | Có tìm/chọn sinh viên trong môn; chưa có luồng kiosk nhập mã + mật khẩu tương đương Android. Không dùng mật khẩu lưu ở client để thay xác thực server. |
+| Điểm danh bằng nhập mã SV + mật khẩu — `StudentManagementActivity.showCheckinByPasswordDialog` | Có tab nhập mã trong `demo/attendance/DemoAttendancePage.jsx`. | Có tìm/chọn sinh viên trong môn; chưa có luồng kiosk nhập mã + mật khẩu tương đương Android. Không dùng mật khẩu lưu ở client để thay xác thực server. |
 | Công cụ tạo điểm danh thử hàng loạt/ngẫu nhiên/xóa hôm nay, giờ tùy chọn — `MockCheckinActivity` | Đã có trang `mock-attendance`: tạo từng lượt/cả lớp, giờ tùy chọn/ngẫu nhiên, xóa hôm nay theo môn. | Chưa có UI tương đương. Đây là tiện ích thử dữ liệu, không phải nhận diện hàng loạt bằng camera. |
 | Đúng giờ/muộn/vắng; lọc theo trạng thái — `AttendanceManagementActivity.classifyCheckinStatus`, `filterAttendanceList` | Có, mốc 15 phút đã có test; vẫn còn khác biệt khi nhiều ca cùng ngày. | Báo cáo hiện hiển thị ngày/giờ và tổng có mặt/vắng; chưa có đúng giờ/muộn và bộ lọc trạng thái tương đương Android. Không cần tự tạo nhãn từ chuỗi lịch chưa được chuẩn hóa. |
-| Báo cáo ngày/lịch sử/học kỳ — `loadAttendanceRecords`, `loadSemesterAggregateRecords` | Có UI và tổng hợp local. | Có ba tab, khoảng ngày, lọc mã SV, sort, phân trang, xóa lượt; summary theo response server: `server/Reports.jsx`. |
+| Báo cáo ngày/lịch sử/học kỳ — `loadAttendanceRecords`, `loadSemesterAggregateRecords` | Có UI và tổng hợp local. | Có ba tab, khoảng ngày, lọc mã SV, sort, phân trang, xóa lượt; summary theo response server: `server/reports/ServerReportsPage.jsx`. |
 | Biểu đồ, thống kê từng sinh viên và cảnh báo vắng — `calculateAndShowChart`, `showStudentStatsDialog`, `AttendanceRecordAdapter` | Có tổng hợp/dialog/cảnh báo local; giao diện hiện dùng nhãn/số theo quy chuẩn, không có bar màu. | Có tổng số từ summary và dialog thống kê cá nhân với lịch sử phân trang, theo môn/khoảng ngày. Chưa có cảnh báo theo ngưỡng vắng tương đương; không tự đặt ngưỡng ở FE. |
 | Xuất CSV báo cáo ngày/học kỳ — `showExportModeDialog`, `writeDayModeCsv`, `writeSemesterModeCsv` | Có xuất dữ liệu đang lọc. | Có xuất trang hiện tại, toàn bộ kết quả lọc qua phân trang và toàn bộ summary server trả. Có tiến độ/hủy, chặn file thiếu khi lỗi/trùng trang. Chỉ xuất các trường API cung cấp, chưa đủ cột nghiệp vụ Android nếu API chưa có. |
 | Quản lý/chọn người nhận báo cáo — `setupEmailComponent` | Có CRUD, chọn từng người/chọn tất cả. | Có CRUD, checkbox từng người và chọn tất cả, lưu `is_selected` bằng PUT; tải lại kết quả khi thành công một phần. |
@@ -57,7 +57,7 @@ Không dùng “38/38 endpoint” để kết luận “100% chức năng Androi
 
 ## 3. Liveness hiện tại
 
-`src/liveness/FullLivenessCamera.jsx` đã triển khai chớp mắt, quay đầu hai phía, chính diện, đo phản xạ đỏ/xanh rồi gọi MiniVision. `src/liveness/client.js` gửi file đến `POST /api/v1/predict-liveness` qua proxy riêng. Đây là phần nhận từ nhóm 4, được chuyển nền tảng sang Web, không phải tính năng có sẵn trong Android gốc nêu trên.
+`src/liveness/FullLivenessCamera.jsx` đã triển khai chớp mắt, quay đầu hai phía, chính diện, đo phản xạ đỏ/xanh rồi gọi MiniVision. `src/liveness/liveness-api.js` gửi file đến `POST /api/v1/predict-liveness` qua proxy riêng. Đây là phần nhận từ nhóm 4, được chuyển nền tảng sang Web, không phải tính năng có sẵn trong Android gốc nêu trên.
 
 REAL cho phép sử dụng ảnh sau khi đủ luồng; FAKE/lỗi không cho sử dụng. Chưa có hợp đồng phía nhóm 1 để chứng minh kết quả này thuộc đúng danh tính/đúng lượt điểm danh. Xem [LIVENESS.md](LIVENESS.md).
 

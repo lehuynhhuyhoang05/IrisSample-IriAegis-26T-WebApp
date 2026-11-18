@@ -1,4 +1,4 @@
-import { getCoverCrop } from '../camera-crop.js'
+import { getCoverCrop } from '../camera/preview-crop.js'
 
 // FaceOverlayView.buildFaceContourPath/getValidArea and checkFaceInCircle,
 // group 4 Android a9be597ba66f99d9f117871ef17d9da234780c81.

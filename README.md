@@ -1,6 +1,6 @@
 # IriAegis Web — Giao diện và prototype nghiệp vụ
 
-Bản phát triển cá nhân mở rộng từ frontend hiện có sang backend Java, AI và vận hành. Xem [lộ trình và backlog](ROADMAP.md).
+Bản phát triển cá nhân mở rộng từ frontend hiện có sang backend Java, AI và vận hành. Xem [lộ trình và backlog](ROADMAP.md) và [bản đồ source](SOURCE-MAP.md).
 
 **Nhánh phát triển chính: `HuyHoang`.** Tiếp tục phát triển và kiểm thử tại đây; đợt cập nhật này không thay đổi nhánh `main`.
 

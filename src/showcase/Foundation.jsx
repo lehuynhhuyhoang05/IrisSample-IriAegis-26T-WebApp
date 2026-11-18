@@ -1,5 +1,5 @@
-import { BookOpen, Camera, Check, Download, Pencil, Plus, Search, Trash2, Users } from '../ui/icons'
-import { PageHeader } from '../ui'
+import { BookOpen, Camera, Check, Download, Pencil, Plus, Search, Trash2, Users } from '../ui/icons.js'
+import { PageHeader } from '../ui/index.js'
 
 const colors = [
   ['--ui-brand', '#66CFCF', 'Nhận diện Android'],

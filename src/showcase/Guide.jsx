@@ -1,4 +1,4 @@
-import { PageHeader } from '../ui'
+import { PageHeader } from '../ui/index.js'
 
 export default function Guide() {
   return <>

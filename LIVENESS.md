@@ -47,7 +47,7 @@ Không có nút bỏ qua bước chủ động trong màn nghiệp vụ. Không 
 | `calculateFaceCoreRGB()` | `flash-challenge.js` | Vùng mặt co vào 22% mỗi cạnh, lấy mẫu RGB cách bốn pixel, không dùng toàn nền ảnh |
 | `evaluateRedBlueRatioCycle()` | `flash-challenge.js` | Công thức R/B/chromaticity, ngưỡng 0,018/0,002/0,002, luma 240; baseline đối xứng chỉ là số đo ở bản mới |
 | `Camera.Parameters`/ML Kit | `src/liveness/landmark-input.js`, `FullLivenessCamera.jsx` | Thay bằng MediaPipe landmark và MediaStreamTrack; là phần chuyển nền tảng, không phải Java chạy trong browser |
-| `AntiSpoofHelper` | `src/liveness/client.js` → `main.py` nhóm 4 | Dùng MiniFASNetV2 `.pth` server thay runtime TFLite Android; giữ nguyên verdict/threshold từ server |
+| `AntiSpoofHelper` | `src/liveness/liveness-api.js` → `main.py` nhóm 4 | Dùng MiniFASNetV2 `.pth` server thay runtime TFLite Android; giữ nguyên verdict/threshold từ server |
 | MobileFaceNet đối sánh 192 chiều | Chưa có API/runtime đối sánh Web trong phạm vi bàn giao | Không tự giả lập xác minh danh tính sau khi liveness đạt |
 
 Ngưỡng quay đầu code Android là 11,5°; tài liệu nhận kèm ghi 15°. Port theo **code**, không sửa source nhóm khác. Cấu hình xử lý Web tối đa khoảng 30 frame/giây để gần giả định frame của Android; FPS thấp vẫn ảnh hưởng thời gian và khả năng bắt chớp mắt, cần test thiết bị thật.
@@ -122,7 +122,7 @@ Frontend hiển thị lỗi kết nối/gateway bằng tiếng Việt, giữ tr�
 }} />
 ```
 
-`App.jsx` chọn `FullLivenessCamera` cho các luồng cần liveness; camera thông thường vẫn có đường riêng. Tùy chọn `passiveOnly` chỉ dùng tại trang thử API, không truyền vào màn nghiệp vụ. Kết quả `web_liveness.serverBound` luôn false: nhóm 1 chưa có hợp đồng kiểm chứng bằng chứng này.
+`src/camera/CameraCapture.jsx` chọn `FullLivenessCamera` cho các luồng cần liveness và `PhotoCamera` cho luồng chụp ảnh. Hook `use-liveness-camera.js` quản lý tài nguyên camera, thử thách và gửi ảnh. Tùy chọn `passiveOnly` chỉ dùng tại trang thử API. Kết quả `web_liveness.serverBound` hiện là `false` vì chưa có hợp đồng backend để kiểm chứng bằng chứng này.
 
 ## 5. Chạy và test bằng tay
 

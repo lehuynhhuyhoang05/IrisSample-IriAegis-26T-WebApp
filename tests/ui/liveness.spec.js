@@ -95,7 +95,7 @@ test('full: stale API REAL after cancellation cannot unlock an image', async ({ 
 test('client: group4 HTTP contract remains identical on WebKit and Chrome', async ({ page }) => {
   let body; await page.route('**/liveness-api/api/v1/predict-liveness', async route => { body = route.request().postDataBuffer()?.toString('latin1'); await route.fulfill({ json: real }) })
   await page.goto('/#/camera')
-  const result = await page.evaluate(async () => { const { predictLiveness } = await import('/src/liveness/client.js'); return predictLiveness(new Blob(['fixture'], { type: 'image/jpeg' })) })
+  const result = await page.evaluate(async () => { const { predictLiveness } = await import('/src/liveness/liveness-api.js'); return predictLiveness(new Blob(['fixture'], { type: 'image/jpeg' })) })
   expect(result).toEqual(real); expect(body).toContain('name="file"; filename="face.jpg"')
 })
 

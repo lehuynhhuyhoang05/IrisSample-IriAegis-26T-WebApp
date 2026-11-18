@@ -1,5 +1,5 @@
-import { BookOpen, Layers, Palette, Users } from '../ui/icons'
-import { AppShell } from '../ui'
+import { BookOpen, Layers, Palette, Users } from '../ui/icons.js'
+import { AppShell } from '../ui/index.js'
 import StudentsExample from './StudentsExample.jsx'
 import ComponentsExample from './ComponentsExample.jsx'
 import Foundation from './Foundation.jsx'
