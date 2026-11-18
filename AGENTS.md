@@ -1,4 +1,15 @@
-# Quy tắc phát triển giao diện
+# Quy tắc phát triển IriAegis
+
+`origin` chính thức là `lehuynhhuyhoang05/IrisSample-IriAegis-26T`. Remote `original` trỏ về repo cũ và được giữ để tham chiếu khi chủ dự án yêu cầu. Repo này phát triển theo phạm vi full-stack, AI và vận hành. Xem [lộ trình và backlog](ROADMAP.md) trước khi mở hạng mục mới.
+
+## Cách làm việc
+
+- `HuyHoang` là nhánh tích hợp hiện tại. Mở nhánh ngắn cho từng hạng mục. Mỗi hạng mục có kết quả quan sát được, tiêu chí nghiệm thu và bằng chứng kiểm thử để review qua PR.
+- Bắt đầu từ một luồng người dùng chạy xuyên qua giao diện, API và dữ liệu. Khi đổi API, đối chiếu nơi gọi trong frontend và ghi rõ phần tương thích hoặc quyết định thay đổi hợp đồng.
+- Ghi rõ phần kế thừa và phần tự xây khi cập nhật tài liệu. Đối chiếu quyền sử dụng trước khi phát hành source, ảnh hoặc model của công ty. Dùng dữ liệu giả cho demo, test và tài liệu portfolio.
+- Dùng skill theo phạm vi. `iris-aegis-web` định vị UI, API client và camera Web. `frontend-design` áp dụng khi có thay đổi thiết kế. Với backend, đọc hợp đồng của luồng đang làm và tài liệu Spring liên quan. Với AI, ghi phiên bản model, cách đo và thiết bị hoặc dữ liệu thử.
+
+## Giao diện
 
 Đọc `DESIGN.md` và `UI-GUIDELINES.md` trước khi sửa UI. Giao diện nghiệp vụ dùng `src/portal/PortalShell.jsx`; thư viện mẫu dùng `src/ui/AppShell.jsx`.
 
@@ -11,9 +22,8 @@
 
 - Nhận diện bắt buộc theo Android mint/teal; không tự thay palette. Mobile dùng menu bên trái theo ảnh trưởng nhóm cung cấp, không thêm tabbar dưới. Báo cáo dùng nhãn/số gọn, không vẽ bar màu cho ba tổng trạng thái.
 
-## Phạm vi và cách làm việc gọn
+## Đọc code và kiểm thử theo phạm vi
 
-- Nhánh phát triển chính là `HuyHoang`; không tự đổi hoặc push `main`. Phạm vi mặc định là FE/UIUX; không sửa backend, DB hoặc model nếu chưa được yêu cầu.
 - Tìm bằng `rg -n`/`rg --files`, đọc vùng code cần sửa. Không đọc lại toàn bộ source, lịch sử hội thoại hoặc tất cả tài liệu để xử lý một việc nhỏ; bỏ qua `node_modules`, `dist`, log và trace khi tìm source.
 - Demo: `src/portal/`; Server: `src/server/`; camera/liveness: `src/liveness/`. API: đọc operation liên quan trong `openapi.yml`; các xung đột đã biết nằm ở `DOI-CHIEU-API-SERVER.md`. Chỉ đọc tài liệu dài khi tác vụ cần tới nó.
 - Kiểm thử theo ảnh hưởng: tài liệu không đổi hành vi thì chỉ kiểm tra nội dung/diff; logic chạy test liên quan; UI chạy Playwright cho luồng và viewport bị ảnh hưởng, mở screenshot. Chạy toàn bộ Chrome/WebKit ở mốc bàn giao, khi người dùng yêu cầu kiểm tra tổng thể hoặc khi thay đổi dùng chung có phạm vi rộng.
