@@ -29,8 +29,8 @@
 |---|---|---|---|
 | F01 | Đạt trên local | `cba0606`. Web đăng nhập bằng hai tài khoản, đọc đúng môn, tải lại phiên rồi đăng xuất qua API thật. PostgreSQL giữ dữ liệu qua lần backend khởi động lại. | Khi tích hợp nhánh, xác nhận workflow Java trên GitHub. |
 | F02 | Đạt phạm vi API hiện có trên local | `069837d`. Tạo tài khoản theo quyền, đổi mật khẩu, thu hồi phiên, phục hồi với mail sender giả lập. Web thêm/sửa/xóa mềm môn. HTTP test xác nhận quyền sau khi đổi giảng viên. | Kiểm thử SMTP theo môi trường. Hợp đồng sửa hồ sơ/ảnh Admin và khởi tạo Super Admin ngoài chế độ demo cần chốt riêng. |
-| F03 | Đã xong lát cắt tạo sinh viên và ghi danh | Migration V5 và module `enrollment`. Test HTTP kiểm tra giảng viên chỉ thấy sinh viên thuộc môn mình, chặn ghi danh trùng và giữ môn khác khi bỏ ghi danh. | Hoàn thiện sửa/xóa hồ sơ, ảnh tham chiếu và nhập CSV có trạng thái job. Chốt quyền thay đổi hồ sơ dùng chung giữa giảng viên trước khi mở API xóa. |
+| F03 | Đạt trên local | Tạo, sửa, xóa mềm hồ sơ, đọc/tải ảnh có phân quyền, ghi danh và nhập CSV có trạng thái job. Migration V5–V7. Hồ sơ có giảng viên khác cùng phụ trách chỉ Super Admin được sửa hoặc xóa. | Tiếp tục F04. CSV môn học và tài khoản là phần mở rộng của hợp đồng nhập hàng loạt. |
 
-Môi trường kiểm thử dùng Java 25.0.5.1 và PostgreSQL 17.5 cục bộ trên Windows. `backend/mvnw.cmd verify` đạt 7 bài HTTP. `npm.cmd run test:integration` đạt 4 bài qua Chromium và WebKit với Java thật, gồm tạo sinh viên và bỏ khỏi lớp. Lint, build, 70 unit test, đối chiếu OpenAPI và 10 bài hồi quy Demo cũng đạt. WebKit được chạy bằng Playwright trên Windows.
+Môi trường kiểm thử dùng Java 25.0.5.1 và PostgreSQL 17.5 cục bộ trên Windows. Mốc F03 đạt 9 bài HTTP và 4 bài Playwright qua Chromium/WebKit với Java thật. Luồng trình duyệt bao gồm nhập CSV, sửa hồ sơ, tải ảnh và bỏ ghi danh.
 
 Khi thay đổi trạng thái, ghi mã issue/PR, nhánh/SHA, file chính, quyết định mới, lệnh test + kết quả + môi trường, blocker và người xử lý. Ghi rõ phép thử chưa chạy. Chỉ nạp lịch sử dài khi một quyết định còn thiếu bằng chứng trong repo.

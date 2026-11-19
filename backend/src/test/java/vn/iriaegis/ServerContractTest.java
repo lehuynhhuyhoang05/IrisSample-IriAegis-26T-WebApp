@@ -213,6 +213,114 @@ class ServerContractTest {
     }
 
     @Test
+    void studentProfileAndPhotoFollowScopeAndSoftDeletion() throws Exception {
+        String password = System.getenv("IRIAEGIS_DEMO_PASSWORD");
+        String root = temporaryAdmin("SUPER_ADMIN", 0);
+        String superAdmin = login(root, password);
+        String teacher = login("DEMO-01", password);
+        String other = login("DEMO-02", password);
+        String id = "IT-" + UUID.randomUUID();
+        String path = "/students/" + id;
+        var image = new java.awt.image.BufferedImage(2, 2, java.awt.image.BufferedImage.TYPE_INT_RGB);
+        var png = new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(image, "png", png);
+        try {
+            send("POST", "/students", Map.of("student_id", id, "full_name", "Before edit", "subject_id", "WEB301"), teacher, 201);
+            send("PUT", path, Map.of("full_name", "Wrong account"), other, 403);
+            send("PUT", path, Map.of("photo_path", "D:/untrusted/photo.png"), teacher, 422);
+            assertThat(send("PUT", path, Map.of("full_name", "After edit"), teacher, 200)
+                    .get("seq").asLong()).isEqualTo(1);
+            send("GET", path + "/photo", null, teacher, 404);
+            assertThat(upload(path + "/photo", "image/png", new byte[]{1, 2, 3}, teacher).statusCode()).isEqualTo(422);
+            assertThat(upload(path + "/photo", "image/jpeg", png.toByteArray(), teacher).statusCode()).isEqualTo(422);
+            assertThat(upload(path + "/photo", "image/png", png.toByteArray(), teacher).statusCode()).isEqualTo(200);
+            assertThat(send("GET", path, null, teacher, 200).get("photo_path").asString()).isEqualTo(path + "/photo");
+            assertThat(download(path + "/photo", other).statusCode()).isEqualTo(403);
+            var stored = download(path + "/photo", teacher);
+            assertThat(stored.statusCode()).isEqualTo(200);
+            assertThat(stored.headers().firstValue("Content-Type")).contains("image/png");
+            assertThat(stored.headers().firstValue("Cache-Control").orElse("")).contains("no-store");
+            assertThat(javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(stored.body())).getWidth()).isEqualTo(2);
+            send("POST", "/subjects/DB201/students", Map.of("student_id", id), other, 201);
+            send("PUT", path, Map.of("full_name", "Shared"), teacher, 403);
+            assertThat(upload(path + "/photo", "image/png", png.toByteArray(), teacher).statusCode()).isEqualTo(403);
+            send("DELETE", path, null, teacher, 403);
+            send("DELETE", path, null, superAdmin, 200);
+            send("GET", path, null, superAdmin, 404);
+            send("GET", path + "/photo", null, superAdmin, 404);
+            assertThat(db.sql("SELECT seq FROM student WHERE student_id = :id AND deleted_at IS NOT NULL")
+                    .param("id", id).query(Long.class).single()).isEqualTo(3);
+        } finally {
+            db.sql("DELETE FROM enrollment WHERE student_id = :id").param("id", id).update();
+            db.sql("DELETE FROM student WHERE student_id = :id").param("id", id).update();
+            deleteTemporaryAdmin(root);
+            send("POST", "/auth/logout", Map.of(), teacher, 200);
+            send("POST", "/auth/logout", Map.of(), other, 200);
+        }
+    }
+
+    private HttpResponse<byte[]> download(String path, String token) throws Exception {
+        return http.send(HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/api/v1" + path))
+                .header("Authorization", "Bearer " + token).GET().build(), HttpResponse.BodyHandlers.ofByteArray());
+    }
+
+    @Test
+    void csvJobImportsValidRowsAndReportsRejectedRowsToOwner() throws Exception {
+        String password = System.getenv("IRIAEGIS_DEMO_PASSWORD");
+        String teacher = login("DEMO-01", password);
+        String other = login("DEMO-02", password);
+        String id = "IT-" + UUID.randomUUID();
+        UUID jobId = null;
+        byte[] csv = ("\uFEFFstudent_id,full_name,checkin_password,class_name\r\n"
+                + id + ",\"Học viên, thử nghiệm\",demo-only,QA\r\n"
+                + id + ",Trùng,,\r\n"
+                + "BAD!,Mã sai,,\r\n").getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        try {
+            assertThat(upload("/import/csv?subject_id=WEB301", "text/csv", csv, other).statusCode()).isEqualTo(403);
+            assertThat(upload("/import/csv?subject_id=WEB301", "text/csv",
+                    "x,y\n1,2\n".getBytes(java.nio.charset.StandardCharsets.UTF_8), teacher).statusCode()).isEqualTo(422);
+            var accepted = upload("/import/csv?subject_id=WEB301", "text/csv", csv, teacher);
+            assertThat(accepted.statusCode()).isEqualTo(202);
+            jobId = UUID.fromString(json.readTree(accepted.body()).get("job_id").asString());
+            String path = "/jobs/" + jobId;
+            send("GET", path, null, other, 404);
+            JsonNode job = send("GET", path, null, teacher, 200);
+            for (int attempt = 0; attempt < 40 && job.get("status").asString().equals("queued"); attempt++) {
+                Thread.sleep(250);
+                job = send("GET", path, null, teacher, 200);
+            }
+            assertThat(job.get("status").asString()).isEqualTo("finished");
+            assertThat(job.get("result").get("imported").asInt()).isEqualTo(1);
+            assertThat(job.get("result").get("skipped").asInt()).isEqualTo(2);
+            assertThat(job.get("result").get("errors").size()).isEqualTo(2);
+            assertThat(db.sql("SELECT payload IS NULL FROM student_csv_job WHERE id = :id")
+                    .param("id", jobId).query(Boolean.class).single()).isTrue();
+            JsonNode student = send("GET", "/students/" + id, null, teacher, 200);
+            assertThat(student.get("full_name").asString()).isEqualTo("Học viên, thử nghiệm");
+            assertThat(student.get("class_name").asString()).isEqualTo("QA");
+        } finally {
+            if (jobId != null) db.sql("DELETE FROM student_csv_job WHERE id = :id").param("id", jobId).update();
+            db.sql("DELETE FROM enrollment WHERE student_id = :id").param("id", id).update();
+            db.sql("DELETE FROM student WHERE student_id = :id").param("id", id).update();
+            send("POST", "/auth/logout", Map.of(), teacher, 200);
+            send("POST", "/auth/logout", Map.of(), other, 200);
+        }
+    }
+
+    private HttpResponse<String> upload(String path, String type, byte[] bytes, String token) throws Exception {
+        String boundary = UUID.randomUUID().toString();
+        var prefix = HttpRequest.BodyPublishers.ofString("--" + boundary
+                + "\r\nContent-Disposition: form-data; name=\"file\"; filename=\"test\"\r\n"
+                + "Content-Type: " + type + "\r\n\r\n");
+        var suffix = HttpRequest.BodyPublishers.ofString("\r\n--" + boundary + "--\r\n");
+        return http.send(HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/api/v1" + path))
+                .header("Authorization", "Bearer " + token)
+                .header("Content-Type", "multipart/form-data; boundary=" + boundary)
+                .POST(HttpRequest.BodyPublishers.concat(prefix, HttpRequest.BodyPublishers.ofByteArray(bytes), suffix))
+                .build(), HttpResponse.BodyHandlers.ofString());
+    }
+
+    @Test
     void enrollmentScopesStudentRecordsAndRemovalPreservesOtherCourses() throws Exception {
         String password = System.getenv("IRIAEGIS_DEMO_PASSWORD");
         String first = login("DEMO-01", password);

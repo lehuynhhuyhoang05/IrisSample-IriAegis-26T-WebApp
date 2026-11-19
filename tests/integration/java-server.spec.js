@@ -29,6 +29,7 @@ test('Java Server authenticates two teachers and scopes subjects after reload', 
 test('Java Server saves a course and manages its roster from the Web catalog', async ({ page }) => {
   const id = `E2E-${randomUUID()}`
   const studentId = `E2E-SV-${randomUUID()}`
+  const importedId = `E2E-CSV-${randomUUID()}`
   await page.goto('/#/app/login')
   await login(page, 'DEMO-01')
   await page.goto('/#/app/courses')
@@ -54,6 +55,37 @@ test('Java Server saves a course and manages its roster from the Web catalog', a
   await dialog.getByRole('button', { name: 'Lưu sinh viên' }).click()
   const student = page.getByRole('row').filter({ hasText: studentId })
   await expect(student).toContainText('Enrolled')
+  await page.getByRole('button', { name: 'Nhập CSV vào môn', exact: true }).click()
+  await dialog.getByLabel('File CSV UTF-8').setInputFiles({
+    name: 'class.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(`student_id,full_name\r\n${importedId},Sinh viên nhập CSV\r\n`),
+  })
+  await dialog.getByRole('button', { name: 'Gửi file để xử lý' }).click()
+  await expect(dialog.getByRole('heading', { name: 'Đã xử lý' })).toBeVisible({ timeout: 15000 })
+  await expect(dialog.getByText('1 đã nhập · 0 cập nhật · 0 bỏ qua')).toBeVisible()
+  await dialog.getByRole('button', { name: 'Đóng', exact: true }).last().click()
+  await expect(page.getByRole('row').filter({ hasText: importedId })).toContainText('Enrolled')
+
+  await page.goto(`/#/app/students/${studentId}`)
+  await page.getByRole('button', { name: 'Sửa thông tin', exact: true }).click()
+  await dialog.getByLabel(/^Họ tên/).fill('Sinh viên sau cập nhật')
+  await dialog.getByRole('button', { name: 'Lưu sinh viên', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Sinh viên sau cập nhật', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Xem / cập nhật ảnh' }).click()
+  await dialog.getByLabel('Hoặc chọn ảnh JPEG / PNG').setInputFiles('src/assets/android/ic_app_logo.png')
+  await dialog.getByRole('button', { name: 'Lưu ảnh lên server' }).click()
+  await expect(dialog.getByText('Đã lưu ảnh lên server.')).toBeVisible()
+  const closeDialog = dialog.getByRole('button', { name: 'Đóng', exact: true }).last()
+  await closeDialog.click()
+  await page.getByRole('button', { name: 'Xem / cập nhật ảnh' }).click()
+  await dialog.getByRole('button', { name: 'Tải ảnh hiện tại' }).click()
+  const stored = dialog.getByRole('img', { name: 'Ảnh khuôn mặt sinh viên' })
+  await expect(stored).toBeVisible()
+  await expect.poll(() => stored.evaluate(image => image.naturalWidth)).toBeGreaterThan(0)
+  await closeDialog.click()
+
+  await page.goto(`/#/app/courses/${id}`)
   await student.getByRole('button', { name: 'Bỏ khỏi môn', exact: true }).click()
   await dialog.getByRole('button', { name: 'Bỏ khỏi môn', exact: true }).click()
   await expect(student).toHaveCount(0)

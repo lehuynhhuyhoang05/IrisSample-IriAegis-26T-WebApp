@@ -16,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import vn.iriaegis.web.ApiError;
 
 @Repository
-class Accounts {
+public class Accounts {
     private final JdbcClient db;
 
     Accounts(JdbcClient db) {
@@ -76,7 +76,7 @@ class Accounts {
                 .orElseThrow(() -> new ApiError(409, "CONFLICT", "Email hoặc mã tài khoản đã được sử dụng."));
     }
 
-    Account get(String id) {
+    public Account get(String id) {
         return db.sql("SELECT * FROM admin_account WHERE admin_id = :id").param("id", id)
                 .query((row, index) -> read(row)).optional()
                 .orElseThrow(() -> new ApiError(404, "NOT_FOUND", "Không tìm thấy tài khoản."));

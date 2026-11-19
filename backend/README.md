@@ -48,6 +48,8 @@ Mở `/#/app/login` trên URL Vite. Dùng mật khẩu vừa đặt với hai t�
 - Ngày học kỳ nhận `DD/MM/YYYY` theo màn Web hoặc ISO `YYYY-MM-DD`. Java lưu ngày trong kiểu PostgreSQL `date` và trả `DD/MM/YYYY`.
 - `POST /auth/register` dành cho SUPER_ADMIN. `GET /admins` và `GET /admins/{id}` áp dụng quyền trên từng tài khoản. Đổi mật khẩu lần đầu mở quyền truy cập nghiệp vụ, đồng thời thu hồi các phiên đã cấp.
 - `GET/POST /students`, `GET /students/{id}` và các route ghi danh dưới `/subjects/{id}/students` dùng mô tả quyền và phân trang của định nghĩa Web đầu tiên trong OpenAPI. Khi tạo từ chi tiết môn, hồ sơ và ghi danh được lưu trong cùng giao dịch. Nếu tạo từ danh sách chung mà chưa chọn môn, giảng viên cần ghi danh bằng mã sinh viên trước khi xem lại hồ sơ đó.
+- `PUT/DELETE /students/{id}` cập nhật hồ sơ, tăng `seq` và xóa mềm. Giảng viên được ghi hồ sơ khi mọi môn đang dùng hồ sơ đều thuộc quyền của họ. Super Admin quản lý hồ sơ dùng chung hoặc chưa ghi danh. Bỏ ghi danh chỉ thay đổi môn được chọn.
+- `GET/POST /students/{id}/photo` kiểm tra quyền qua hồ sơ. Ảnh JPEG/PNG tối đa 5 MB và 20 triệu pixel được kiểm tra và mã hóa lại trước khi lưu trong PostgreSQL. Trả ảnh qua HTTP có xác thực và `Cache-Control: no-store`. Thay ảnh qua upload. `photo_path` là tham chiếu hiển thị, không mở đường dẫn từ máy người dùng. Ảnh tải lên qua Web đã được thử với PNG tổng hợp.
 - JWT access sống tối đa một giờ, refresh tối đa bảy ngày. Cả hai chịu kiểm tra chữ ký, loại token, hạn và phiên trong DB. Refresh nhận token từ body hoặc Bearer header. Logout thu hồi phiên hiện tại. Mật khẩu của tài khoản do Java tạo dùng BCrypt; đồng bộ tài khoản cũ cần quyết định tương thích riêng ở M01.
 
 ### Email đặt lại mật khẩu
@@ -55,3 +57,9 @@ Mở `/#/app/login` trên URL Vite. Dùng mật khẩu vừa đặt với hai t�
 `POST /auth/forgot-password` và `POST /auth/reset-password` dùng mã một lần hết hạn sau 120 giây. Đặt `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT` và `IRIAEGIS_MAIL_FROM` theo SMTP của môi trường. Với SMTP cần xác thực, đặt `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD` và cấu hình TLS của nhà cung cấp. Nếu thiếu SMTP hoặc địa chỉ gửi, API yêu cầu mã trả 503. Bài kiểm thử tích hợp kiểm tra email bằng mail sender giả lập, đồng thời dùng HTTP và DB thật để kiểm tra hạn mã, tái sử dụng và thu hồi phiên.
 
 Xem [checkpoint](../docs/engineering/handoff.md) để biết trạng thái từng sprint.
+
+### Nhập CSV sinh viên
+
+`POST /import/csv` nhận file UTF-8 tối đa 1 MB và 500 dòng. Có thể gửi `subject_id` cho cả file hoặc theo từng dòng. Giảng viên cần chọn môn phụ trách cho mỗi dòng, kể cả khi nhập từ danh sách chung. Các dòng hợp lệ được thêm mới. Dòng trùng, sai dữ liệu hoặc sai quyền xuất hiện trong `result.errors` của `GET /jobs/{id}`. Ảnh tham chiếu được tải riêng sau khi tạo hồ sơ.
+
+Job nằm trong PostgreSQL cho tới khi worker xử lý. Payload được mã hóa khi chờ và được xóa khi job kết thúc. Giữ khóa JWT ổn định qua lần khởi động lại để worker giải mã các job đang chờ. API CSV của bản Java hỗ trợ loại `students`; nhập hàng loạt môn và tài khoản tiếp tục nằm trong backlog.

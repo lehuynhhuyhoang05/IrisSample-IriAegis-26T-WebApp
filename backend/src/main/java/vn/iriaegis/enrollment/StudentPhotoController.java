@@ -1,0 +1,43 @@
+package vn.iriaegis.enrollment;
+
+import java.util.Map;
+
+import org.springframework.http.CacheControl;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+import vn.iriaegis.auth.Sessions;
+
+@RestController
+@RequestMapping("/api/v1/students/{id}/photo")
+class StudentPhotoController {
+    private final StudentPhotos photos;
+    private final Sessions sessions;
+
+    StudentPhotoController(StudentPhotos photos, Sessions sessions) {
+        this.photos = photos;
+        this.sessions = sessions;
+    }
+
+    @GetMapping
+    ResponseEntity<byte[]> get(@AuthenticationPrincipal Jwt token, @PathVariable String id) {
+        var photo = photos.get(sessions.requireReadyAccount(token), id);
+        return ResponseEntity.ok().contentType(photo.contentType()).cacheControl(CacheControl.noStore())
+                .body(photo.bytes());
+    }
+
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    Map<String, String> upload(@AuthenticationPrincipal Jwt token, @PathVariable String id,
+                               @RequestParam MultipartFile file) {
+        photos.save(sessions.requireReadyAccount(token), id, file);
+        return Map.of("message", "Đã lưu ảnh.");
+    }
+}
