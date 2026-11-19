@@ -63,3 +63,9 @@ Xem [checkpoint](../docs/engineering/handoff.md) để biết trạng thái từ
 `POST /import/csv` nhận file UTF-8 tối đa 1 MB và 500 dòng. Có thể gửi `subject_id` cho cả file hoặc theo từng dòng. Giảng viên cần chọn môn phụ trách cho mỗi dòng, kể cả khi nhập từ danh sách chung. Các dòng hợp lệ được thêm mới. Dòng trùng, sai dữ liệu hoặc sai quyền xuất hiện trong `result.errors` của `GET /jobs/{id}`. Ảnh tham chiếu được tải riêng sau khi tạo hồ sơ.
 
 Job nằm trong PostgreSQL cho tới khi worker xử lý. Payload được mã hóa khi chờ và được xóa khi job kết thúc. Giữ khóa JWT ổn định qua lần khởi động lại để worker giải mã các job đang chờ. API CSV của bản Java hỗ trợ loại `students`; nhập hàng loạt môn và tài khoản tiếp tục nằm trong backlog.
+
+### Điểm danh thủ công và báo cáo
+
+`POST /attendance` lưu lượt có mặt sau khi kiểm tra quyền với môn và ghi danh của sinh viên. Một sinh viên có tối đa một lượt còn hiệu lực theo môn và ngày, phù hợp với bộ chọn ngày và payload Web hiện hành. Gửi lại cùng UUID và dữ liệu trả cùng bản ghi với HTTP 200. UUID đã dùng cho dữ liệu khác hoặc lượt trùng ngày trả 409. Lượt bị xóa mềm cần UUID mới khi ghi lại. Ngày và giờ thiếu được lấy theo múi giờ Việt Nam.
+
+`GET /attendance` đọc một ngày. `GET /checkins` có phạm vi giảng viên, tìm theo sinh viên và lọc khoảng ngày. Web dùng các kết quả này để xuất CSV. `GET /subjects/{id}/attendance-summary` thống kê sinh viên đang ghi danh trên những ngày có lượt còn hiệu lực trong khoảng đã chọn, theo cách tính của OpenAPI. Số vắng ở đây là chênh lệch trong tập ngày quan sát được. Lịch nhiều ca, cảnh báo vắng và email báo cáo còn cần các hạng mục riêng.

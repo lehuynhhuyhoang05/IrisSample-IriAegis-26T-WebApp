@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
+import { readFile } from 'node:fs/promises'
 
 async function login(page, identifier) {
   const password = process.env.IRIAEGIS_DEMO_PASSWORD
@@ -26,7 +27,8 @@ test('Java Server authenticates two teachers and scopes subjects after reload', 
   }
 })
 
-test('Java Server saves a course and manages its roster from the Web catalog', async ({ page }) => {
+test('Java Server manages a roster and records attendance through the Web', async ({ page }) => {
+  test.setTimeout(60000)
   const id = `E2E-${randomUUID()}`
   const studentId = `E2E-SV-${randomUUID()}`
   const importedId = `E2E-CSV-${randomUUID()}`
@@ -89,6 +91,28 @@ test('Java Server saves a course and manages its roster from the Web catalog', a
   await student.getByRole('button', { name: 'Bỏ khỏi môn', exact: true }).click()
   await dialog.getByRole('button', { name: 'Bỏ khỏi môn', exact: true }).click()
   await expect(student).toHaveCount(0)
+
+  await page.goto(`/#/app/attendance?course=${id}`)
+  const attendanceRow = page.getByRole('row').filter({ hasText: importedId })
+  await attendanceRow.getByRole('button', { name: 'Điểm danh', exact: true }).click()
+  await page.getByRole('checkbox', { name: /Tôi xác nhận sinh viên có mặt/ }).check()
+  await page.getByRole('button', { name: 'Ghi nhận lên server', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Đã ghi nhận điểm danh', exact: true })).toBeVisible()
+  await page.getByRole('link', { name: 'Xem lịch sử', exact: true }).click()
+  await expect(attendanceRow).toContainText('Sinh viên nhập CSV')
+  const [saved] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Xuất CSV trang đang xem', exact: true }).click(),
+  ])
+  expect(await readFile(await saved.path(), 'utf8')).toContain(importedId)
+  await page.getByRole('tab', { name: 'Tổng hợp học kỳ', exact: true }).click()
+  await expect(attendanceRow).toContainText('100%')
+  await page.getByRole('tab', { name: 'Lịch sử', exact: true }).click()
+  await expect(attendanceRow).toBeVisible()
+  await attendanceRow.getByRole('button', { name: 'Xóa lượt', exact: true }).click()
+  await dialog.getByRole('button', { name: 'Xóa', exact: true }).click()
+  await expect(attendanceRow).toHaveCount(0)
+
   await page.goto('/#/app/courses')
   await row.getByRole('button', { name: `Xóa ${id}`, exact: true }).click()
   await dialog.getByRole('button', { name: 'Xóa', exact: true }).click()
