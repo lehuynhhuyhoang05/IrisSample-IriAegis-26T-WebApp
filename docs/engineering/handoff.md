@@ -4,7 +4,7 @@
 
 - Repo phát triển là `lehuynhhuyhoang05/IrisSample-IriAegis-26T`, remote `origin`, nhánh tích hợp `HuyHoang`. Mốc frontend trước thay đổi nền tảng là `a2e9698`. Roadmap ban đầu ở `9bfacc0`, bản refactor frontend ở `d5c3d67`. Bộ kế hoạch được soạn trên `docs/engineering-plan` kế thừa ba mốc này. Kiểm tra lịch sử thực tế trước khi tạo nhánh mới.
 - Web Demo, Web Server theo fixture, camera và client liveness đã có. Baseline refactor ghi nhận 70 unit, 150 Playwright Chromium và 75 WebKit qua. Đây là kết quả của lần refactor. Thử Safari iPhone vật lý và đo tỷ lệ lỗi camera vẫn cần có phiên thử riêng.
-- Hạng mục tiếp theo là **F01a** trong [kế hoạch giao sản phẩm](delivery.md). Backend Java, DB của bản cá nhân, pipeline deploy và đánh giá AI độc lập đang ở giai đoạn kế hoạch. Chủ dự án quyết định môi trường phát hành và quyền dữ liệu trước pilot.
+- Nhánh triển khai local là `feat/java-foundation`. Backend Java và PostgreSQL chạy qua [hướng dẫn backend](../../backend/README.md). Workflow Java có trong repo. Chưa có run trên GitHub hoặc bản staging.
 
 ## Khởi động một phiên trên bất kỳ nền tảng nào
 
@@ -27,6 +27,10 @@
 
 | Hạng mục | Trạng thái | Bằng chứng hiện tại | Điểm bắt đầu tiếp theo |
 |---|---|---|---|
-| F01a | Sẵn sàng bắt đầu | `openapi.yml`, client `src/server/`, fixture `tests/ui/server-contract.spec.js`, chưa có `backend/` | Đối chiếu các request sau login và phiên bản toolchain, rồi tạo skeleton Java + PostgreSQL. |
+| F01 | Đạt trên local | `cba0606`. Web đăng nhập bằng hai tài khoản, đọc đúng môn, tải lại phiên rồi đăng xuất qua API thật. PostgreSQL giữ dữ liệu qua lần backend khởi động lại. | Khi tích hợp nhánh, xác nhận workflow Java trên GitHub. |
+| F02 | Đạt phạm vi API hiện có trên local | `069837d`. Tạo tài khoản theo quyền, đổi mật khẩu, thu hồi phiên, phục hồi với mail sender giả lập. Web thêm/sửa/xóa mềm môn. HTTP test xác nhận quyền sau khi đổi giảng viên. | Kiểm thử SMTP theo môi trường. Hợp đồng sửa hồ sơ/ảnh Admin và khởi tạo Super Admin ngoài chế độ demo cần chốt riêng. |
+| F03 | Đã xong lát cắt tạo sinh viên và ghi danh | Migration V5 và module `enrollment`. Test HTTP kiểm tra giảng viên chỉ thấy sinh viên thuộc môn mình, chặn ghi danh trùng và giữ môn khác khi bỏ ghi danh. | Hoàn thiện sửa/xóa hồ sơ, ảnh tham chiếu và nhập CSV có trạng thái job. Chốt quyền thay đổi hồ sơ dùng chung giữa giảng viên trước khi mở API xóa. |
+
+Môi trường kiểm thử dùng Java 25.0.5.1 và PostgreSQL 17.5 cục bộ trên Windows. `backend/mvnw.cmd verify` đạt 7 bài HTTP. `npm.cmd run test:integration` đạt 4 bài qua Chromium và WebKit với Java thật, gồm tạo sinh viên và bỏ khỏi lớp. Lint, build, 70 unit test, đối chiếu OpenAPI và 10 bài hồi quy Demo cũng đạt. WebKit được chạy bằng Playwright trên Windows.
 
 Khi thay đổi trạng thái, ghi mã issue/PR, nhánh/SHA, file chính, quyết định mới, lệnh test + kết quả + môi trường, blocker và người xử lý. Ghi rõ phép thử chưa chạy. Chỉ nạp lịch sử dài khi một quyết định còn thiếu bằng chứng trong repo.

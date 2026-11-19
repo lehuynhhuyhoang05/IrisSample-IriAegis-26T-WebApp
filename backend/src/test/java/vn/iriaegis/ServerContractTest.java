@@ -103,16 +103,17 @@ class ServerContractTest {
         String path = "/subjects/" + id;
         try {
             var body = Map.of("subject_id", id, "subject_name", "Integration course",
-                    "instructor_id", "DEMO-02", "semester_start_date", "2026-11-25");
+                    "instructor_id", "DEMO-02", "semester_start_date", "25/11/2026");
             JsonNode created = send("POST", "/subjects", body, first, 201);
             assertThat(created.get("instructor_id").asString()).isEqualTo("DEMO-01");
             send("POST", "/subjects", body, first, 409);
             send("GET", path, null, second, 403);
             send("PUT", path, Map.of("instructor_id", "DEMO-02"), first, 403);
             send("PUT", path, Map.of("semester_end_date", "2026-01-01"), first, 422);
+            send("PUT", path, Map.of("semester_end_date", "30/02/2027"), first, 422);
             send("PUT", path, Map.of("instructor_id", "DEMO-02"), superAdmin, 200);
             send("GET", path, null, first, 403);
-            assertThat(send("GET", path, null, second, 200).get("semester_start_date").asString()).isEqualTo("2026-11-25");
+            assertThat(send("GET", path, null, second, 200).get("semester_start_date").asString()).isEqualTo("25/11/2026");
             send("DELETE", path, null, first, 403);
             send("DELETE", path, null, second, 204);
             send("GET", path, null, second, 404);
@@ -209,6 +210,40 @@ class ServerContractTest {
     private String login(String id, String password) throws Exception {
         return send("POST", "/auth/login", Map.of("username", id, "password", password), null, 200)
                 .get("access_token").asString();
+    }
+
+    @Test
+    void enrollmentScopesStudentRecordsAndRemovalPreservesOtherCourses() throws Exception {
+        String password = System.getenv("IRIAEGIS_DEMO_PASSWORD");
+        String first = login("DEMO-01", password);
+        String second = login("DEMO-02", password);
+        String id = "IT-" + UUID.randomUUID();
+        var student = Map.of("student_id", id, "full_name", "Integration Student", "subject_id", "WEB301",
+                "checkin_password", "test-only");
+        String firstRoster = "/subjects/WEB301/students";
+        String secondRoster = "/subjects/DB201/students";
+        try {
+            send("POST", "/students", student, second, 403);
+            JsonNode created = send("POST", "/students", student, first, 201);
+            assertThat(created.has("checkin_password_hash")).isFalse();
+            send("POST", "/students", student, first, 409);
+            send("GET", "/students/" + id, null, second, 403);
+            send("GET", firstRoster, null, second, 403);
+            JsonNode roster = send("GET", firstRoster + "?q=" + id, null, first, 200);
+            assertThat(roster.get("items").get(0).get("enrollment_status").asString()).isEqualTo("Enrolled");
+            assertThat(send("GET", "/students?q=" + id, null, second, 200).get("total").asInt()).isZero();
+
+            send("POST", secondRoster, Map.of("student_id", id), second, 201);
+            send("POST", secondRoster, Map.of("student_id", id), second, 409);
+            send("DELETE", firstRoster + "/" + id, null, first, 204);
+            send("GET", "/students/" + id, null, first, 403);
+            assertThat(send("GET", "/students/" + id, null, second, 200).get("student_id").asString()).isEqualTo(id);
+        } finally {
+            db.sql("DELETE FROM enrollment WHERE student_id = :id").param("id", id).update();
+            db.sql("DELETE FROM student WHERE student_id = :id").param("id", id).update();
+            send("POST", "/auth/logout", Map.of(), first, 200);
+            send("POST", "/auth/logout", Map.of(), second, 200);
+        }
     }
 
     private String temporaryAdmin(String role, int firstLogin) {

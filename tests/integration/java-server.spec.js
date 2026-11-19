@@ -26,8 +26,9 @@ test('Java Server authenticates two teachers and scopes subjects after reload', 
   }
 })
 
-test('Java Server saves subject edits and soft deletes from the Web catalog', async ({ page }) => {
+test('Java Server saves a course and manages its roster from the Web catalog', async ({ page }) => {
   const id = `E2E-${randomUUID()}`
+  const studentId = `E2E-SV-${randomUUID()}`
   await page.goto('/#/app/login')
   await login(page, 'DEMO-01')
   await page.goto('/#/app/courses')
@@ -37,6 +38,7 @@ test('Java Server saves subject edits and soft deletes from the Web catalog', as
   await page.getByRole('button', { name: 'Thêm môn học', exact: true }).first().click()
   await dialog.getByLabel(/^Mã môn học/).fill(id)
   await dialog.getByLabel(/^Tên môn học/).fill('Môn kiểm thử Java')
+  await dialog.getByLabel(/^Bắt đầu học kỳ/).fill('25/11/2026')
   await dialog.getByRole('button', { name: 'Lưu môn học' }).click()
   await expect(row).toBeVisible()
   await row.getByRole('button', { name: `Sửa ${id}`, exact: true }).click()
@@ -45,6 +47,17 @@ test('Java Server saves subject edits and soft deletes from the Web catalog', as
   await expect(row).toContainText('Đã cập nhật môn Java')
   await page.reload()
   await expect(row).toContainText('Đã cập nhật môn Java')
+  await row.getByRole('link', { name: 'Đã cập nhật môn Java' }).click()
+  await page.getByRole('button', { name: 'Tạo sinh viên mới', exact: true }).click()
+  await dialog.getByLabel(/^Mã sinh viên/).fill(studentId)
+  await dialog.getByLabel(/^Họ tên/).fill('Sinh viên kiểm thử')
+  await dialog.getByRole('button', { name: 'Lưu sinh viên' }).click()
+  const student = page.getByRole('row').filter({ hasText: studentId })
+  await expect(student).toContainText('Enrolled')
+  await student.getByRole('button', { name: 'Bỏ khỏi môn', exact: true }).click()
+  await dialog.getByRole('button', { name: 'Bỏ khỏi môn', exact: true }).click()
+  await expect(student).toHaveCount(0)
+  await page.goto('/#/app/courses')
   await row.getByRole('button', { name: `Xóa ${id}`, exact: true }).click()
   await dialog.getByRole('button', { name: 'Xóa', exact: true }).click()
   await expect(row).toHaveCount(0)

@@ -54,11 +54,11 @@ Các cải tiến đưa vào backlog theo bằng chứng từ vận hành. Ưu t
 
 **Sprint Goal.** Từ giao diện Server hiện tại, một giảng viên đăng nhập và nhìn thấy danh sách môn của mình từ PostgreSQL.
 
-- [ ] Khởi tạo dự án trong `backend/` bằng Spring Boot và Maven Wrapper. Cấu hình JDK 25 riêng. Thêm cấu hình local cho PostgreSQL và endpoint health.
-- [ ] Đọc request/response và luồng sử dụng của `/health`, `/auth/login`, `/auth/me`, `/auth/refresh`, `/auth/logout` và `/subjects`. Chốt phần hợp đồng của sprint trong PR trước khi nối UI, gồm các request tự phát sinh sau khi đăng nhập.
-- [ ] Thêm migration cho tài khoản và môn học, seed hai tài khoản giảng viên với môn riêng trong môi trường demo. Bảo vệ phiên và quyền truy cập bằng Spring Security. Dùng biến môi trường cho thông tin cấu hình nhạy cảm.
-- [ ] Kiểm thử đăng nhập đúng/sai, từ chối khi thiếu phiên, làm mới/đăng xuất và phạm vi danh sách môn giữa hai giảng viên. Dùng PostgreSQL trong kiểm thử tích hợp.
-- [ ] Nối Web qua proxy `/api/v1` và demo đăng nhập → thấy môn đúng tài khoản → tải lại trang → đăng xuất. Ghi lệnh chạy local và kết quả thử với backend Java.
+- [x] Khởi tạo backend Spring Boot 4 với Java 25, Maven Wrapper, PostgreSQL và endpoint health.
+- [x] Đối chiếu sáu operation của sprint với caller hiện tại, gồm tải môn ngay sau đăng nhập.
+- [x] Thêm migration, seed hai giảng viên và bảo vệ phiên bằng Spring Security. Thông tin cấu hình nhạy cảm đi qua biến môi trường.
+- [x] Kiểm thử đăng nhập, từ chối thiếu phiên, refresh, logout và phạm vi dữ liệu trên PostgreSQL.
+- [x] Chạy trình duyệt qua proxy `/api/v1` tới Java thật. Ghi cách chạy và trạng thái tiếp theo trong [checkpoint](docs/engineering/handoff.md).
 
 **Tiêu chí nghiệm thu.** Chạy được từ checkout mới theo hướng dẫn, dữ liệu môn tồn tại sau khi khởi động lại backend, mỗi giảng viên đọc đúng phạm vi và bản Demo Web vẫn chạy được.
 

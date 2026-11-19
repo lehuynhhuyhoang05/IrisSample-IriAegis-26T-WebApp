@@ -19,7 +19,7 @@ import vn.iriaegis.auth.Account;
 import vn.iriaegis.web.ApiError;
 
 @Repository
-class Subjects {
+public class Subjects {
     private final JdbcClient db;
 
     Subjects(JdbcClient db) {
@@ -63,6 +63,10 @@ class Subjects {
 
     Subject get(Account actor, String id) {
         return requireSubject(actor, id, false);
+    }
+
+    public void checkAccess(Account actor, String id, boolean lock) {
+        requireSubject(actor, id, lock);
     }
 
     @Transactional

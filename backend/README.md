@@ -45,7 +45,9 @@ Mở `/#/app/login` trên URL Vite. Dùng mật khẩu vừa đặt với hai t�
 - `GET /api/v1/health`, `POST /api/v1/auth/login`, `GET /api/v1/auth/me`, `POST /api/v1/auth/refresh` và `POST /api/v1/auth/logout`.
 - `GET /api/v1/subjects` trả `items`, `total`, `limit`, `offset`; có tìm kiếm, lọc và sắp xếp. Tài khoản ADMIN luôn đọc trong phạm vi giảng viên đang đăng nhập.
 - `POST /subjects` và `GET/PUT/DELETE /subjects/{id}` quản lý môn, ca và học kỳ. ADMIN tạo môn cho chính mình. SUPER_ADMIN có thể đổi người phụ trách. Xóa là xóa mềm.
+- Ngày học kỳ nhận `DD/MM/YYYY` theo màn Web hoặc ISO `YYYY-MM-DD`. Java lưu ngày trong kiểu PostgreSQL `date` và trả `DD/MM/YYYY`.
 - `POST /auth/register` dành cho SUPER_ADMIN. `GET /admins` và `GET /admins/{id}` áp dụng quyền trên từng tài khoản. Đổi mật khẩu lần đầu mở quyền truy cập nghiệp vụ, đồng thời thu hồi các phiên đã cấp.
+- `GET/POST /students`, `GET /students/{id}` và các route ghi danh dưới `/subjects/{id}/students` dùng mô tả quyền và phân trang của định nghĩa Web đầu tiên trong OpenAPI. Khi tạo từ chi tiết môn, hồ sơ và ghi danh được lưu trong cùng giao dịch. Nếu tạo từ danh sách chung mà chưa chọn môn, giảng viên cần ghi danh bằng mã sinh viên trước khi xem lại hồ sơ đó.
 - JWT access sống tối đa một giờ, refresh tối đa bảy ngày. Cả hai chịu kiểm tra chữ ký, loại token, hạn và phiên trong DB. Refresh nhận token từ body hoặc Bearer header. Logout thu hồi phiên hiện tại. Mật khẩu của tài khoản do Java tạo dùng BCrypt; đồng bộ tài khoản cũ cần quyết định tương thích riêng ở M01.
 
 ### Email đặt lại mật khẩu

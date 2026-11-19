@@ -2,6 +2,8 @@ package vn.iriaegis.catalog;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import java.time.format.DateTimeFormatter;
+import java.time.format.ResolverStyle;
 
 import tools.jackson.databind.JsonNode;
 import vn.iriaegis.auth.Account;
@@ -9,6 +11,9 @@ import vn.iriaegis.web.ApiError;
 
 record SubjectInput(String name, String timeSlot, String instructorId, String status,
                     LocalDate start, LocalDate end) {
+    private static final DateTimeFormatter VI_DATE = DateTimeFormatter.ofPattern("dd/MM/uuuu")
+            .withResolverStyle(ResolverStyle.STRICT);
+
     static SubjectInput parse(JsonNode body, Subject current, Account actor) {
         if (!body.isObject()) throw ApiError.invalid("Dữ liệu môn học phải là một đối tượng.");
         String name = text(body, "subject_name", current == null ? null : current.subjectName(), 200);
@@ -44,9 +49,9 @@ record SubjectInput(String name, String timeSlot, String instructorId, String st
         String input = text(body, key, null, 10);
         if (input == null) return null;
         try {
-            return LocalDate.parse(input);
+            return LocalDate.parse(input, input.indexOf('/') >= 0 ? VI_DATE : DateTimeFormatter.ISO_LOCAL_DATE);
         } catch (DateTimeParseException exception) {
-            throw ApiError.invalid("Ngày học kỳ phải dùng định dạng YYYY-MM-DD.");
+            throw ApiError.invalid("Ngày học kỳ phải hợp lệ theo định dạng DD/MM/YYYY hoặc YYYY-MM-DD.");
         }
     }
 
