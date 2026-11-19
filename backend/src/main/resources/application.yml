@@ -1,0 +1,15 @@
+server:
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  port: ${PORT:8080}
+  error:
+    include-message: never
+spring:
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://127.0.0.1:5433/iriaegis}
+    username: ${DATABASE_USER:iriaegis}
+    password: ${DATABASE_PASSWORD}
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+iriaegis:
+  auth:
+    jwt-key: ${IRIAEGIS_JWT_KEY}
