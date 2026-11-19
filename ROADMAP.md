@@ -4,6 +4,16 @@
 
 **Mốc ban đầu.** Repo phát triển là `lehuynhhuyhoang05/IrisSample-IriAegis-26T`. Frontend React/Vite tại commit `a2e9698` trên `HuyHoang` là mốc đối chiếu. Frontend đã có chế độ Demo và phía client cho chế độ Server. Kết quả kiểm thử theo fixture của `openapi.yml` là bằng chứng về FE. Backend Java, tích hợp danh tính đầu cuối và triển khai bản cá nhân là các phần sẽ xây dựng. Xem [đối chiếu API](DOI-CHIEU-API-SERVER.md) và [tích hợp liveness](LIVENESS.md).
 
+## Bộ kế hoạch triển khai
+
+| Khi cần quyết định | Tài liệu chính |
+|---|---|
+| Làm gì trước, khi nào nghiệm thu và giao cho agent việc gì | [Backlog theo epic, sprint đầu và quy trình solo](docs/engineering/delivery.md) |
+| Đặt code ở đâu, module nào sở hữu dữ liệu và hợp đồng nào cần chốt | [Kiến trúc đích và nền code](docs/engineering/architecture.md) |
+| AI Engineer thực hiện thí nghiệm nào, đo ra sao và đưa bằng chứng gì vào CV | [Kế hoạch AI và portfolio](docs/engineering/ai-engineering.md) |
+| Kiểm thử, phát hành, đo lỗi và phục hồi như thế nào | [CI/CD và vận hành](docs/engineering/operations.md) |
+| Tiếp tục từ máy mới, model mới hoặc IDE khác | [Checkpoint, skill và mẫu bàn giao](docs/engineering/handoff.md) |
+
 ## Stack đề xuất
 
 | Phần | Lựa chọn | Lý do |
