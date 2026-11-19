@@ -17,12 +17,15 @@ class DemoSeed implements ApplicationRunner {
     private final JdbcClient db;
     private final BCryptPasswordEncoder passwords;
     private final String password;
+    private final String adminPassword;
 
     DemoSeed(JdbcClient db, BCryptPasswordEncoder passwords,
-             @Value("${IRIAEGIS_DEMO_PASSWORD}") String password) {
+             @Value("${IRIAEGIS_DEMO_PASSWORD}") String password,
+             @Value("${IRIAEGIS_DEMO_ADMIN_PASSWORD:}") String adminPassword) {
         this.db = db;
         this.passwords = passwords;
         this.password = password;
+        this.adminPassword = adminPassword;
     }
 
     @Override
@@ -32,6 +35,17 @@ class DemoSeed implements ApplicationRunner {
         if (size < 12 || size > 72) throw new IllegalArgumentException("IRIAEGIS_DEMO_PASSWORD must be 12–72 UTF-8 bytes");
         seedTeacher("DEMO-01", "teacher.one@example.test", "Giảng viên Một", "WEB301", "Phát triển ứng dụng Web");
         seedTeacher("DEMO-02", "teacher.two@example.test", "Giảng viên Hai", "DB201", "Cơ sở dữ liệu");
+        if (!adminPassword.isBlank()) {
+            int adminSize = adminPassword.getBytes(java.nio.charset.StandardCharsets.UTF_8).length;
+            if (adminPassword.equals(password) || adminSize < 12 || adminSize > 72) {
+                throw new IllegalArgumentException("Set a distinct demo admin password of 12–72 UTF-8 bytes");
+            }
+            db.sql("""
+                    INSERT INTO admin_account (admin_id, uuid, email, full_name, password_hash, role, is_first_login)
+                    VALUES ('DEMO-ROOT', :uuid, 'admin@example.test', 'Quản trị demo', :hash, 'SUPER_ADMIN', 1)
+                    ON CONFLICT (admin_id) DO NOTHING
+                    """).param("uuid", UUID.randomUUID()).param("hash", passwords.encode(adminPassword)).update();
+        }
     }
 
     private void seedTeacher(String id, String email, String name, String subject, String subjectName) {

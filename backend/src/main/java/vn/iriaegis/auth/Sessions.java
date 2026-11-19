@@ -17,6 +17,7 @@ import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.security.oauth2.jwt.BadJwtException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vn.iriaegis.web.ApiError;
 
 @Service
 public class Sessions {
@@ -45,7 +46,11 @@ public class Sessions {
     }
 
     @Transactional
-    LoginTokens start(Account account) {
+    LoginTokens start(Accounts.Credential credential) {
+        Account account = accounts.lockCredential(credential.account().adminId())
+                .filter(current -> current.passwordHash().equals(credential.passwordHash()))
+                .map(Accounts.Credential::account)
+                .orElseThrow(() -> new ApiError(401, "INVALID_CREDENTIALS", "Tài khoản hoặc mật khẩu không chính xác."));
         Instant now = Instant.now();
         Instant expires = now.plus(REFRESH_LIFETIME);
         UUID sessionId = UUID.randomUUID();
@@ -72,6 +77,14 @@ public class Sessions {
     public Account requireAccount(Jwt token) {
         return accounts.findActiveSession(id(token), token.getSubject())
                 .orElseThrow(() -> new BadJwtException("Session is expired or revoked"));
+    }
+
+    public Account requireReadyAccount(Jwt token) {
+        Account account = requireAccount(token);
+        if (account.isFirstLogin() == 1) {
+            throw new ApiError(403, "PASSWORD_CHANGE_REQUIRED", "Hãy đổi mật khẩu lần đầu để tiếp tục.");
+        }
+        return account;
     }
 
     Jwt decodeAccess(String token) {

@@ -20,7 +20,7 @@
 |---|---|---|
 | Frontend | React/Vite hiện tại | Tái sử dụng bộ màn nghiệp vụ và client API. Chỉnh khi luồng tích hợp cần đến. |
 | Backend | Java 25 LTS, Spring Boot 4, Maven Wrapper | Có hệ sinh thái cho REST, bảo mật và kiểm thử. Chọn bản stable tương thích khi khởi tạo và ghim trong dự án. |
-| Dữ liệu | PostgreSQL, Flyway, Spring Data JPA | Dùng migration có phiên bản, quan hệ rõ ràng và giao dịch khi ghi nhận điểm danh. |
+| Dữ liệu | PostgreSQL, Flyway, JdbcClient | Dùng migration có phiên bản, SQL có tham số và giao dịch rõ ràng. Đánh giá JPA khi module mới có nhu cầu. |
 | Kiến trúc | Một ứng dụng Java chia package theo nghiệp vụ | Dễ chạy và triển khai một mình. Tách tài khoản, lớp, điểm danh và báo cáo theo trách nhiệm. |
 | AI | Liveness hiện có làm mốc, tích hợp qua một giao diện dịch vụ | Dùng lại luồng phù hợp sau khi xác nhận quyền sử dụng model. Đo chất lượng theo thiết bị trước khi đổi pipeline hoặc model. |
 | Kiểm thử và vận hành | JUnit, Testcontainers, Playwright, Docker Compose, GitHub Actions | Kiểm thử API với PostgreSQL, chạy lại luồng Web và triển khai lặp được. Chọn môi trường staging sau khi có luồng hoạt động. |

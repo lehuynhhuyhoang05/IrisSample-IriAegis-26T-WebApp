@@ -10,6 +10,18 @@ spring:
     password: ${DATABASE_PASSWORD}
   jackson:
     property-naming-strategy: SNAKE_CASE
+  task:
+    execution:
+      pool:
+        core-size: 2
+        max-size: 2
+        queue-capacity: 20
+  mail:
+    properties:
+      mail.smtp.connectiontimeout: 3000
+      mail.smtp.timeout: 3000
+      mail.smtp.writetimeout: 3000
 iriaegis:
   auth:
     jwt-key: ${IRIAEGIS_JWT_KEY}
+    reset-from: ${IRIAEGIS_MAIL_FROM:}

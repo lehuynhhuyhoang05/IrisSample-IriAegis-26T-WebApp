@@ -6,21 +6,30 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.timeout;
+import static org.mockito.Mockito.verify;
 
 @EnabledIfEnvironmentVariable(named = "IRIAEGIS_DEMO_PASSWORD", matches = ".+")
 @ActiveProfiles("demo")
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+        properties = "iriaegis.auth.reset-from=reset@example.test")
 class ServerContractTest {
     private final HttpClient http = HttpClient.newHttpClient();
 
@@ -29,6 +38,12 @@ class ServerContractTest {
 
     @Autowired
     JsonMapper json;
+
+    @Autowired
+    JdbcClient db;
+
+    @MockitoBean
+    JavaMailSender mail;
 
     @Test
     void healthAndLoginErrorsFollowContract() throws Exception {
@@ -75,6 +90,141 @@ class ServerContractTest {
         List<String> ids = page.get("items").valueStream().map(item -> item.get("subject_id").asString()).toList();
         assertThat(ids).containsExactly(expected);
         assertThat(page.get("total").asInt()).isEqualTo(1);
+    }
+
+    @Test
+    void subjectChangesEnforceScopeAndSupportReassignment() throws Exception {
+        String password = System.getenv("IRIAEGIS_DEMO_PASSWORD");
+        String id = "IT-" + UUID.randomUUID();
+        String root = temporaryAdmin("SUPER_ADMIN", 0);
+        String first = login("DEMO-01", password);
+        String second = login("DEMO-02", password);
+        String superAdmin = login(root, password);
+        String path = "/subjects/" + id;
+        try {
+            var body = Map.of("subject_id", id, "subject_name", "Integration course",
+                    "instructor_id", "DEMO-02", "semester_start_date", "2026-11-25");
+            JsonNode created = send("POST", "/subjects", body, first, 201);
+            assertThat(created.get("instructor_id").asString()).isEqualTo("DEMO-01");
+            send("POST", "/subjects", body, first, 409);
+            send("GET", path, null, second, 403);
+            send("PUT", path, Map.of("instructor_id", "DEMO-02"), first, 403);
+            send("PUT", path, Map.of("semester_end_date", "2026-01-01"), first, 422);
+            send("PUT", path, Map.of("instructor_id", "DEMO-02"), superAdmin, 200);
+            send("GET", path, null, first, 403);
+            assertThat(send("GET", path, null, second, 200).get("semester_start_date").asString()).isEqualTo("2026-11-25");
+            send("DELETE", path, null, first, 403);
+            send("DELETE", path, null, second, 204);
+            send("GET", path, null, second, 404);
+            assertThat(db.sql("SELECT deleted_at IS NOT NULL FROM subject WHERE subject_id = :id")
+                    .param("id", id).query(Boolean.class).single()).isTrue();
+        } finally {
+            db.sql("DELETE FROM subject WHERE subject_id = :id").param("id", id).update();
+            deleteTemporaryAdmin(root);
+            send("POST", "/auth/logout", Map.of(), first, 200);
+            send("POST", "/auth/logout", Map.of(), second, 200);
+        }
+    }
+
+    @Test
+    void passwordChangeClearsFirstLoginAndRevokesEverySession() throws Exception {
+        String password = System.getenv("IRIAEGIS_DEMO_PASSWORD");
+        String id = temporaryAdmin("ADMIN", 1);
+        try {
+            String access = login(id, password);
+            String other = login(id, password);
+            send("GET", "/subjects", null, access, 403);
+            String next = UUID.randomUUID().toString();
+            send("POST", "/auth/change-password", Map.of("current_password", "wrong", "new_password", next), access, 400);
+            send("POST", "/auth/change-password", Map.of("current_password", password, "new_password", next), access, 200);
+            send("GET", "/auth/me", null, access, 401);
+            send("GET", "/auth/me", null, other, 401);
+            send("POST", "/auth/login", Map.of("username", id, "password", password), null, 401);
+            JsonNode actor = send("GET", "/auth/me", null, login(id, next), 200).get("admin");
+            assertThat(actor.get("is_first_login").asInt()).isZero();
+        } finally {
+            deleteTemporaryAdmin(id);
+        }
+    }
+
+    @Test
+    void onlySuperAdminRegistersAndListsOtherAccounts() throws Exception {
+        String password = System.getenv("IRIAEGIS_DEMO_PASSWORD");
+        String root = temporaryAdmin("SUPER_ADMIN", 0);
+        String id = "IT-" + UUID.randomUUID();
+        try {
+            String teacher = login("DEMO-01", password);
+            String admin = login(root, password);
+            var request = Map.of("admin_id", id, "email", id + "@example.test", "full_name", "New teacher",
+                    "phone", "0901000000", "password", password);
+            send("POST", "/auth/register", request, teacher, 403);
+            JsonNode created = send("POST", "/auth/register", request, admin, 201);
+            assertThat(created.get("is_first_login").asInt()).isEqualTo(1);
+            assertThat(created.has("password_hash")).isFalse();
+            send("POST", "/auth/register", request, admin, 409);
+            send("GET", "/admins/" + id, null, teacher, 403);
+            assertThat(send("GET", "/admins", null, teacher, 200).get("total").asInt()).isEqualTo(1);
+            JsonNode list = send("GET", "/admins?q=" + id + "&role=ADMIN&sort=-full_name", null, admin, 200);
+            assertThat(list.get("items").get(0).get("phone").asString()).isEqualTo("0901000000");
+            send("GET", "/admins/" + id, null, admin, 200);
+            send("POST", "/auth/logout", Map.of(), teacher, 200);
+        } finally {
+            deleteTemporaryAdmin(id);
+            deleteTemporaryAdmin(root);
+        }
+    }
+
+    @Test
+    void recoveryEmailUsesExpiringSingleUseCodeAndRevokesSessions() throws Exception {
+        String password = System.getenv("IRIAEGIS_DEMO_PASSWORD");
+        String id = temporaryAdmin("ADMIN", 0);
+        String email = id + "@example.test";
+        try {
+            String access = login(id, password);
+            JsonNode unknown = send("POST", "/auth/forgot-password", Map.of("email", UUID.randomUUID() + "@example.test"), null, 200);
+            JsonNode accepted = send("POST", "/auth/forgot-password", Map.of("email", email), null, 200);
+            assertThat(accepted).isEqualTo(unknown);
+            assertThat(accepted.get("expires_in").asInt()).isEqualTo(120);
+            var messages = ArgumentCaptor.forClass(SimpleMailMessage.class);
+            verify(mail, timeout(5000)).send(messages.capture());
+            String first = messages.getValue().getText().lines().toList().getLast();
+            db.sql("UPDATE password_reset_token SET expires_at = now(), issued_at = now() - interval '2 minutes' WHERE admin_id = :id")
+                    .param("id", id).update();
+            String next = UUID.randomUUID().toString();
+            send("POST", "/auth/reset-password", Map.of("email", email, "reset_token", first, "new_password", next), null, 400);
+            send("POST", "/auth/forgot-password", Map.of("email", email), null, 200);
+            var nextMessages = ArgumentCaptor.forClass(SimpleMailMessage.class);
+            verify(mail, timeout(5000).times(2)).send(nextMessages.capture());
+            String second = nextMessages.getValue().getText().lines().toList().getLast();
+            var reset = Map.of("email", email, "reset_token", second, "new_password", next);
+            send("POST", "/auth/reset-password", reset, null, 200);
+            send("POST", "/auth/reset-password", reset, null, 400);
+            send("GET", "/auth/me", null, access, 401);
+            send("GET", "/auth/me", null, login(id, next), 200);
+        } finally {
+            deleteTemporaryAdmin(id);
+        }
+    }
+
+    private String login(String id, String password) throws Exception {
+        return send("POST", "/auth/login", Map.of("username", id, "password", password), null, 200)
+                .get("access_token").asString();
+    }
+
+    private String temporaryAdmin(String role, int firstLogin) {
+        UUID uuid = UUID.randomUUID();
+        String id = "IT-" + uuid;
+        db.sql("""
+                INSERT INTO admin_account (admin_id, uuid, email, full_name, password_hash, role, is_first_login)
+                SELECT :id, :uuid, :email, 'Integration Test', password_hash, :role, :first
+                FROM admin_account WHERE admin_id = 'DEMO-01'
+                """).param("id", id).param("uuid", uuid).param("email", id + "@example.test")
+                .param("role", role).param("first", firstLogin).update();
+        return id;
+    }
+
+    private void deleteTemporaryAdmin(String id) {
+        db.sql("DELETE FROM admin_account WHERE admin_id = :id").param("id", id).update();
     }
 
     private JsonNode send(String method, String path, Object body, String token, int status) throws Exception {

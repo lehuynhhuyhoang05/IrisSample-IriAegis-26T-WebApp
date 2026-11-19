@@ -24,12 +24,14 @@ class AuthController {
     private final Accounts accounts;
     private final Sessions sessions;
     private final BCryptPasswordEncoder passwords;
+    private final PasswordChange passwordChange;
     private final String unusedPasswordHash;
 
-    AuthController(Accounts accounts, Sessions sessions, BCryptPasswordEncoder passwords) {
+    AuthController(Accounts accounts, Sessions sessions, BCryptPasswordEncoder passwords, PasswordChange passwordChange) {
         this.accounts = accounts;
         this.sessions = sessions;
         this.passwords = passwords;
+        this.passwordChange = passwordChange;
         this.unusedPasswordHash = passwords.encode(UUID.randomUUID().toString());
     }
 
@@ -56,7 +58,7 @@ class AuthController {
         if (!matches || credential.isEmpty()) {
             throw new ApiError(401, "INVALID_CREDENTIALS", "Tài khoản hoặc mật khẩu không chính xác.");
         }
-        return sessions.start(credential.orElseThrow().account());
+        return sessions.start(credential.orElseThrow());
     }
 
     @PostMapping("/refresh")
@@ -76,6 +78,16 @@ class AuthController {
     Map<String, String> logout(@AuthenticationPrincipal Jwt access, @RequestBody(required = false) RefreshRequest request) {
         sessions.revoke(access, request == null ? null : request.refreshToken());
         return Map.of("message", "Đã đăng xuất.");
+    }
+
+    record PasswordRequest(String currentPassword, String newPassword) {
+        @Override public String toString() { return "PasswordRequest[redacted]"; }
+    }
+
+    @PostMapping("/change-password")
+    Map<String, String> changePassword(@AuthenticationPrincipal Jwt access, @RequestBody PasswordRequest request) {
+        passwordChange.change(access, request.currentPassword(), request.newPassword());
+        return Map.of("message", "Đã đổi mật khẩu.");
     }
 
     @ExceptionHandler(JwtException.class)

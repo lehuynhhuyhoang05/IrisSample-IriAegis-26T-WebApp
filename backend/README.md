@@ -36,12 +36,20 @@ Mở `/#/app/login` trên URL Vite. Dùng mật khẩu vừa đặt với hai t�
 | `teacher.one@example.test` hoặc `DEMO-01` | WEB301 |
 | `teacher.two@example.test` hoặc `DEMO-02` | DB201 |
 
+Để thử tạo tài khoản và phân công môn, đặt `IRIAEGIS_DEMO_ADMIN_PASSWORD` trước lần chạy profile `demo`. Dùng mật khẩu riêng 12–72 byte UTF-8. Đăng nhập `admin@example.test` hoặc `DEMO-ROOT` và đổi mật khẩu ở lần đầu. Tài khoản được giữ trong DB qua lần khởi động lại.
+
 Để chạy test trình duyệt qua Java thật, đặt cùng `IRIAEGIS_DEMO_PASSWORD` trong terminal test, khởi động Java rồi chạy `npm.cmd run test:integration`. `JAVA_API_TARGET` cho phép chọn cổng backend khác. Test Java dùng DB riêng được cấu hình bằng biến môi trường và được bật khi có `IRIAEGIS_DEMO_PASSWORD`. CI dùng DB tạm.
 
 ## Phần hợp đồng đã nối
 
 - `GET /api/v1/health`, `POST /api/v1/auth/login`, `GET /api/v1/auth/me`, `POST /api/v1/auth/refresh` và `POST /api/v1/auth/logout`.
 - `GET /api/v1/subjects` trả `items`, `total`, `limit`, `offset`; có tìm kiếm, lọc và sắp xếp. Tài khoản ADMIN luôn đọc trong phạm vi giảng viên đang đăng nhập.
+- `POST /subjects` và `GET/PUT/DELETE /subjects/{id}` quản lý môn, ca và học kỳ. ADMIN tạo môn cho chính mình. SUPER_ADMIN có thể đổi người phụ trách. Xóa là xóa mềm.
+- `POST /auth/register` dành cho SUPER_ADMIN. `GET /admins` và `GET /admins/{id}` áp dụng quyền trên từng tài khoản. Đổi mật khẩu lần đầu mở quyền truy cập nghiệp vụ, đồng thời thu hồi các phiên đã cấp.
 - JWT access sống tối đa một giờ, refresh tối đa bảy ngày. Cả hai chịu kiểm tra chữ ký, loại token, hạn và phiên trong DB. Refresh nhận token từ body hoặc Bearer header. Logout thu hồi phiên hiện tại. Mật khẩu của tài khoản do Java tạo dùng BCrypt; đồng bộ tài khoản cũ cần quyết định tương thích riêng ở M01.
+
+### Email đặt lại mật khẩu
+
+`POST /auth/forgot-password` và `POST /auth/reset-password` dùng mã một lần hết hạn sau 120 giây. Đặt `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT` và `IRIAEGIS_MAIL_FROM` theo SMTP của môi trường. Với SMTP cần xác thực, đặt `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD` và cấu hình TLS của nhà cung cấp. Nếu thiếu SMTP hoặc địa chỉ gửi, API yêu cầu mã trả 503. Bài kiểm thử tích hợp kiểm tra email bằng mail sender giả lập, đồng thời dùng HTTP và DB thật để kiểm tra hạn mã, tái sử dụng và thu hồi phiên.
 
 Xem [checkpoint](../docs/engineering/handoff.md) để biết trạng thái từng sprint.

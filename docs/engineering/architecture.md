@@ -19,12 +19,14 @@ Sơ đồ mô tả đích triển khai. Bản Web hiện tại gọi MiniVision 
 | Vị trí | Trạng thái | Trách nhiệm và quy ước |
 |---|---|---|
 | `src/`, `tests/`, `openapi.yml` | Có trong repo | React/Vite, Demo và Server tách biệt. `src/server/` chứa client phía trình duyệt. Test bằng fixture kiểm tra FE. |
-| `backend/` | Dự kiến F01 | Java 25, Spring Boot 4, Maven Wrapper, Spring Security, JPA và Flyway. Package theo nghiệp vụ như auth, catalog, enrollment, attendance, reporting, jobs. Chốt package gốc theo tên repo cá nhân. |
+| `backend/` | F01 đã triển khai | Java 25, Spring Boot 4, Maven Wrapper, Spring Security, JdbcClient và Flyway. Package gốc `vn.iriaegis`. Các module đang có là auth, catalog và system. |
 | `ai/` | Dự kiến A01 | Bộ đánh giá, manifest dữ liệu, cấu hình preprocessing và phiên bản model. Chỉ đưa runtime/model kế thừa vào repo sau khi rõ quyền sử dụng. |
 | `infra/` | Dự kiến F01/R01 | Compose, reverse proxy, cấu hình môi trường mẫu, hướng dẫn release/restore. Secret đi qua môi trường hoặc secret store. |
 | `.github/workflows/` | Quy trình đề xuất | Kiểm tra trên PR và triển khai artifact theo SHA. Xác nhận các workflow được track trước khi cấu hình required checks. |
 
 Java 25 nằm trong dải tương thích Spring Boot 4. Khi bootstrap, ghim bản vá stable và wrapper trong repo. Dùng toolchain riêng để dự án Android cũ vẫn chạy với JDK của nó. [Spring Boot System Requirements](https://docs.spring.io/spring-boot/system-requirements.html)
+
+F01 dùng JdbcClient để giữ trực tiếp các điều kiện lọc giảng viên, transaction cấp phiên và truy vấn phân trang trong SQL. Xem xét JPA khi module mới cần quản lý quan hệ phức tạp.
 
 ### Biên module và dữ liệu
 
