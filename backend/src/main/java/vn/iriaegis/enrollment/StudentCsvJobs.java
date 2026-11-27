@@ -6,6 +6,7 @@ import java.sql.Types;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.apache.commons.csv.CSVRecord;
@@ -18,10 +19,12 @@ import tools.jackson.databind.json.JsonMapper;
 import vn.iriaegis.auth.Account;
 import vn.iriaegis.auth.Accounts;
 import vn.iriaegis.catalog.Subjects;
+import vn.iriaegis.jobs.JobSource;
+import vn.iriaegis.jobs.JobView;
 import vn.iriaegis.web.ApiError;
 
 @Service
-class StudentCsvJobs {
+class StudentCsvJobs implements JobSource {
     private final JdbcClient db;
     private final Students students;
     private final Subjects subjects;
@@ -41,7 +44,6 @@ class StudentCsvJobs {
 
     record Accepted(UUID jobId, String status, String message) {}
     record Result(String type, int totalRows, int imported, int updated, int skipped, List<String> errors) {}
-    record Job(UUID jobId, String status, OffsetDateTime createdAt, OffsetDateTime endedAt, Result result, String error) {}
     private record Pending(UUID id, String owner, String subject, byte[] payload) {}
 
     Accepted enqueue(Account actor, String type, String defaultSubject, MultipartFile file) {
@@ -72,7 +74,8 @@ class StudentCsvJobs {
         return new Accepted(id, "queued", "Đã đưa CSV vào hàng đợi.");
     }
 
-    Job get(Account actor, UUID id) {
+    @Override
+    public Optional<JobView> findJob(Account actor, UUID id) {
         return db.sql("""
                 SELECT id, created_at, ended_at, result_json, error
                 FROM student_csv_job WHERE id = :id AND admin_id = :owner
@@ -81,9 +84,9 @@ class StudentCsvJobs {
                     var result = row.getString("result_json");
                     var error = row.getString("error");
                     String status = ended == null ? "queued" : error == null ? "finished" : "failed";
-                    return new Job(id, status, row.getObject("created_at", OffsetDateTime.class), ended,
+                    return new JobView(id, status, row.getObject("created_at", OffsetDateTime.class), ended,
                             result == null ? null : json.readValue(result, Result.class), error);
-                }).optional().orElseThrow(() -> new ApiError(404, "NOT_FOUND", "Không tìm thấy tác vụ."));
+                }).optional();
     }
 
     @Scheduled(fixedDelay = 1000)

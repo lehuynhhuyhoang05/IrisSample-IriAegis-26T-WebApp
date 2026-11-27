@@ -61,7 +61,7 @@ public class Subjects {
         return new Page(items, total, limit, offset);
     }
 
-    Subject get(Account actor, String id) {
+    public Subject get(Account actor, String id) {
         return requireSubject(actor, id, false);
     }
 

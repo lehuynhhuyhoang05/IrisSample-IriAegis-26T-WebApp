@@ -1,10 +1,10 @@
 # Bàn giao giữa người phát triển và coding agent
 
-## Trạng thái ngày 20/11/2026
+## Trạng thái ngày 27/11/2026
 
 - Repo phát triển là `lehuynhhuyhoang05/IrisSample-IriAegis-26T`, remote `origin`, nhánh tích hợp `HuyHoang`. Mốc frontend trước thay đổi nền tảng là `a2e9698`. Roadmap ban đầu ở `9bfacc0`, bản refactor frontend ở `d5c3d67`. Bộ kế hoạch được soạn trên `docs/engineering-plan` kế thừa ba mốc này. Kiểm tra lịch sử thực tế trước khi tạo nhánh mới.
 - Web Demo, Web Server theo fixture, camera và client liveness đã có. Baseline refactor ghi nhận 70 unit, 150 Playwright Chromium và 75 WebKit qua. Đây là kết quả của lần refactor. Thử Safari iPhone vật lý và đo tỷ lệ lỗi camera vẫn cần có phiên thử riêng.
-- Nhánh triển khai local là `feat/java-foundation`. Backend Java và PostgreSQL chạy qua [hướng dẫn backend](../../backend/README.md). Workflow Java có trong repo. Chưa có run trên GitHub hoặc bản staging.
+- Nhánh triển khai local là `feat/java-foundation`. Backend Java và PostgreSQL chạy qua [hướng dẫn backend](../../backend/README.md). Workflow Java và quality có trong repo (chưa mở PR / chưa có run trên GitHub hoặc bản staging).
 
 ## Khởi động một phiên trên bất kỳ nền tảng nào
 
@@ -30,8 +30,8 @@
 | F01 | Đạt trên local | `cba0606`. Web đăng nhập bằng hai tài khoản, đọc đúng môn, tải lại phiên rồi đăng xuất qua API thật. PostgreSQL giữ dữ liệu qua lần backend khởi động lại. | Khi tích hợp nhánh, xác nhận workflow Java trên GitHub. |
 | F02 | Đạt phạm vi API hiện có trên local | `069837d`. Tạo tài khoản theo quyền, đổi mật khẩu, thu hồi phiên, phục hồi với mail sender giả lập. Web thêm/sửa/xóa mềm môn. HTTP test xác nhận quyền sau khi đổi giảng viên. | Kiểm thử SMTP theo môi trường. Hợp đồng sửa hồ sơ/ảnh Admin và khởi tạo Super Admin ngoài chế độ demo cần chốt riêng. |
 | F03 | Đạt trên local | Tạo, sửa, xóa mềm hồ sơ, đọc/tải ảnh có phân quyền, ghi danh và nhập CSV có trạng thái job. Migration V5–V7. Hồ sơ có giảng viên khác cùng phụ trách chỉ Super Admin được sửa hoặc xóa. | Tiếp tục F04. CSV môn học và tài khoản là phần mở rộng của hợp đồng nhập hàng loạt. |
-| F04 | Đã có luồng ghi nhận và báo cáo Web | Migration V8. Điểm danh thủ công, kiểm tra ghi danh và quyền, trả lại bản ghi khi retry cùng UUID, lịch sử, tổng hợp, xuất CSV và xóa mềm lượt. Backend giữ một lượt còn hiệu lực mỗi sinh viên–môn–ngày vì payload Web hiện hành chưa có mã ca. | Hoàn thiện người nhận và gửi email báo cáo. Chốt hợp đồng định danh buổi/ca trước khi mở nhiều lượt mỗi ngày. |
+| F04 | Đạt phạm vi điểm danh thủ công, báo cáo và email báo cáo trên local | Migration V8–V10. Điểm danh thủ công, kiểm tra ghi danh và quyền, retry cùng UUID, lịch sử, tổng hợp (loại SV xóa mềm khỏi số buổi), xuất CSV, xóa mềm lượt; CRUD người nhận email (chống trùng không phân biệt hoa thường, xóa mềm) và job gửi báo cáo đính kèm CSV qua `GET /jobs/{id}` (dùng mail sender giả lập trong HTTP test). | Kiểm thử SMTP thật theo môi trường. Chốt hợp đồng ca học (`class_session`) / đi muộn-vắng trước khi mở nhiều lượt mỗi ngày, hoặc chuyển sang A01/A02 và mở PR vào `HuyHoang`. |
 
-Môi trường kiểm thử dùng Java 25.0.5.1 và PostgreSQL 17.5 cục bộ trên Windows. Schema trống chạy đủ 8 migration và đạt 10 bài HTTP, gồm hai request điểm danh đồng thời dùng chung UUID. Playwright đạt 4 bài qua Chromium và WebKit với Java thật, có kiểm tra nội dung file CSV tải xuống.
+Môi trường kiểm thử dùng Java 25.0.5.1 và PostgreSQL 17.5 cục bộ trên Windows. Schema chạy đủ 10 migration (`V1`–`V10`) và đạt 11 bài HTTP trong `ServerContractTest` (gồm hai request điểm danh đồng thời dùng chung UUID, sort `/admins?sort=-updated_at`, xóa mềm SV không tạo buổi ảo, và job gửi email kèm tệp CSV chống formula injection). Playwright `test:integration` đạt 4/4 bài qua Chromium và WebKit với Java thật (gồm CRUD người nhận email và kiểm tra nội dung CSV tải xuống). Frontend `lint`, `audit:api`, 70/70 unit test và `vite build` đều đạt.
 
 Khi thay đổi trạng thái, ghi mã issue/PR, nhánh/SHA, file chính, quyết định mới, lệnh test + kết quả + môi trường, blocker và người xử lý. Ghi rõ phép thử chưa chạy. Chỉ nạp lịch sử dài khi một quyết định còn thiếu bằng chứng trong repo.

@@ -23,7 +23,7 @@ export function JobProgress({ id, onFinished }) {
     poll(); return () => { controller.abort(); clearTimeout(timer) }
   }, [api, id, retry, onFinished])
   return <section className="server-job" aria-live="polite"><h3>{job ? labels[job.status] || job.status : 'Đang kiểm tra tiến độ…'}</h3><p className="ui-hint">Mã tác vụ: {id}</p><RequestError error={error} />{error && <Button variant="secondary" onClick={() => setRetry(value => value + 1)}>Kiểm tra lại tác vụ</Button>}
-    {job?.result && <>{Number.isFinite(job.result.imported) && <p>{job.result.imported} đã nhập · {job.result.updated ?? 0} cập nhật · {job.result.skipped ?? 0} bỏ qua</p>}{job.result.errors?.length > 0 && <Notice tone="warning" title="Một số dòng chưa nhập được"><span>{job.result.errors.join('; ')}</span></Notice>}</>}
+    {job?.result && <>{Number.isFinite(job.result.imported) && <p>{job.result.imported} đã nhập · {job.result.updated ?? 0} cập nhật · {job.result.skipped ?? 0} bỏ qua</p>}{Number.isFinite(job.result.sent) && <p>{job.result.sent}/{job.result.total_recipients ?? job.result.sent} email đã gửi{job.result.failed ? ` · ${job.result.failed} thất bại` : ''}</p>}{job.result.errors?.length > 0 && <Notice tone="warning" title={job.result.type === 'email_report' ? 'Một số email chưa gửi được' : 'Một số dòng chưa nhập được'}><span>{job.result.errors.join('; ')}</span></Notice>}</>}
     {job && ['failed', 'stopped', 'canceled'].includes(job.status) && <Notice tone="danger">Tác vụ chưa hoàn tất. Kiểm tra dữ liệu và liên hệ nhóm server với mã tác vụ ở trên.</Notice>}
     {job?.error && <details className="server-filters"><summary>Chi tiết lỗi từ server</summary><pre className="server-job-error">{job.error}</pre></details>}
   </section>
