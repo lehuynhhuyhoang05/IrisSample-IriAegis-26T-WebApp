@@ -4,12 +4,12 @@
 
 ## Cách làm việc
 
-Khi tiếp nhận repo hoặc đổi coding agent, bắt đầu ở [checkpoint và playbook](docs/engineering/handoff.md). Ba skill trong `.agents/skills/` dùng được dưới dạng Markdown trên mọi nền tảng. Quyết định và bằng chứng nằm trong Git để người tiếp quản đọc được từ checkout mới.
+Khi tiếp nhận repo hoặc đổi coding agent, bắt đầu ở [checkpoint và playbook](docs/engineering/handoff.md). Các skill trong `.agents/skills/` dùng được dưới dạng Markdown trên mọi nền tảng. Quyết định và bằng chứng nằm trong Git để người tiếp quản đọc được từ checkout mới.
 
 - `HuyHoang` là nhánh tích hợp hiện tại. Mở nhánh ngắn cho từng hạng mục. Mỗi hạng mục có kết quả quan sát được, tiêu chí nghiệm thu và bằng chứng kiểm thử để review qua PR.
 - Bắt đầu từ một luồng người dùng chạy xuyên qua giao diện, API và dữ liệu. Khi đổi API, đối chiếu nơi gọi trong frontend và ghi rõ phần tương thích hoặc quyết định thay đổi hợp đồng. Xem [bản đồ source và quy ước đặt tên](SOURCE-MAP.md).
 - Ghi rõ phần kế thừa và phần tự xây khi cập nhật tài liệu. Đối chiếu quyền sử dụng trước khi phát hành source, ảnh hoặc model của công ty. Dùng dữ liệu giả cho demo, test và tài liệu portfolio.
-- Dùng skill theo phạm vi. `iris-aegis-web` định vị UI, API client và camera Web. `frontend-design` áp dụng khi có thay đổi thiết kế. Với backend, đọc hợp đồng của luồng đang làm và tài liệu Spring liên quan. Với AI, ghi phiên bản model, cách đo và thiết bị hoặc dữ liệu thử.
+- Dùng skill theo phạm vi trong `.agents/skills/`: `iriaegis-web-ui` cho giao diện/mobile/camera Web, `iriaegis-java-backend` cho Spring Boot/Flyway/PostgreSQL, `iriaegis-contract-slice` cho lát cắt xuyên tầng FE–BE, `iriaegis-ai-evaluation` cho đánh giá liveness/AI, và `iriaegis-release` cho phát hành/phục hồi.
 
 ## Giao diện
 
