@@ -3,6 +3,7 @@ package vn.iriaegis.auth;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Types;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -52,7 +53,7 @@ public class Accounts {
     }
 
     void replacePassword(String adminId, String hash) {
-        db.sql("UPDATE admin_account SET password_hash = :hash, is_first_login = 0 WHERE admin_id = :id")
+        db.sql("UPDATE admin_account SET password_hash = :hash, is_first_login = 0, updated_at = now() WHERE admin_id = :id")
                 .param("id", adminId).param("hash", hash).update();
         db.sql("DELETE FROM auth_session WHERE admin_id = :id").param("id", adminId).update();
         db.sql("DELETE FROM password_reset_token WHERE admin_id = :id").param("id", adminId).update();
@@ -106,6 +107,7 @@ public class Accounts {
             case "email" -> "email";
             case "full_name" -> "full_name";
             case "role" -> "role";
+            case "updated_at" -> "updated_at";
             default -> throw ApiError.invalid("Trường sắp xếp tài khoản không hợp lệ.");
         };
         String where = filters.isEmpty() ? "" : " WHERE " + String.join(" AND ", filters);
@@ -120,6 +122,7 @@ public class Accounts {
     private static Account read(ResultSet row) throws SQLException {
         return new Account(row.getString("admin_id"), row.getObject("uuid", UUID.class),
                 row.getString("email"), row.getString("full_name"), row.getString("admin_code"),
-                row.getString("role"), row.getInt("is_first_login"), row.getString("phone"));
+                row.getString("role"), row.getInt("is_first_login"), row.getString("phone"),
+                row.getObject("updated_at", OffsetDateTime.class));
     }
 }

@@ -56,7 +56,7 @@ class AdminController {
         if (!id.matches("[A-Za-z0-9][A-Za-z0-9._-]*") || (code != null && !code.matches("[A-Za-z0-9][A-Za-z0-9._-]*"))) {
             throw ApiError.invalid("Mã tài khoản và mã giảng viên chỉ dùng chữ, số, dấu chấm, gạch ngang hoặc gạch dưới.");
         }
-        return accounts.create(new Account(id, uuid, email, name, code, role, 1, phone), passwords.encode(password));
+        return accounts.create(new Account(id, uuid, email, name, code, role, 1, phone, null), passwords.encode(password));
     }
 
     @GetMapping("/api/v1/admins")

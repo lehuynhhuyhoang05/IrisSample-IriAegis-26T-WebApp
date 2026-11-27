@@ -23,7 +23,7 @@ import vn.iriaegis.catalog.Subjects;
 import vn.iriaegis.web.ApiError;
 
 @Service
-class Attendance {
+public class Attendance {
     private static final ZoneId LOCAL_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
 
     private final JdbcClient db;
@@ -40,8 +40,8 @@ class Attendance {
                    OffsetDateTime updatedAt, OffsetDateTime deletedAt) {}
     record WriteResult(Receipt receipt, boolean created) {}
     record Page(List<Receipt> items, long total, int limit, int offset) {}
-    record StudentTotal(String studentId, String fullName, long presentCount, long absentCount, double attendanceRate) {}
-    record Summary(String subjectId, long totalSessions, List<StudentTotal> items) {}
+    public record StudentTotal(String studentId, String fullName, long presentCount, long absentCount, double attendanceRate) {}
+    public record Summary(String subjectId, long totalSessions, List<StudentTotal> items) {}
 
     @Transactional
     WriteResult record(Account actor, Input input) {
@@ -140,17 +140,17 @@ class Attendance {
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
-    Summary summary(Account actor, String subject, LocalDate from, LocalDate to) {
+    public Summary summary(Account actor, String subject, LocalDate from, LocalDate to) {
         if (from != null && to != null && from.isAfter(to)) throw ApiError.invalid("Khoảng ngày không hợp lệ.");
         subjects.checkAccess(actor, subject, false);
         String checkins = """
-                FROM checkin_history
-                WHERE subject_id = :subject AND deleted_at IS NULL
-                    AND checkin_date BETWEEN coalesce(:dateFrom, '-infinity'::date) AND coalesce(:dateTo, 'infinity'::date)
+                FROM checkin_history c JOIN student st USING (student_id)
+                WHERE c.subject_id = :subject AND c.deleted_at IS NULL AND st.deleted_at IS NULL
+                    AND c.checkin_date BETWEEN coalesce(:dateFrom, '-infinity'::date) AND coalesce(:dateTo, 'infinity'::date)
                 """;
-        long total = db.sql("SELECT count(DISTINCT checkin_date) " + checkins).param("subject", subject)
+        long total = db.sql("SELECT count(DISTINCT c.checkin_date) " + checkins).param("subject", subject)
                 .param("dateFrom", from, Types.DATE).param("dateTo", to, Types.DATE).query(Long.class).single();
-        var items = db.sql("WITH checked AS (SELECT student_id, count(*) AS present " + checkins + " GROUP BY student_id)"
+        var items = db.sql("WITH checked AS (SELECT c.student_id, count(*) AS present " + checkins + " GROUP BY c.student_id)"
                         + """
                          SELECT st.student_id, st.full_name, coalesce(checked.present, 0) AS present
                          FROM enrollment e JOIN student st USING (student_id)
@@ -161,7 +161,7 @@ class Attendance {
                 .query((row, index) -> {
                     long present = row.getLong("present");
                     return new StudentTotal(row.getString("student_id"), row.getString("full_name"), present,
-                            total - present, total == 0 ? 0 : (double) present / total);
+                            Math.max(0, total - present), total == 0 ? 0 : (double) present / total);
                 }).list();
         return new Summary(subject, total, items);
     }
