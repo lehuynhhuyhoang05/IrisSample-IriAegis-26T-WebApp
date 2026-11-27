@@ -1,6 +1,8 @@
 server:
   address: ${SERVER_ADDRESS:127.0.0.1}
   port: ${PORT:8080}
+  # Set to "native" behind a reverse proxy so rate limiting sees the client IP.
+  forward-headers-strategy: ${IRIAEGIS_FORWARD_HEADERS:none}
   error:
     include-message: never
 spring:
