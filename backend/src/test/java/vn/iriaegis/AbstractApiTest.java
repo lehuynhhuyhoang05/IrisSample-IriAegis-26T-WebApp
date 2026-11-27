@@ -17,6 +17,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
+import vn.iriaegis.biometrics.AiClient;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -38,6 +39,9 @@ abstract class AbstractApiTest {
 
     @MockitoBean
     protected JavaMailSender mail;
+
+    @MockitoBean
+    protected AiClient ai;
 
     protected String demoPassword() {
         return System.getenv("IRIAEGIS_DEMO_PASSWORD");

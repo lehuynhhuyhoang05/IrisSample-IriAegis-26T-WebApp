@@ -42,10 +42,11 @@ public class Attendance {
     }
 
     record Input(String studentId, String subjectId, LocalDate checkinDate, LocalTime checkinTime, UUID uuid) {}
-    record Receipt(long checkinId, UUID uuid, String studentId, String studentName, String subjectId,
-                   LocalDate checkinDate, @JsonFormat(pattern = "HH:mm:ss") LocalTime checkinTime, String status,
-                   OffsetDateTime updatedAt, OffsetDateTime deletedAt) {}
-    record WriteResult(Receipt receipt, boolean created) {}
+    public record Receipt(long checkinId, UUID uuid, String studentId, String studentName, String subjectId,
+                          LocalDate checkinDate, @JsonFormat(pattern = "HH:mm:ss") LocalTime checkinTime, String status,
+                          String verificationMethod, Float livenessScore, Float faceSimilarity,
+                          OffsetDateTime updatedAt, OffsetDateTime deletedAt) {}
+    public record WriteResult(Receipt receipt, boolean created) {}
     public record StudentTotal(String studentId, String fullName, long presentCount, long absentCount, double attendanceRate) {}
     public record Summary(String subjectId, long totalSessions, List<StudentTotal> items) {}
 
@@ -84,6 +85,38 @@ public class Attendance {
         if (created.isPresent()) return new WriteResult(created.orElseThrow(), true);
         return byUuid(input.uuid()).map(receipt -> replay(input, receipt))
                 .orElseThrow(() -> new ApiError(409, "CHECKIN_ALREADY_EXISTS", "Sinh viên đã được ghi nhận cho ngày này."));
+    }
+
+    @Transactional
+    public WriteResult recordBiometric(Account actor, String studentId, String subjectId, LocalDate checkinDate,
+                                       UUID sessionId, float livenessScore, float faceSimilarity, String modelVersion) {
+        subjects.checkAccess(actor, subjectId, false);
+        String name = db.sql("SELECT full_name FROM student WHERE student_id = :id AND deleted_at IS NULL FOR SHARE")
+                .param("id", studentId).query(String.class).optional()
+                .orElseThrow(() -> new ApiError(404, "NOT_FOUND", "Không tìm thấy sinh viên."));
+        subjects.checkAccess(actor, subjectId, true);
+        boolean enrolled = db.sql("SELECT EXISTS (SELECT 1 FROM enrollment WHERE subject_id = :subject AND student_id = :student)")
+                .param("subject", subjectId).param("student", studentId).query(Boolean.class).single();
+        if (!enrolled) throw new ApiError(422, "NOT_ENROLLED", "Sinh viên chưa ghi danh môn này.");
+
+        var now = ZonedDateTime.now(LOCAL_ZONE);
+        LocalDate date = checkinDate == null ? now.toLocalDate() : checkinDate;
+        LocalTime time = now.toLocalTime().truncatedTo(ChronoUnit.SECONDS);
+        var created = db.sql("""
+                INSERT INTO checkin_history (
+                    uuid, student_id, student_name, subject_id, checkin_date, checkin_time, recorded_by,
+                    verification_method, liveness_score, face_similarity, model_version, verification_session_id
+                )
+                VALUES (:uuid, :student, :name, :subject, :date, :time, :actor,
+                        'FACE_LIVENESS', :liveness, :similarity, :version, :session)
+                ON CONFLICT DO NOTHING RETURNING *
+                """).param("uuid", sessionId).param("student", studentId).param("name", name)
+                .param("subject", subjectId).param("date", date).param("time", time).param("actor", actor.adminId())
+                .param("liveness", livenessScore).param("similarity", faceSimilarity)
+                .param("version", modelVersion).param("session", sessionId)
+                .query(Attendance::read).optional();
+        if (created.isPresent()) return new WriteResult(created.orElseThrow(), true);
+        throw new ApiError(409, "CHECKIN_ALREADY_EXISTS", "Sinh viên đã được ghi nhận cho ngày này.");
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
@@ -186,7 +219,9 @@ public class Attendance {
         return new Receipt(row.getLong("checkin_id"), row.getObject("uuid", UUID.class),
                 row.getString("student_id"), row.getString("student_name"), row.getString("subject_id"),
                 row.getObject("checkin_date", LocalDate.class), row.getObject("checkin_time", LocalTime.class),
-                "PRESENT", row.getObject("updated_at", OffsetDateTime.class), row.getObject("deleted_at", OffsetDateTime.class));
+                "PRESENT", row.getString("verification_method"),
+                row.getObject("liveness_score", Float.class), row.getObject("face_similarity", Float.class),
+                row.getObject("updated_at", OffsetDateTime.class), row.getObject("deleted_at", OffsetDateTime.class));
     }
 
     private static boolean blank(String value) {

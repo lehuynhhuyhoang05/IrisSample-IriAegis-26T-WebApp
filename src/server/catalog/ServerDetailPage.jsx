@@ -23,10 +23,10 @@ export function ServerDetailPage({ entity, id, params }) {
     return <><PageHeader title={row[config.name] || id} description={id} actions={entity !== 'admins' && <Button variant="secondary" onClick={() => setEditing(true)}>Sửa thông tin</Button>} />
       <dl className="server-details">{(entity === 'courses' ? [['time_slot', 'Lịch học'], ['subject_status', 'Trạng thái'], ['instructor_id', 'Giảng viên'], ['semester_start_date', 'Bắt đầu học kỳ'], ['semester_end_date', 'Kết thúc học kỳ']] : [['email', 'Email'], ['phone', 'Điện thoại'], ...(entity === 'admins' ? [['admin_code', 'Mã giảng viên'], ['role', 'Vai trò'], ['date_of_birth', 'Ngày sinh'], ['gender', 'Giới tính'], ['description', 'Mô tả']] : [])]).map(([key, label]) => <div key={key}><dt>{label}</dt><dd>{row[key] || 'Chưa cập nhật'}</dd></div>)}</dl>
       {entity === 'courses' && <SubjectStudents id={id} />}
-      {entity === 'students' && <section className="server-section"><h2>Ảnh khuôn mặt</h2><Button variant="secondary" onClick={() => setPhoto(true)}>Xem / cập nhật ảnh</Button></section>}
+      {entity === 'students' && <section className="server-section"><h2>Ảnh khuôn mặt</h2>{typeof row.has_face_template === 'boolean' && <p className="ui-hint">{row.has_face_template ? 'Đã có mẫu khuôn mặt 192 chiều trên server để điểm danh xác thực 1:1.' : 'Chưa có mẫu khuôn mặt hợp lệ cho điểm danh AI.'}</p>}<Button variant="secondary" onClick={() => setPhoto(true)}>Xem / cập nhật ảnh</Button></section>}
       {entity === 'admins' && <Unavailable title="Cập nhật hồ sơ">Đặc tả hiện chưa có API sửa/xóa quản trị viên hoặc ảnh quản trị viên.{actor.admin_id === id ? ' Bạn có thể đổi mật khẩu trong Hồ sơ của tôi.' : ''}</Unavailable>}
       {editing && <ServerEntityForm entity={entity} row={row} onClose={() => setEditing(false)} onSaved={() => { setEditing(false); resource.reload() }} />}
-      {photo && <StudentPhotoDialog id={id} onClose={() => setPhoto(false)} />}
+      {photo && <StudentPhotoDialog id={id} onClose={() => { setPhoto(false); resource.reload() }} />}
     </>
   }}</ResourceState></>
 }

@@ -1,0 +1,43 @@
+{
+  "generated_at": "2026-11-27T07:57:22.993751+00:00",
+  "environment": {
+    "python": "3.10.22",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel"
+  },
+  "models": {
+    "pad_version": "minifasnetv2-2.7-80x80",
+    "embed_version": "mobilefacenet-192d-v1",
+    "embedding_dim": 192,
+    "pad_threshold": 0.108,
+    "match_threshold": 0.75,
+    "hashes": {
+      "pad_sha256": "a5eb02e1843f19b5386b953cc4c9f011c3f985d0ee2bb9819eea9a142099bec0",
+      "embed_sha256": "b67366e085ec9f6c2afb05c10397a46edeb823367abaec77f64f5ce946ac2847",
+      "landmarker_sha256": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff"
+    }
+  },
+  "iterations": 30,
+  "latency_ms": {
+    "face_detect": {
+      "mean": 1.83,
+      "p50": 1.78,
+      "p95": 2.04
+    },
+    "pad_minifasnetv2": {
+      "mean": 12.36,
+      "p50": 12.33,
+      "p95": 13.57
+    },
+    "embed_mobilefacenet_192d": {
+      "mean": 4.75,
+      "p50": 4.68,
+      "p95": 5.15
+    },
+    "end_to_end_inference": {
+      "mean": 18.94,
+      "p50": 18.8,
+      "p95": 20.34
+    }
+  }
+}

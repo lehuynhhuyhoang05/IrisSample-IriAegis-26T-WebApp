@@ -4,6 +4,9 @@ dist/
 !.env.example
 test-results/
 playwright-report/
+ai/.venv/
+**/__pycache__/
+*.pyc
 
 # Ghi chú và kế hoạch cá nhân; không xóa khỏi máy.
 /GIAI-THICH-SRC-VA-CAU-HOI.md

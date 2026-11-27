@@ -29,3 +29,6 @@ iriaegis:
   auth:
     jwt-key: ${IRIAEGIS_JWT_KEY}
     reset-from: ${IRIAEGIS_MAIL_FROM:}
+  ai:
+    base-url: ${IRIAEGIS_AI_URL:http://127.0.0.1:8000}
+    timeout-ms: ${IRIAEGIS_AI_TIMEOUT_MS:8000}

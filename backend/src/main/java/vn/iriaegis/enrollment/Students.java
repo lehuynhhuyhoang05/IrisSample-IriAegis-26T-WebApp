@@ -40,7 +40,8 @@ class Students {
     }
 
     record Student(String studentId, UUID uuid, String fullName, String email, String phone, String photoPath,
-                   OffsetDateTime updatedAt, long seq, String enrollmentStatus, String className) {}
+                   OffsetDateTime updatedAt, long seq, String enrollmentStatus, String className,
+                   boolean hasFaceTemplate) {}
     record Membership(String subjectId, String studentId, String enrollmentStatus) {}
     record Input(String studentId, String fullName, String email, String phone, String checkinPassword,
                  String subjectId, String className) {
@@ -73,7 +74,8 @@ class Students {
         }
         String order = QueryParams.orderBy(sort, SORT_COLUMNS, "st.student_id", "Trường sắp xếp sinh viên không hợp lệ.");
         long count = db.sql("SELECT count(*)" + source + where).params(params).query(Long.class).single();
-        List<Student> rows = db.sql("SELECT st.*, " + status + source + where + order + " LIMIT :limit OFFSET :offset")
+        String hasFace = "EXISTS (SELECT 1 FROM student_face_embedding fe WHERE fe.student_id = st.student_id) AS has_face_template";
+        List<Student> rows = db.sql("SELECT st.*, " + status + ", " + hasFace + source + where + order + " LIMIT :limit OFFSET :offset")
                 .params(params).param("limit", limit).param("offset", offset).query(Students::read).list();
         return new PageResult<>(rows, count, limit, offset);
     }
@@ -103,7 +105,9 @@ class Students {
         }
         return db.sql("""
                 UPDATE student SET full_name = :name, email = :email, phone = :phone, updated_at = now(), seq = seq + 1
-                WHERE student_id = :id RETURNING *, NULL AS enrollment_status
+                WHERE student_id = :id
+                RETURNING *, NULL AS enrollment_status,
+                    EXISTS (SELECT 1 FROM student_face_embedding fe WHERE fe.student_id = student.student_id) AS has_face_template
                 """).param("id", id).param("name", name).param("email", email, Types.VARCHAR)
                 .param("phone", phone, Types.VARCHAR).query(Students::read).single();
     }
@@ -129,7 +133,11 @@ class Students {
     }
 
     private Student find(String id, boolean lock) {
-        String sql = "SELECT st.*, NULL AS enrollment_status FROM student st WHERE student_id = :id AND deleted_at IS NULL";
+        String sql = """
+                SELECT st.*, NULL AS enrollment_status,
+                    EXISTS (SELECT 1 FROM student_face_embedding fe WHERE fe.student_id = st.student_id) AS has_face_template
+                FROM student st WHERE student_id = :id AND deleted_at IS NULL
+                """;
         return db.sql(sql + (lock ? " FOR UPDATE" : "")).param("id", id).query(Students::read).optional()
                 .orElseThrow(() -> new ApiError(404, "NOT_FOUND", "Không tìm thấy sinh viên."));
     }
@@ -154,7 +162,7 @@ class Students {
                 INSERT INTO student (student_id, uuid, full_name, email, phone, checkin_password_hash, class_name)
                 VALUES (:id, :uuid, :name, :email, :phone, :hash, :class)
                 ON CONFLICT (student_id) DO NOTHING
-                RETURNING *, NULL AS enrollment_status
+                RETURNING *, NULL AS enrollment_status, false AS has_face_template
                 """).param("id", id).param("uuid", UUID.randomUUID()).param("name", name)
                 .param("email", email, Types.VARCHAR).param("phone", phone, Types.VARCHAR)
                 .param("class", className, Types.VARCHAR)
@@ -215,6 +223,7 @@ class Students {
         return new Student(row.getString("student_id"), row.getObject("uuid", UUID.class),
                 row.getString("full_name"), row.getString("email"), row.getString("phone"),
                 row.getString("photo_path"), row.getObject("updated_at", OffsetDateTime.class),
-                row.getLong("seq"), row.getString("enrollment_status"), row.getString("class_name"));
+                row.getLong("seq"), row.getString("enrollment_status"), row.getString("class_name"),
+                row.getBoolean("has_face_template"));
     }
 }

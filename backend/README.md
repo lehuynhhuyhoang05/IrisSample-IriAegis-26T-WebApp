@@ -75,3 +75,15 @@ Job nằm trong PostgreSQL cho tới khi worker xử lý. Payload được mã h
 ### Người nhận và gửi email báo cáo
 
 `GET/POST /subjects/{id}/email-recipients`, `PUT/DELETE /subjects/{id}/email-recipients/{email_id}` quản lý danh sách người nhận theo phạm vi môn học, chống trùng email không phân biệt hoa thường và hỗ trợ xóa mềm. `POST /subjects/{id}/send-report` nhận khoảng ngày tùy chọn, chụp danh sách người nhận đang chọn (`is_selected = true`), tạo job trong PostgreSQL và trả `202` kèm `job_id`. Worker định kỳ gửi email kèm tệp CSV tổng hợp (UTF-8 BOM, chống formula injection) qua cấu hình SMTP dùng chung (`SPRING_MAIL_*` và `IRIAEGIS_MAIL_FROM`) và báo kết quả qua `GET /api/v1/jobs/{id}`. Thiếu cấu hình SMTP trả `503 MAIL_UNAVAILABLE`.
+
+### Đăng ký vector khuôn mặt và điểm danh sinh trắc 1:1
+
+Khi `POST /students/{id}/photo` lưu ảnh mới, backend xóa mẫu cũ của sinh viên rồi gọi dịch vụ AI (`IRIAEGIS_AI_URL`, mặc định `http://127.0.0.1:8000`) qua `/api/v1/embed` để trích vector chuẩn hóa L2 **192 chiều** (`mobilefacenet-192d-v1`) lưu vào `student_face_embedding`. Khi điểm danh bằng camera, `POST /attendance/verify-session` cấp `session_id` hạn 90 giây; `POST /attendance/verify` tiêu thụ phiên một lần, gọi `/api/v1/verify-liveness-and-embed` kiểm tra đồng thời `MiniFASNetV2` (`REAL`) và độ tương đồng cosine `>= 0.75` với mẫu của đúng sinh viên trước khi ghi `checkin_history` (`verification_method = 'FACE_LIVENESS'`).
+
+### Đăng ký mẫu khuôn mặt và xác minh 1:1 (A01/A02)
+
+Đặt `IRIAEGIS_AI_URL` (mặc định `http://127.0.0.1:8000` trỏ tới dịch vụ `ai/`). Khi `POST /students/{id}/photo` lưu ảnh, backend xóa mẫu cũ của sinh viên rồi gọi `POST /api/v1/embed` của `ai/` để trích xuất vector chuẩn hóa L2 **192 chiều** (`mobilefacenet-192d-v1`) lưu vào `student_face_embedding`. Phản hồi upload báo `face_enrolled: true/false` và hồ sơ sinh viên có `has_face_template`.
+
+Luồng điểm danh sinh trắc dùng hai bước phía server:
+- `POST /api/v1/attendance/verify-session`: kiểm tra quyền giảng viên, ghi danh, mẫu khuôn mặt đã đăng ký và cấp `session_id` có hạn 90 giây.
+- `POST /api/v1/attendance/verify`: tiêu thụ `session_id` một lần duy nhất, gọi `POST /api/v1/verify-liveness-and-embed` để xác nhận đúng một mặt, `MiniFASNetV2` đạt `REAL` và `cosine >= 0.75` với mẫu của sinh viên trước khi ghi `checkin_history` (`verification_method = 'FACE_LIVENESS'`).

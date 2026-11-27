@@ -1,0 +1,116 @@
+package vn.iriaegis;
+
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.util.Map;
+import java.util.UUID;
+
+import javax.imageio.ImageIO;
+
+import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
+import vn.iriaegis.biometrics.AiClient;
+import vn.iriaegis.biometrics.BiometricMath;
+import vn.iriaegis.web.ApiError;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
+
+class BiometricApiTest extends AbstractApiTest {
+    private static float[] basisVector(int primaryIndex, float mixSecond) {
+        float[] vec = new float[BiometricMath.DIMENSIONS];
+        vec[primaryIndex] = 1.0f;
+        vec[(primaryIndex + 1) % BiometricMath.DIMENSIONS] = mixSecond;
+        return BiometricMath.validateAndNormalize(vec);
+    }
+
+    @Test
+    void biometricVerificationBindsSingleUseSessionChecksLivenessAndMatches1To1() throws Exception {
+        String password = demoPassword();
+        String teacher = login("DEMO-01", password);
+        String other = login("DEMO-02", password);
+        String student = "IT-BIO-" + UUID.randomUUID();
+        var img = new BufferedImage(4, 4, BufferedImage.TYPE_INT_RGB);
+        var png = new ByteArrayOutputStream();
+        ImageIO.write(img, "png", png);
+        byte[] pngBytes = png.toByteArray();
+
+        float[] enrolledVec = basisVector(0, 0.1f);
+        float[] samePersonProbe = basisVector(0, 0.12f);
+        float[] impostorProbe = basisVector(10, 0.0f);
+
+        try {
+            send("POST", "/students", Map.of("student_id", student, "full_name", "Sinh viên Sinh trắc", "subject_id", "WEB301"), teacher, 201);
+
+            // Cannot start session before face template exists
+            send("POST", "/attendance/verify-session",
+                    Map.of("student_id", student, "subject_id", "WEB301", "checkin_date", "2026-11-27"), teacher, 422);
+
+            // Upload portrait -> enrolls 192-d face template
+            when(ai.embed(any(), any())).thenReturn(new AiClient.EmbedResult("mobilefacenet-192d-v1", enrolledVec));
+            var uploaded = upload("/students/" + student + "/photo", "image/png", pngBytes, teacher);
+            assertThat(uploaded.statusCode()).isEqualTo(200);
+            assertThat(json.readTree(uploaded.body()).get("face_enrolled").asBoolean()).isTrue();
+            assertThat(send("GET", "/students/" + student, null, teacher, 200).get("has_face_template").asBoolean()).isTrue();
+
+            // Other teacher forbidden from starting session
+            send("POST", "/attendance/verify-session",
+                    Map.of("student_id", student, "subject_id", "WEB301", "checkin_date", "2026-11-27"), other, 403);
+
+            // Attempt 1: Spoof / FAKE rejected AND consumes session permanently
+            UUID spoofSession = UUID.fromString(send("POST", "/attendance/verify-session",
+                    Map.of("student_id", student, "subject_id", "WEB301", "checkin_date", "2026-11-27"), teacher, 201)
+                    .get("session_id").asString());
+            when(ai.verifyLivenessAndEmbed(any(), any())).thenReturn(
+                    new AiClient.VerifyProbe(false, 0.02, 0.98, "mobilefacenet-192d-v1", samePersonProbe));
+            var spoofRes = upload("/attendance/verify?session_id=" + spoofSession, "image/png", pngBytes, teacher);
+            assertThat(spoofRes.statusCode()).isEqualTo(422);
+            assertThat(json.readTree(spoofRes.body()).get("error").get("code").asString()).isEqualTo("LIVENESS_FAILED");
+            // Reusing consumed spoofSession returns 409
+            assertThat(upload("/attendance/verify?session_id=" + spoofSession, "image/png", pngBytes, teacher).statusCode()).isEqualTo(409);
+
+            // Attempt 2: Real liveness, WRONG person -> 422 FACE_MISMATCH & no check-in created
+            UUID mismatchSession = UUID.fromString(send("POST", "/attendance/verify-session",
+                    Map.of("student_id", student, "subject_id", "WEB301", "checkin_date", "2026-11-27"), teacher, 201)
+                    .get("session_id").asString());
+            when(ai.verifyLivenessAndEmbed(any(), any())).thenReturn(
+                    new AiClient.VerifyProbe(true, 0.99, 0.01, "mobilefacenet-192d-v1", impostorProbe));
+            var mismatchRes = upload("/attendance/verify?session_id=" + mismatchSession, "image/png", pngBytes, teacher);
+            assertThat(mismatchRes.statusCode()).isEqualTo(422);
+            assertThat(json.readTree(mismatchRes.body()).get("error").get("code").asString()).isEqualTo("FACE_MISMATCH");
+            assertThat(send("GET", "/attendance?subject_id=WEB301&date=2026-11-27", null, teacher, 200).get("total").asInt()).isZero();
+
+            // Attempt 3: Real liveness + matching student -> 201 Created, single-use enforced
+            UUID validSession = UUID.fromString(send("POST", "/attendance/verify-session",
+                    Map.of("student_id", student, "subject_id", "WEB301", "checkin_date", "2026-11-27"), teacher, 201)
+                    .get("session_id").asString());
+            when(ai.verifyLivenessAndEmbed(any(), any())).thenReturn(
+                    new AiClient.VerifyProbe(true, 0.994, 0.006, "mobilefacenet-192d-v1", samePersonProbe));
+            var verifiedRes = upload("/attendance/verify?session_id=" + validSession, "image/png", pngBytes, teacher);
+            assertThat(verifiedRes.statusCode()).isEqualTo(201);
+            JsonNode verified = json.readTree(verifiedRes.body());
+            assertThat(verified.get("checkin").get("verification_method").asString()).isEqualTo("FACE_LIVENESS");
+            assertThat(verified.get("face_similarity").asDouble()).isGreaterThan(0.99);
+
+            // Replay of validSession is blocked (409) & starting another session on same day is blocked (409)
+            assertThat(upload("/attendance/verify?session_id=" + validSession, "image/png", pngBytes, teacher).statusCode()).isEqualTo(409);
+            send("POST", "/attendance/verify-session",
+                    Map.of("student_id", student, "subject_id", "WEB301", "checkin_date", "2026-11-27"), teacher, 409);
+
+            // Replacing photo with non-face image clears stale template
+            when(ai.embed(any(), any())).thenThrow(new ApiError(422, "NO_FACE", "Không có khuôn mặt."));
+            var nonFace = upload("/students/" + student + "/photo", "image/png", pngBytes, teacher);
+            assertThat(nonFace.statusCode()).isEqualTo(200);
+            assertThat(json.readTree(nonFace.body()).get("face_enrolled").asBoolean()).isFalse();
+            assertThat(send("GET", "/students/" + student, null, teacher, 200).get("has_face_template").asBoolean()).isFalse();
+        } finally {
+            db.sql("DELETE FROM checkin_history WHERE student_id = :id").param("id", student).update();
+            db.sql("DELETE FROM attendance_verification_session WHERE student_id = :id").param("id", student).update();
+            db.sql("DELETE FROM enrollment WHERE student_id = :id").param("id", student).update();
+            db.sql("DELETE FROM student WHERE student_id = :id").param("id", student).update();
+            send("POST", "/auth/logout", Map.of(), teacher, 200);
+            send("POST", "/auth/logout", Map.of(), other, 200);
+        }
+    }
+}

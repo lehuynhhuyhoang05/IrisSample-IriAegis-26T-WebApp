@@ -1,5 +1,6 @@
 package vn.iriaegis.enrollment;
 
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 import org.springframework.http.CacheControl;
@@ -35,9 +36,16 @@ class StudentPhotoController {
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    Map<String, String> upload(@AuthenticationPrincipal Jwt token, @PathVariable String id,
+    Map<String, Object> upload(@AuthenticationPrincipal Jwt token, @PathVariable String id,
                                @RequestParam MultipartFile file) {
-        photos.save(sessions.requireReadyAccount(token), id, file);
-        return Map.of("message", "Đã lưu ảnh.");
+        var enrollment = photos.save(sessions.requireReadyAccount(token), id, file);
+        var response = new LinkedHashMap<String, Object>();
+        response.put("message", enrollment.faceEnrolled()
+                ? "Đã lưu ảnh và đăng ký mẫu khuôn mặt."
+                : "Đã lưu ảnh.");
+        response.put("face_enrolled", enrollment.faceEnrolled());
+        if (enrollment.modelVersion() != null) response.put("model_version", enrollment.modelVersion());
+        if (enrollment.warning() != null) response.put("face_warning", enrollment.warning());
+        return response;
     }
 }
