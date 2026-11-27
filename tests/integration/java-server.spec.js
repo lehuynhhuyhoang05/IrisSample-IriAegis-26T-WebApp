@@ -114,6 +114,8 @@ test('Java Server manages a roster and records attendance through the Web', asyn
   await expect(attendanceRow).toHaveCount(0)
 
   await page.goto(`/#/app/email?course=${id}`)
+  await expect(page.getByLabel('Môn học')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Chưa có người nhận' })).toBeVisible()
   await page.getByRole('button', { name: 'Thêm người nhận', exact: true }).click()
   await dialog.getByLabel(/^Email người nhận/).fill('report-e2e@example.test')
   await dialog.getByLabel(/^Tên người nhận/).fill('Phòng đào tạo E2E')

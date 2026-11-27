@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import vn.iriaegis.auth.Account;
 import vn.iriaegis.catalog.Subjects;
 import vn.iriaegis.web.ApiError;
+import vn.iriaegis.web.QueryParams;
 
 @Service
 class EmailRecipients {
@@ -103,18 +104,11 @@ class EmailRecipients {
     }
 
     private static String requiredEmail(String value) {
-        String email = optional(value, 254);
-        if (email == null || !email.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+")) {
-            throw ApiError.invalid("Nhập địa chỉ email người nhận hợp lệ.");
-        }
-        return email;
+        return QueryParams.requireEmail(value, "Nhập địa chỉ email người nhận hợp lệ.");
     }
 
     private static String optional(String value, int maxLength) {
-        if (value == null || value.isBlank()) return null;
-        String stripped = value.strip();
-        if (stripped.length() > maxLength) throw ApiError.invalid("Thông tin người nhận vượt độ dài cho phép.");
-        return stripped;
+        return QueryParams.optionalText(value, maxLength, "Thông tin người nhận vượt độ dài cho phép.");
     }
 
     private static ApiError duplicate() {

@@ -11,28 +11,31 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.stereotype.Repository;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.JsonNode;
 import vn.iriaegis.auth.Account;
 import vn.iriaegis.web.ApiError;
+import vn.iriaegis.web.PageResult;
+import vn.iriaegis.web.QueryParams;
 
-@Repository
+@Service
 public class Subjects {
+    private static final Map<String, String> SORT_COLUMNS = Map.of(
+            "subject_id", "subject_id",
+            "subject_name", "subject_name",
+            "updated_at", "updated_at");
+
     private final JdbcClient db;
 
     Subjects(JdbcClient db) {
         this.db = db;
     }
 
-    record Page(List<Subject> items, long total, int limit, int offset) {}
-
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
-    Page list(Account actor, int limit, int offset, String q, String status, String instructor, String sort) {
-        if (limit < 1 || limit > 500 || offset < 0) {
-            throw ApiError.invalid("limit phải nằm trong khoảng 1–500 và offset không được âm.");
-        }
+    PageResult<Subject> list(Account actor, int limit, int offset, String q, String status, String instructor, String sort) {
+        QueryParams.requirePage(limit, offset);
         List<String> filters = new ArrayList<>();
         filters.add("deleted_at IS NULL");
         Map<String, Object> params = new HashMap<>();
@@ -54,11 +57,11 @@ public class Subjects {
             params.put("q", q.strip());
         }
         String where = " WHERE " + String.join(" AND ", filters);
-        String order = orderBy(sort);
+        String order = QueryParams.orderBy(sort, SORT_COLUMNS, "subject_id", "Trường sắp xếp môn học không hợp lệ.");
         long total = db.sql("SELECT count(*) FROM subject" + where).params(params).query(Long.class).single();
         List<Subject> items = db.sql("SELECT * FROM subject" + where + order + " LIMIT :limit OFFSET :offset")
                 .params(params).param("limit", limit).param("offset", offset).query(Subjects::read).list();
-        return new Page(items, total, limit, offset);
+        return new PageResult<>(items, total, limit, offset);
     }
 
     public Subject get(Account actor, String id) {
@@ -126,19 +129,6 @@ public class Subjects {
         return statement.param("name", input.name()).param("slot", input.timeSlot(), Types.VARCHAR)
                 .param("instructor", input.instructorId(), Types.VARCHAR).param("status", input.status())
                 .param("start", input.start(), Types.DATE).param("end", input.end(), Types.DATE);
-    }
-
-    private String orderBy(String sort) {
-        boolean descending = sort.startsWith("-");
-        String property = descending ? sort.substring(1) : sort;
-        String column = switch (property) {
-            case "subject_id" -> "subject_id";
-            case "subject_name" -> "subject_name";
-            case "updated_at" -> "updated_at";
-            default -> throw ApiError.invalid("Trường sắp xếp môn học không hợp lệ.");
-        };
-        return " ORDER BY " + column + (descending ? " DESC" : " ASC")
-                + ("subject_id".equals(column) ? "" : ", subject_id");
     }
 
     private static Subject read(ResultSet row, int index) throws SQLException {

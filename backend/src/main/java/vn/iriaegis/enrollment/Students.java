@@ -6,6 +6,7 @@ import java.sql.Types;
 import java.time.OffsetDateTime;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -18,9 +19,16 @@ import tools.jackson.databind.JsonNode;
 import vn.iriaegis.auth.Account;
 import vn.iriaegis.catalog.Subjects;
 import vn.iriaegis.web.ApiError;
+import vn.iriaegis.web.PageResult;
+import vn.iriaegis.web.QueryParams;
 
 @Service
 class Students {
+    private static final Map<String, String> SORT_COLUMNS = Map.of(
+            "student_id", "st.student_id",
+            "full_name", "st.full_name",
+            "updated_at", "st.updated_at");
+
     private final JdbcClient db;
     private final Subjects subjects;
     private final BCryptPasswordEncoder passwords;
@@ -34,15 +42,14 @@ class Students {
     record Student(String studentId, UUID uuid, String fullName, String email, String phone, String photoPath,
                    OffsetDateTime updatedAt, long seq, String enrollmentStatus, String className) {}
     record Membership(String subjectId, String studentId, String enrollmentStatus) {}
-    record Page(List<Student> items, long total, int limit, int offset) {}
     record Input(String studentId, String fullName, String email, String phone, String checkinPassword,
                  String subjectId, String className) {
         @Override public String toString() { return "StudentInput[redacted]"; }
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
-    Page list(Account actor, String subjectId, int limit, int offset, String q, String sort) {
-        if (limit < 1 || limit > 500 || offset < 0) throw ApiError.invalid("Giới hạn phân trang không hợp lệ.");
+    PageResult<Student> list(Account actor, String subjectId, int limit, int offset, String q, String sort) {
+        QueryParams.requirePage(limit, offset);
         var params = new HashMap<String, Object>();
         String source = " FROM student st";
         String where = " WHERE st.deleted_at IS NULL";
@@ -64,19 +71,11 @@ class Students {
             where += " AND strpos(lower(concat_ws(' ', st.student_id, st.full_name, st.email, st.phone)), lower(:q)) > 0";
             params.put("q", q.strip());
         }
-        boolean descending = sort.startsWith("-");
-        String column = switch (descending ? sort.substring(1) : sort) {
-            case "student_id" -> "st.student_id";
-            case "full_name" -> "st.full_name";
-            case "updated_at" -> "st.updated_at";
-            default -> throw ApiError.invalid("Trường sắp xếp sinh viên không hợp lệ.");
-        };
-        String order = " ORDER BY " + column + (descending ? " DESC" : " ASC")
-                + ("st.student_id".equals(column) ? "" : ", st.student_id");
+        String order = QueryParams.orderBy(sort, SORT_COLUMNS, "st.student_id", "Trường sắp xếp sinh viên không hợp lệ.");
         long count = db.sql("SELECT count(*)" + source + where).params(params).query(Long.class).single();
         List<Student> rows = db.sql("SELECT st.*, " + status + source + where + order + " LIMIT :limit OFFSET :offset")
                 .params(params).param("limit", limit).param("offset", offset).query(Students::read).list();
-        return new Page(rows, count, limit, offset);
+        return new PageResult<>(rows, count, limit, offset);
     }
 
     Student detail(Account actor, String id) {
@@ -144,7 +143,7 @@ class Students {
         String subject = optional(input.subjectId(), 80);
         String className = optional(input.className(), 120);
         String password = input.checkinPassword();
-        if (id == null || !id.matches("[A-Za-z0-9][A-Za-z0-9._-]*") || name == null) {
+        if (!QueryParams.isValidCode(id) || name == null) {
             throw ApiError.invalid("Nhập họ tên và mã sinh viên hợp lệ.");
         }
         if (password != null && password.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
@@ -197,10 +196,7 @@ class Students {
     }
 
     private static String optional(String input, int maxLength) {
-        if (input == null || input.isBlank()) return null;
-        String normalized = input.strip();
-        if (normalized.length() > maxLength) throw ApiError.invalid("Thông tin sinh viên vượt độ dài cho phép.");
-        return normalized;
+        return QueryParams.optionalText(input, maxLength, "Thông tin sinh viên vượt độ dài cho phép.");
     }
 
     private static String field(JsonNode data, String key, String current, int maxLength) {
@@ -212,10 +208,7 @@ class Students {
     }
 
     private static String checkedEmail(String email) {
-        if (email != null && !email.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+")) {
-            throw ApiError.invalid("Email sinh viên không hợp lệ.");
-        }
-        return email;
+        return QueryParams.optionalEmail(email, "Email sinh viên không hợp lệ.");
     }
 
     private static Student read(ResultSet row, int index) throws SQLException {

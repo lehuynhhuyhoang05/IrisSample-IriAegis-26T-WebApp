@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import tools.jackson.databind.JsonNode;
 import vn.iriaegis.auth.Sessions;
+import vn.iriaegis.web.PageResult;
 
 @RestController
 @RequestMapping("/api/v1/subjects")
@@ -28,7 +29,7 @@ class SubjectController {
     }
 
     @GetMapping
-    Subjects.Page list(@AuthenticationPrincipal Jwt token,
+    PageResult<Subject> list(@AuthenticationPrincipal Jwt token,
                        @RequestParam(defaultValue = "50") int limit,
                        @RequestParam(defaultValue = "0") int offset,
                        @RequestParam(required = false) String q,

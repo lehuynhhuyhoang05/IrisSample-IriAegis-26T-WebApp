@@ -11,6 +11,7 @@ import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
@@ -21,10 +22,16 @@ import org.springframework.transaction.annotation.Transactional;
 import vn.iriaegis.auth.Account;
 import vn.iriaegis.catalog.Subjects;
 import vn.iriaegis.web.ApiError;
+import vn.iriaegis.web.PageResult;
+import vn.iriaegis.web.QueryParams;
 
 @Service
 public class Attendance {
     private static final ZoneId LOCAL_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
+    private static final Map<String, String> SORT_COLUMNS = Map.of(
+            "checkin_date", "c.checkin_date",
+            "checkin_time", "c.checkin_time",
+            "updated_at", "c.updated_at");
 
     private final JdbcClient db;
     private final Subjects subjects;
@@ -39,7 +46,6 @@ public class Attendance {
                    LocalDate checkinDate, @JsonFormat(pattern = "HH:mm:ss") LocalTime checkinTime, String status,
                    OffsetDateTime updatedAt, OffsetDateTime deletedAt) {}
     record WriteResult(Receipt receipt, boolean created) {}
-    record Page(List<Receipt> items, long total, int limit, int offset) {}
     public record StudentTotal(String studentId, String fullName, long presentCount, long absentCount, double attendanceRate) {}
     public record Summary(String subjectId, long totalSessions, List<StudentTotal> items) {}
 
@@ -81,8 +87,8 @@ public class Attendance {
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
-    Page history(Account actor, String subject, String student, LocalDate from, LocalDate to, int limit, int offset, String sort) {
-        if (limit < 1 || limit > 500 || offset < 0) throw ApiError.invalid("Giới hạn phân trang không hợp lệ.");
+    PageResult<Receipt> history(Account actor, String subject, String student, LocalDate from, LocalDate to, int limit, int offset, String sort) {
+        QueryParams.requirePage(limit, offset);
         if (from != null && to != null && from.isAfter(to)) throw ApiError.invalid("Khoảng ngày không hợp lệ.");
 
         String sql = """
@@ -112,19 +118,12 @@ public class Attendance {
             parameters.put("dateTo", to);
         }
 
-        boolean descending = sort.startsWith("-");
-        String column = switch (descending ? sort.substring(1) : sort) {
-            case "checkin_date" -> "c.checkin_date";
-            case "checkin_time" -> "c.checkin_time";
-            case "updated_at" -> "c.updated_at";
-            default -> throw ApiError.invalid("Trường sắp xếp điểm danh không hợp lệ.");
-        };
-        String order = " ORDER BY " + column + (descending ? " DESC" : " ASC") + ", c.checkin_id DESC";
+        String order = QueryParams.orderBy(sort, SORT_COLUMNS, "c.checkin_id DESC", "Trường sắp xếp điểm danh không hợp lệ.");
 
         long total = db.sql("SELECT count(*)" + sql).params(parameters).query(Long.class).single();
         List<Receipt> items = db.sql("SELECT c.*" + sql + order + " LIMIT :limit OFFSET :offset")
                 .params(parameters).param("limit", limit).param("offset", offset).query(Attendance::read).list();
-        return new Page(items, total, limit, offset);
+        return new PageResult<>(items, total, limit, offset);
     }
 
     @Transactional

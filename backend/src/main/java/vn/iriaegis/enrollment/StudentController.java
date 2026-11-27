@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import tools.jackson.databind.JsonNode;
 import vn.iriaegis.auth.Sessions;
+import vn.iriaegis.web.PageResult;
 
 @RestController
 @RequestMapping("/api/v1")
@@ -31,9 +32,9 @@ class StudentController {
     record EnrollmentRequest(String studentId, String enrollmentStatus) {}
 
     @GetMapping("/students")
-    Students.Page list(@AuthenticationPrincipal Jwt token, @RequestParam(defaultValue = "50") int limit,
-                       @RequestParam(defaultValue = "0") int offset, @RequestParam(required = false) String q,
-                       @RequestParam(defaultValue = "student_id") String sort) {
+    PageResult<Students.Student> list(@AuthenticationPrincipal Jwt token, @RequestParam(defaultValue = "50") int limit,
+                                      @RequestParam(defaultValue = "0") int offset, @RequestParam(required = false) String q,
+                                      @RequestParam(defaultValue = "student_id") String sort) {
         return students.list(sessions.requireReadyAccount(token), null, limit, offset, q, sort);
     }
 
@@ -60,7 +61,7 @@ class StudentController {
     }
 
     @GetMapping("/subjects/{subject}/students")
-    Students.Page roster(@AuthenticationPrincipal Jwt token, @PathVariable String subject,
+    PageResult<Students.Student> roster(@AuthenticationPrincipal Jwt token, @PathVariable String subject,
                          @RequestParam(defaultValue = "50") int limit, @RequestParam(defaultValue = "0") int offset,
                          @RequestParam(required = false) String q, @RequestParam(defaultValue = "student_id") String sort) {
         return students.list(sessions.requireReadyAccount(token), subject, limit, offset, q, sort);

@@ -38,6 +38,8 @@ Mở `/#/app/login` trên URL Vite. Dùng mật khẩu vừa đặt với hai t�
 
 Để thử tạo tài khoản và phân công môn, đặt `IRIAEGIS_DEMO_ADMIN_PASSWORD` trước lần chạy profile `demo`. Dùng mật khẩu riêng 12–72 byte UTF-8. Đăng nhập `admin@example.test` hoặc `DEMO-ROOT` và đổi mật khẩu ở lần đầu. Tài khoản được giữ trong DB qua lần khởi động lại.
 
+Ngoài profile `demo`, có thể khởi tạo một `SUPER_ADMIN` đầu tiên cho môi trường sạch bằng `IRIAEGIS_BOOTSTRAP_ADMIN_EMAIL` và `IRIAEGIS_BOOTSTRAP_ADMIN_PASSWORD` (12–72 byte UTF-8, tùy chọn `IRIAEGIS_BOOTSTRAP_ADMIN_NAME`). Cơ chế chỉ tạo khi chưa có `SUPER_ADMIN` nào trong DB và bắt buộc đổi mật khẩu ở lần đăng nhập đầu. Mọi request HTTP gắn header tương quan `X-Request-Id`, các route xác thực công khai có giới hạn tần suất theo IP/tài khoản, và lỗi hệ thống ngoài dự kiến trả cấu trúc JSON `INTERNAL_ERROR`.
+
 Để chạy test trình duyệt qua Java thật, đặt cùng `IRIAEGIS_DEMO_PASSWORD` trong terminal test, khởi động Java rồi chạy `npm.cmd run test:integration`. `JAVA_API_TARGET` cho phép chọn cổng backend khác. Test Java dùng DB riêng được cấu hình bằng biến môi trường và được bật khi có `IRIAEGIS_DEMO_PASSWORD`. CI dùng DB tạm.
 
 ## Phần hợp đồng đã nối

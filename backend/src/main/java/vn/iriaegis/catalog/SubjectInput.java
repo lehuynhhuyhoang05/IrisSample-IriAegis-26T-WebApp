@@ -8,6 +8,7 @@ import java.time.format.ResolverStyle;
 import tools.jackson.databind.JsonNode;
 import vn.iriaegis.auth.Account;
 import vn.iriaegis.web.ApiError;
+import vn.iriaegis.web.QueryParams;
 
 record SubjectInput(String name, String timeSlot, String instructorId, String status,
                     LocalDate start, LocalDate end) {
@@ -38,7 +39,7 @@ record SubjectInput(String name, String timeSlot, String instructorId, String st
 
     static String createId(JsonNode body) {
         String id = text(body, "subject_id", null, 80);
-        if (id == null || !id.matches("[A-Za-z0-9][A-Za-z0-9._-]*")) {
+        if (!QueryParams.isValidCode(id)) {
             throw ApiError.invalid("Mã môn học chỉ dùng chữ, số, dấu chấm, gạch ngang hoặc gạch dưới.");
         }
         return id;

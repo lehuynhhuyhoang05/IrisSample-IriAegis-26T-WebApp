@@ -1,5 +1,6 @@
 package vn.iriaegis.auth;
 
+import java.nio.charset.StandardCharsets;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Types;
@@ -7,25 +8,41 @@ import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.stereotype.Repository;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import vn.iriaegis.web.ApiError;
+import vn.iriaegis.web.PageResult;
+import vn.iriaegis.web.QueryParams;
 
-@Repository
+@Service
 public class Accounts {
-    private final JdbcClient db;
+    private static final Map<String, String> SORT_COLUMNS = Map.of(
+            "admin_id", "admin_id",
+            "email", "email",
+            "full_name", "full_name",
+            "role", "role",
+            "updated_at", "updated_at");
 
-    Accounts(JdbcClient db) {
+    private final JdbcClient db;
+    private final BCryptPasswordEncoder passwords;
+
+    Accounts(JdbcClient db, BCryptPasswordEncoder passwords) {
         this.db = db;
+        this.passwords = passwords;
     }
 
     record Credential(Account account, String passwordHash) {}
-    record Page(List<Account> items, long total, int limit, int offset) {}
+    record Registration(String adminId, String adminCode, String email, String fullName, String phone,
+                        String role, String password) {
+        @Override public String toString() { return "Registration[redacted]"; }
+    }
 
     Optional<Credential> findCredential(String identifier) {
         return db.sql("""
@@ -64,6 +81,30 @@ public class Accounts {
                 .param("email", email).query((row, index) -> read(row)).optional();
     }
 
+    @Transactional
+    Account register(Account actor, Registration input) {
+        if (!actor.isSuperAdmin()) throw new ApiError(403, "FORBIDDEN", "Chỉ Super Admin được tạo tài khoản.");
+        String tooLong = "Thông tin tài khoản vượt quá độ dài cho phép.";
+        String email = QueryParams.optionalEmail(input.email(), "Nhập họ tên, email hợp lệ và mật khẩu từ 6 ký tự, tối đa 72 byte UTF-8.");
+        String name = QueryParams.optionalText(input.fullName(), 200, tooLong);
+        String id = QueryParams.optionalText(input.adminId(), 80, tooLong);
+        String code = QueryParams.optionalText(input.adminCode(), 80, tooLong);
+        String phone = QueryParams.optionalText(input.phone(), 40, tooLong);
+        String role = input.role() == null ? "ADMIN" : input.role();
+        String password = input.password();
+        if (email == null || name == null || password == null || password.isBlank()
+                || password.length() < 6 || password.getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw ApiError.invalid("Nhập họ tên, email hợp lệ và mật khẩu từ 6 ký tự, tối đa 72 byte UTF-8.");
+        }
+        if (!role.equals("ADMIN") && !role.equals("SUPER_ADMIN")) throw ApiError.invalid("Vai trò không hợp lệ.");
+        UUID uuid = UUID.randomUUID();
+        if (id == null) id = "ADM-" + uuid;
+        if (!QueryParams.isValidCode(id) || (code != null && !QueryParams.isValidCode(code))) {
+            throw ApiError.invalid("Mã tài khoản và mã giảng viên chỉ dùng chữ, số, dấu chấm, gạch ngang hoặc gạch dưới.");
+        }
+        return create(new Account(id, uuid, email, name, code, role, 1, phone, null), passwords.encode(password));
+    }
+
     Account create(Account account, String hash) {
         return db.sql("""
                 INSERT INTO admin_account (admin_id, uuid, email, full_name, admin_code, password_hash, role, is_first_login, phone)
@@ -83,9 +124,16 @@ public class Accounts {
                 .orElseThrow(() -> new ApiError(404, "NOT_FOUND", "Không tìm thấy tài khoản."));
     }
 
+    Account detail(Account actor, String id) {
+        if (!actor.isSuperAdmin() && !actor.adminId().equals(id)) {
+            throw new ApiError(403, "FORBIDDEN", "Bạn chỉ được xem tài khoản của mình.");
+        }
+        return get(id);
+    }
+
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
-    Page list(Account actor, int limit, int offset, String q, String role, String sort) {
-        if (limit < 1 || limit > 500 || offset < 0) throw ApiError.invalid("Giới hạn phân trang không hợp lệ.");
+    PageResult<Account> list(Account actor, int limit, int offset, String q, String role, String sort) {
+        QueryParams.requirePage(limit, offset);
         var filters = new ArrayList<String>();
         var params = new HashMap<String, Object>();
         if (!actor.isSuperAdmin()) {
@@ -101,22 +149,12 @@ public class Accounts {
             filters.add("role = :role");
             params.put("role", role);
         }
-        boolean descending = sort.startsWith("-");
-        String column = switch (descending ? sort.substring(1) : sort) {
-            case "admin_id" -> "admin_id";
-            case "email" -> "email";
-            case "full_name" -> "full_name";
-            case "role" -> "role";
-            case "updated_at" -> "updated_at";
-            default -> throw ApiError.invalid("Trường sắp xếp tài khoản không hợp lệ.");
-        };
         String where = filters.isEmpty() ? "" : " WHERE " + String.join(" AND ", filters);
-        String order = " ORDER BY " + column + (descending ? " DESC" : " ASC")
-                + ("admin_id".equals(column) ? "" : ", admin_id");
+        String order = QueryParams.orderBy(sort, SORT_COLUMNS, "admin_id", "Trường sắp xếp tài khoản không hợp lệ.");
         long total = db.sql("SELECT count(*) FROM admin_account" + where).params(params).query(Long.class).single();
         List<Account> rows = db.sql("SELECT * FROM admin_account" + where + order + " LIMIT :limit OFFSET :offset")
                 .params(params).param("limit", limit).param("offset", offset).query((row, index) -> read(row)).list();
-        return new Page(rows, total, limit, offset);
+        return new PageResult<>(rows, total, limit, offset);
     }
 
     private static Account read(ResultSet row) throws SQLException {

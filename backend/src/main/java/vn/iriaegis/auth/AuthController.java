@@ -3,6 +3,7 @@ package vn.iriaegis.auth;
 import java.util.Map;
 import java.util.UUID;
 
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -25,13 +26,16 @@ class AuthController {
     private final Sessions sessions;
     private final BCryptPasswordEncoder passwords;
     private final PasswordChange passwordChange;
+    private final AuthRateLimiter rateLimiter;
     private final String unusedPasswordHash;
 
-    AuthController(Accounts accounts, Sessions sessions, BCryptPasswordEncoder passwords, PasswordChange passwordChange) {
+    AuthController(Accounts accounts, Sessions sessions, BCryptPasswordEncoder passwords,
+                   PasswordChange passwordChange, AuthRateLimiter rateLimiter) {
         this.accounts = accounts;
         this.sessions = sessions;
         this.passwords = passwords;
         this.passwordChange = passwordChange;
+        this.rateLimiter = rateLimiter;
         this.unusedPasswordHash = passwords.encode(UUID.randomUUID().toString());
     }
 
@@ -44,7 +48,7 @@ class AuthController {
     }
 
     @PostMapping("/login")
-    Sessions.LoginTokens login(@RequestBody LoginRequest request) {
+    Sessions.LoginTokens login(@RequestBody LoginRequest request, HttpServletRequest httpRequest) {
         String id = firstPresent(request.email(), request.username(), request.adminId());
         if (id == null || request.password() == null || request.password().isEmpty()) {
             throw ApiError.invalid("Nhập tài khoản và mật khẩu.");
@@ -52,6 +56,7 @@ class AuthController {
         if (id.length() > 254 || request.password().getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
             throw ApiError.invalid("Thông tin đăng nhập vượt quá độ dài cho phép.");
         }
+        rateLimiter.check("login", httpRequest.getRemoteAddr(), id);
         var credential = accounts.findCredential(id.strip());
         String hash = credential.map(Accounts.Credential::passwordHash).orElse(unusedPasswordHash);
         boolean matches = passwords.matches(request.password(), hash);

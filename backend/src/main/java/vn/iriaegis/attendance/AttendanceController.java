@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.http.HttpStatus;
 import vn.iriaegis.auth.Sessions;
+import vn.iriaegis.web.PageResult;
 
 import static org.springframework.format.annotation.DateTimeFormat.ISO.DATE;
 
@@ -38,14 +39,14 @@ class AttendanceController {
     }
 
     @GetMapping("/attendance")
-    Attendance.Page daily(@AuthenticationPrincipal Jwt token, @RequestParam(name = "subject_id", required = false) String subject,
-                          @RequestParam(required = false) @DateTimeFormat(iso = DATE) LocalDate date,
-                          @RequestParam(defaultValue = "100") int limit, @RequestParam(defaultValue = "0") int offset) {
+    PageResult<Attendance.Receipt> daily(@AuthenticationPrincipal Jwt token, @RequestParam(name = "subject_id", required = false) String subject,
+                                         @RequestParam(required = false) @DateTimeFormat(iso = DATE) LocalDate date,
+                                         @RequestParam(defaultValue = "100") int limit, @RequestParam(defaultValue = "0") int offset) {
         return attendance.history(sessions.requireReadyAccount(token), subject, null, date, date, limit, offset, "-checkin_date");
     }
 
     @GetMapping("/checkins")
-    Attendance.Page history(@AuthenticationPrincipal Jwt token, @RequestParam(name = "subject_id", required = false) String subject,
+    PageResult<Attendance.Receipt> history(@AuthenticationPrincipal Jwt token, @RequestParam(name = "subject_id", required = false) String subject,
                             @RequestParam(name = "student_id", required = false) String student,
                             @RequestParam(name = "date_from", required = false) @DateTimeFormat(iso = DATE) LocalDate from,
                             @RequestParam(name = "date_to", required = false) @DateTimeFormat(iso = DATE) LocalDate to,
