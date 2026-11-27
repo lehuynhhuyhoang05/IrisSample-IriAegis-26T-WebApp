@@ -2,7 +2,7 @@
 
 ## Trạng thái ngày 27/11/2026
 
-- Repo phát triển là `lehuynhhuyhoang05/IrisSample-IriAegis-26T`, remote `origin`, nhánh tích hợp `HuyHoang`. Mốc frontend trước thay đổi nền tảng là `a2e9698`. Roadmap ban đầu ở `9bfacc0`, bản refactor frontend ở `d5c3d67`. Bộ kế hoạch được soạn trên `docs/engineering-plan` kế thừa ba mốc này. Kiểm tra lịch sử thực tế trước khi tạo nhánh mới.
+- Repo phát triển là `lehuynhhuyhoang05/IrisSample-IriAegis-26T-WebApp`, remote `origin`, nhánh tích hợp `HuyHoang`. Mốc frontend trước thay đổi nền tảng là `a2e9698`. Roadmap ban đầu ở `9bfacc0`, bản refactor frontend ở `d5c3d67`. Bộ kế hoạch được soạn trên `docs/engineering-plan` kế thừa ba mốc này. Kiểm tra lịch sử thực tế trước khi tạo nhánh mới.
 - Web Demo, Web Server theo fixture, camera và client liveness đã có. Baseline refactor ghi nhận 70 unit, 150 Playwright Chromium và 75 WebKit qua. Đây là kết quả của lần refactor. Thử Safari iPhone vật lý và đo tỷ lệ lỗi camera vẫn cần có phiên thử riêng.
 - Nhánh triển khai local là `feat/java-foundation`. Backend Java và PostgreSQL chạy qua [hướng dẫn backend](../../backend/README.md). Workflow Java và quality có trong repo (chưa mở PR / chưa có run trên GitHub hoặc bản staging).
 

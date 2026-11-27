@@ -1,6 +1,6 @@
 # Quy tắc phát triển IriAegis
 
-`origin` chính thức là `lehuynhhuyhoang05/IrisSample-IriAegis-26T`. Remote `original` trỏ về repo cũ và được giữ để tham chiếu khi chủ dự án yêu cầu. Repo này phát triển theo phạm vi full-stack, AI và vận hành. Xem [lộ trình và backlog](ROADMAP.md) trước khi mở hạng mục mới.
+`origin` chính thức là `lehuynhhuyhoang05/IrisSample-IriAegis-26T-WebApp`. Remote `original` trỏ về repo cũ (`thang-nghien-dua/IrisSample-IriAegis-26T`) và được giữ để tham chiếu khi chủ dự án yêu cầu. Repo này phát triển theo phạm vi full-stack, AI và vận hành. Xem [lộ trình và backlog](ROADMAP.md) trước khi mở hạng mục mới.
 
 ## Cách làm việc
 
