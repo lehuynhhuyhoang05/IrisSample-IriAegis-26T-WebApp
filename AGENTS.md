@@ -9,7 +9,7 @@ Khi tiếp nhận repo hoặc đổi coding agent, bắt đầu ở [checkpoint 
 - `HuyHoang` là nhánh tích hợp hiện tại. Mở nhánh ngắn cho từng hạng mục. Mỗi hạng mục có kết quả quan sát được, tiêu chí nghiệm thu và bằng chứng kiểm thử để review qua PR.
 - Bắt đầu từ một luồng người dùng chạy xuyên qua giao diện, API và dữ liệu. Khi đổi API, đối chiếu nơi gọi trong frontend và ghi rõ phần tương thích hoặc quyết định thay đổi hợp đồng. Xem [bản đồ source và quy ước đặt tên](SOURCE-MAP.md).
 - Ghi rõ phần kế thừa và phần tự xây khi cập nhật tài liệu. Đối chiếu quyền sử dụng trước khi phát hành source, ảnh hoặc model của công ty. Dùng dữ liệu giả cho demo, test và tài liệu portfolio.
-- Dùng skill theo phạm vi trong `.agents/skills/`: `iriaegis-web-ui` cho giao diện/mobile/camera Web, `iriaegis-java-backend` cho Spring Boot/Flyway/PostgreSQL, `iriaegis-contract-slice` cho lát cắt xuyên tầng FE–BE, `iriaegis-ai-evaluation` cho đánh giá liveness/AI, và `iriaegis-release` cho phát hành/phục hồi.
+- Dùng skill theo phạm vi trong `.agents/skills/`: `ponytail` để chống over-engineering trước khi viết code mới, `iriaegis-code-review` để rà soát PR/diff theo chuẩn senior, `iriaegis-web-ui` cho giao diện/mobile/camera Web, `iriaegis-java-backend` cho Spring Boot/Flyway/PostgreSQL, `iriaegis-contract-slice` cho lát cắt xuyên tầng FE–BE, `iriaegis-ai-evaluation` cho đánh giá liveness/AI, và `iriaegis-release` cho phát hành/phục hồi.
 
 ## Giao diện
 
