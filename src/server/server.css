@@ -175,6 +175,25 @@
   color: var(--ui-action);
   font-size: 14px;
 }
+.aegis-ui input[type='file'].ui-input {
+  padding: 5px 10px;
+  cursor: pointer;
+}
+.aegis-ui input[type='file'].ui-input::file-selector-button {
+  margin-right: 10px;
+  padding: 5px 11px;
+  border: 1px solid var(--ui-control-border);
+  border-radius: 6px;
+  background: var(--ui-accent-bg);
+  color: var(--ui-action);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.aegis-ui input[type='file'].ui-input::file-selector-button:hover {
+  background: #d7eeec;
+}
 .portal-layout .server-filters {
   max-width: 620px;
   margin: 12px 0 18px;

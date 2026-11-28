@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Button, Dialog, Field } from '../../ui/index.js'
 import { useTask } from '../../shared/use-task.js'
+import { formatOptimizationNote, prepareFacePhoto } from '../../shared/prepare-photo.js'
 import { useServer } from '../auth/ServerSessionProvider.jsx'
 import { useServerResource } from '../api/use-server-resource.js'
 import { RequestError } from '../components/ServerResourceControls.jsx'
@@ -50,6 +51,7 @@ export function ServerEntityForm({ entity, row, subjectId, onSaved, onClose }) {
   }))
   const [repeat, setRepeat] = useState('')
   const [faceFile, setFaceFile] = useState(null)
+  const [photoNote, setPhotoNote] = useState('')
   const editing = !!row
   const needsSubjectPicker = entity === 'students' && !editing && !subjectId
   const requireSubject = actor.role !== 'SUPER_ADMIN'
@@ -209,24 +211,38 @@ export function ServerEntityForm({ entity, row, subjectId, onSaved, onClose }) {
           />
         )}
         {entity === 'students' && !editing && (
-          <Field
-            label="Ảnh khuôn mặt đăng ký ngay (tùy chọn)"
-            type="file"
-            accept="image/jpeg,image/png"
-            onChange={e => {
-              const next = e.target.files?.[0] || null
-              if (
-                next &&
-                (!['image/jpeg', 'image/png'].includes(next.type) || next.size > 5 * 1024 * 1024)
-              ) {
-                task.setError('Chọn ảnh JPEG/PNG tối đa 5 MB.')
-                return
-              }
-              task.setError('')
-              setFaceFile(next)
-            }}
-            hint="Chọn ảnh chân dung rõ 1 khuôn mặt để điểm danh AI được ngay; sinh viên cũng có thể tự đăng ký qua Cổng Sinh viên."
-          />
+          <>
+            <Field
+              label="Ảnh khuôn mặt đăng ký ngay (tùy chọn)"
+              type="file"
+              accept="image/*"
+              onChange={async e => {
+                const input = e.target
+                const next = input.files?.[0] || null
+                setPhotoNote('')
+                if (!next) {
+                  setFaceFile(null)
+                  return
+                }
+                task.setError('')
+                try {
+                  const prepared = await prepareFacePhoto(next)
+                  setFaceFile(prepared.blob)
+                  setPhotoNote(formatOptimizationNote(prepared))
+                } catch (err) {
+                  setFaceFile(null)
+                  input.value = ''
+                  task.setError(err?.message || 'Không đọc được tệp ảnh này.')
+                }
+              }}
+              hint="Hỗ trợ JPEG, PNG, WebP — ảnh dung lượng lớn sẽ tự động nén gọn để đăng ký khuôn mặt ngay."
+            />
+            {photoNote && (
+              <p role="status" className="server-feedback" style={{ padding: 0 }}>
+                {photoNote}
+              </p>
+            )}
+          </>
         )}
         {entity === 'students' && editing && (
           <details className="server-filters">
