@@ -1,6 +1,22 @@
+name: iriaegis
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: '10m'
+    max-file: '3'
+
+x-hardening: &default-hardening
+  restart: unless-stopped
+  init: true
+  security_opt:
+    - no-new-privileges:true
+  logging: *default-logging
+
 services:
   db:
-    image: postgres:17.9
+    <<: *default-hardening
+    image: postgres:17.9-alpine
     environment:
       POSTGRES_USER: iriaegis
       POSTGRES_DB: iriaegis
@@ -9,6 +25,10 @@ services:
       - '127.0.0.1:5433:5432'
     volumes:
       - postgres-data:/var/lib/postgresql/data
+    networks:
+      - data
+    mem_limit: 512m
+    cpus: 1.0
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U iriaegis -d iriaegis']
       interval: 5s
@@ -16,9 +36,14 @@ services:
       retries: 10
 
   ai:
+    <<: *default-hardening
     build:
       context: ..
       dockerfile: ai/Dockerfile
+    networks:
+      - app
+    mem_limit: 1536m
+    cpus: 2.0
     healthcheck:
       test: ['CMD', 'python', '-c', "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health')"]
       interval: 10s
@@ -27,6 +52,7 @@ services:
       start_period: 20s
 
   backend:
+    <<: *default-hardening
     build:
       context: ../backend
     depends_on:
@@ -36,31 +62,63 @@ services:
       SERVER_ADDRESS: 0.0.0.0
       DATABASE_URL: jdbc:postgresql://db:5432/iriaegis
       DATABASE_PASSWORD: ${DATABASE_PASSWORD:?Set DATABASE_PASSWORD for the database}
-      IRIAEGIS_JWT_KEY: ${IRIAEGIS_JWT_KEY:?Set IRIAEGIS_JWT_KEY (32+ random bytes)}
+      IRIAEGIS_JWT_KEY: ${IRIAEGIS_JWT_KEY:?Set IRIAEGIS_JWT_KEY (Base64 >= 32 bytes)}
       IRIAEGIS_AI_URL: http://ai:8000
       IRIAEGIS_FORWARD_HEADERS: native
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-}
+      IRIAEGIS_DEMO_PASSWORD: ${IRIAEGIS_DEMO_PASSWORD:-}
       IRIAEGIS_BOOTSTRAP_ADMIN_EMAIL: ${IRIAEGIS_BOOTSTRAP_ADMIN_EMAIL:-}
       IRIAEGIS_BOOTSTRAP_ADMIN_PASSWORD: ${IRIAEGIS_BOOTSTRAP_ADMIN_PASSWORD:-}
+    networks:
+      - app
+      - data
+    mem_limit: 640m
+    cpus: 1.5
     healthcheck:
-      test: ['CMD-SHELL', 'curl -fsS http://127.0.0.1:8080/api/v1/health >/dev/null || exit 1']
+      test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:8080/api/v1/health >/dev/null || exit 1']
       interval: 5s
       timeout: 3s
       retries: 20
       start_period: 15s
 
   web:
+    <<: *default-hardening
     build:
       context: ..
       dockerfile: infra/web.Dockerfile
     depends_on:
       backend: { condition: service_healthy }
     ports:
-      - '127.0.0.1:8081:80'
+      - '127.0.0.1:${WEB_PORT:-8081}:80'
+    networks:
+      - app
+    mem_limit: 128m
+    cpus: 0.5
     healthcheck:
       test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1/api/v1/health >/dev/null || exit 1']
       interval: 5s
       timeout: 3s
       retries: 10
+
+  # Optional HTTPS tunnel for real iPhone Safari camera testing:
+  # docker compose -f infra/compose.yaml --profile tunnel up -d
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    profiles: [tunnel]
+    depends_on:
+      web: { condition: service_healthy }
+    command: ['tunnel', '--no-autoupdate', '--url', 'http://web:80']
+    networks:
+      - app
+    mem_limit: 128m
+    cpus: 0.5
+    logging: *default-logging
+
+networks:
+  app:
+    driver: bridge
+  data:
+    driver: bridge
 
 volumes:
   postgres-data:

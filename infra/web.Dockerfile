@@ -1,9 +1,13 @@
+# syntax=docker/dockerfile:1.7
 # Build context is the repository root.
 FROM node:22-alpine AS build
 WORKDIR /src
 COPY package.json package-lock.json ./
-RUN npm ci
-COPY . .
+RUN --mount=type=cache,target=/root/.npm \
+    npm ci
+COPY index.html vite.config.js ./
+COPY public public
+COPY src src
 RUN npm run build
 
 FROM nginx:1.27-alpine

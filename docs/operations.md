@@ -1,30 +1,64 @@
 # Vận hành bằng Docker Compose
 
-Bốn dịch vụ chạy trong cùng một mạng nội bộ: `db` (PostgreSQL 17.9), `ai` (FastAPI + MiniFASNetV2 + MobileFaceNet 192d), `backend` (Spring Boot Java 25), `web` (Nginx phục vụ `dist/` và reverse proxy cùng origin `/api/v1` → `backend:8080`, `/liveness-api/` → `ai:8000/`).
+Hệ thống gồm 4 dịch vụ chạy trên 2 mạng Docker tách biệt (`app` cho `web` / `backend` / `ai` / `tunnel`; `data` riêng cho `backend` ↔ `db`, chặn `web` và `ai` truy cập trực tiếp PostgreSQL):
 
-## Khởi chạy toàn hệ thống
+- `db` (`postgres:17.9-alpine`, giới hạn 512 MB RAM)
+- `ai` (`python:3.10-slim` runtime-only, giới hạn 1.5 GB RAM, `OMP_NUM_THREADS=2`)
+- `backend` (`eclipse-temurin:25-jre-alpine`, giới hạn 640 MB RAM, `-XX:MaxRAMPercentage=75.0`)
+- `web` (`nginx:1.27-alpine`, giới hạn 128 MB RAM, gzip + cache assets + security headers + reverse proxy `/api/v1` và `/liveness-api/`)
+
+Mọi service đều bật `restart: unless-stopped`, `init: true`, `no-new-privileges:true`, xoay log JSON (`10m × 3` file) và `healthcheck`.
+
+## 1. Cấu hình biến môi trường
+
+Sao chép [infra/.env.example](../infra/.env.example) thành `infra/.env` (đã có trong `.gitignore`) và điền mật khẩu + khóa JWT Base64 32 byte:
 
 ```powershell
-$env:DATABASE_PASSWORD = '<mật khẩu riêng>'
-# Khóa JWT dạng Base64 tối thiểu 32 byte
-$bytes = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
-$env:IRIAEGIS_JWT_KEY = [Convert]::ToBase64String($bytes)
-# Tùy chọn: tạo admin gốc ở lần chạy đầu (chỉ cần đặt 1 lần)
-$env:IRIAEGIS_BOOTSTRAP_ADMIN_EMAIL = 'admin@example.test'
-$env:IRIAEGIS_BOOTSTRAP_ADMIN_PASSWORD = '<mật khẩu >= 12 ký tự>'
-docker compose -f infra/compose.yaml up -d --build --wait
+Copy-Item infra\.env.example infra\.env
+$b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b)
+[Convert]::ToBase64String($b)   # dán giá trị này vào IRIAEGIS_JWT_KEY trong infra/.env
 ```
 
-Mở `http://127.0.0.1:8081`. `backend` bật `IRIAEGIS_FORWARD_HEADERS=native` để `AuthRateLimiter` thấy IP thật của client qua Nginx (`X-Forwarded-For`). Healthcheck được khai báo cho cả 4 service (`db`, `ai`, `backend`, `web`), nên `--wait` chỉ trả về khi toàn bộ luồng từ Nginx tới Java và AI đã sẵn sàng.
+## 2. Khởi chạy
 
-## Sao lưu và khôi phục
+**Bản đầy đủ (giống production, cổng `127.0.0.1:8081`):**
+
+```powershell
+docker compose -f infra/compose.yaml --env-file infra/.env up -d --build --wait
+```
+
+**Chế độ phát triển UI/hot-reload (mở thêm `:8080` Java, `:8000` AI và bật `demo` seed):**
+
+```powershell
+docker compose -f infra/compose.yaml -f infra/compose.dev.yaml --env-file infra/.env up -d --build --wait
+npm.cmd run dev   # mở http://127.0.0.1:5173 với API_PROXY_TARGET=http://127.0.0.1:8080
+```
+
+**Chỉ bật PostgreSQL khi chạy Java/AI trực tiếp trên máy:**
+
+```powershell
+docker compose -f infra/compose.yaml --env-file infra/.env up -d --wait db
+```
+
+## 3. HTTPS / TLS thật cho camera trên điện thoại (iPhone Safari)
+
+Trình duyệt điện thoại chặn camera trên HTTP trần (`http://<IP>:8081`). Compose có sẵn profile `tunnel` dùng `cloudflared` trỏ vào `web:80` để cấp link `https://*.trycloudflare.com` cùng origin cho cả Web, `/api/v1` và `/liveness-api/`:
+
+```powershell
+docker compose -f infra/compose.yaml --env-file infra/.env --profile tunnel up -d
+docker compose -f infra/compose.yaml logs tunnel | Select-String 'trycloudflare.com'
+```
+
+Khi triển khai lên VPS có domain riêng, đặt Caddy (tự cấp chứng chỉ Let's Encrypt) hoặc Cloudflare Tunnel có token cố định trước `127.0.0.1:8081`.
+
+## 4. Sao lưu và khôi phục PostgreSQL
 
 Windows PowerShell:
 
 ```powershell
-pwsh infra/scripts/backup-db.ps1                      # tạo backups/iriaegis-<thời gian>.dump
+powershell -ExecutionPolicy Bypass -File infra/scripts/backup-db.ps1
 docker compose -f infra/compose.yaml stop backend
-pwsh infra/scripts/restore-db.ps1 -File backups/<file>.dump
+powershell -ExecutionPolicy Bypass -File infra/scripts/restore-db.ps1 -File backups/<file>.dump
 docker compose -f infra/compose.yaml start backend
 ```
 
@@ -37,14 +71,9 @@ bash infra/scripts/restore-db.sh backups/<file>.dump
 docker compose -f infra/compose.yaml start backend
 ```
 
-> Cả hai bản script đều dùng `pg_dump -Fc -f /tmp/...` + `docker cp` thay vì redirect stdout, tránh lỗi hỏng file nhị phân trên Windows PowerShell 5.1.
+> Cả hai script dùng `pg_dump -Fc -f /tmp/...` + `docker cp` thay vì redirect stdout để tránh hỏng file nhị phân trên Windows PowerShell 5.1.
 
-## Kiểm chứng tự động trên CI
+## 5. Kiểm chứng
 
-Workflow [docker-smoke.yml](../.github/workflows/docker-smoke.yml) chạy trên GitHub Actions (`ubuntu-latest` có Docker Engine thật):
-
-1. Build và dựng toàn bộ 4 container bằng `docker compose -f infra/compose.yaml up -d --build --wait`.
-2. Smoke test qua cổng Nginx `:8081` (`GET /`, `/api/v1/health`, `/liveness-api/health`), đăng nhập root admin và tạo môn `OPS101`.
-3. Chạy diễn tập sao lưu/khôi phục thật: `backup-db.sh` → xóa `OPS101` (`404`) → dừng backend → `restore-db.sh` → bật lại backend → xác nhận `OPS101` đã khôi phục.
-
-> Đã kiểm chứng trực tiếp trên Docker Desktop 29.9.3 (Compose v5.7.1): cả 4 container `db`, `ai`, `backend`, `web` đạt `healthy`, đăng ký mẫu 192d + từ chối sai người (`422`) + điểm danh đúng người (`201 FACE_LIVENESS`) qua Nginx `:8081`, và diễn tập `backup-db.ps1` → xóa môn (`404`) → `restore-db.ps1` khôi phục nguyên vẹn môn học, mẫu khuôn mặt 192d và lịch sử điểm danh.
+- **Trên máy cục bộ (Docker Desktop):** đã build sạch bản Alpine + runtime-only, chạy đủ 4 container `healthy`, kiểm tra xác minh khuôn mặt 1:1 qua Nginx `:8081` (`422 FACE_MISMATCH` và `201 FACE_LIVENESS`) và diễn tập `backup-db.ps1` → xóa môn (`404`) → `restore-db.ps1` khôi phục nguyên vẹn.
+- **Tự động trên CI:** workflow [docker-smoke.yml](../.github/workflows/docker-smoke.yml) kiểm chứng lại build 4 container, Nginx proxy và diễn tập `backup-db.sh` / `restore-db.sh` trên `ubuntu-latest`.

@@ -17,3 +17,5 @@ ai/.venv/
 /CODE-FLOW-WEEK-1.md
 
 backups/
+
+infra/.env
