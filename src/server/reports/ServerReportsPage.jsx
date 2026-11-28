@@ -1,5 +1,12 @@
 import { useEffect, useState } from 'react'
-import { Button, DataTable, Dialog, EmptyState, Field, PageHeader } from '../../ui/index.js'
+import { Badge, Button, DataTable, Dialog, EmptyState, Field, PageHeader } from '../../ui/index.js'
+
+function verificationLabel(method) {
+  if (method === 'KIOSK_FACE') return 'Kiosk AI'
+  if (method === 'QR_FACE') return 'QR + Khuôn mặt'
+  if (method === 'FACE_LIVENESS') return 'Khuôn mặt 1:1'
+  return 'Thủ công'
+}
 import { csvText, download } from '../../shared/csv.js'
 import { displayDate, today } from '../api/dates.js'
 import { useServer } from '../auth/ServerSessionProvider.jsx'
@@ -116,47 +123,49 @@ export function ServerReportsPage({ params }) {
           </button>
         ))}
       </div>
-      <SubjectPicker
-        value={course}
-        emptyLabel={tab === 'history' ? 'Tất cả môn được phép' : 'Chọn môn học'}
-        onChange={value => {
-          setCourse(value)
-          setOffset(0)
-        }}
-      />
-      {tab === 'day' ? (
-        <Field
-          label="Ngày điểm danh"
-          type="date"
-          value={date}
-          onChange={e => {
-            setDate(e.target.value)
+      <div className="server-filter-card">
+        <SubjectPicker
+          value={course}
+          emptyLabel={tab === 'history' ? 'Tất cả môn được phép' : 'Chọn môn học'}
+          onChange={value => {
+            setCourse(value)
             setOffset(0)
           }}
         />
-      ) : (
-        <div className="portal-filter-grid server-date-range">
+        {tab === 'day' ? (
           <Field
-            label="Từ ngày"
+            label="Ngày điểm danh"
             type="date"
-            value={from}
+            value={date}
             onChange={e => {
-              setFrom(e.target.value)
+              setDate(e.target.value)
               setOffset(0)
             }}
           />
-          <Field
-            label="Đến ngày"
-            type="date"
-            value={to}
-            min={from}
-            onChange={e => {
-              setTo(e.target.value)
-              setOffset(0)
-            }}
-          />
-        </div>
-      )}
+        ) : (
+          <>
+            <Field
+              label="Từ ngày"
+              type="date"
+              value={from}
+              onChange={e => {
+                setFrom(e.target.value)
+                setOffset(0)
+              }}
+            />
+            <Field
+              label="Đến ngày"
+              type="date"
+              value={to}
+              min={from}
+              onChange={e => {
+                setTo(e.target.value)
+                setOffset(0)
+              }}
+            />
+          </>
+        )}
+      </div>
       {tab === 'history' && (
         <details className="server-filters">
           <summary>Lọc sinh viên và sắp xếp</summary>
@@ -247,6 +256,7 @@ export function ServerReportsPage({ params }) {
                     )}
                     {course && (
                       <a
+                        className="ui-button ui-button--secondary"
                         href={`#/app/email?course=${encodeURIComponent(course)}&date_from=${tab === 'day' ? date : from}&date_to=${tab === 'day' ? date : to}&return=${encodeURIComponent(returnPath)}`}
                       >
                         Chuẩn bị email →
@@ -260,25 +270,27 @@ export function ServerReportsPage({ params }) {
                     </p>
                   )}
                   {summary && (
-                    <>
-                      <p>{data.total_sessions ?? 0} ngày học có bản ghi trong khoảng đã chọn.</p>
-                      <dl className="portal-report-summary" aria-label="Tổng quan báo cáo">
-                        <div>
-                          <dt>Sinh viên</dt>
-                          <dd>{rows.length}</dd>
-                        </div>
-                        <div>
-                          <dt>Lượt có mặt</dt>
-                          <dd>{rows.reduce((sum, row) => sum + (row.present_count || 0), 0)}</dd>
-                        </div>
-                        <div>
-                          <dt>Lượt vắng</dt>
-                          <dd>{rows.reduce((sum, row) => sum + (row.absent_count || 0), 0)}</dd>
-                        </div>
-                      </dl>
-                    </>
+                    <dl className="server-stat-grid" aria-label="Tổng quan báo cáo">
+                      <div className="server-stat-box">
+                        <dt>Số buổi học</dt>
+                        <dd>{data.total_sessions ?? 0}</dd>
+                      </div>
+                      <div className="server-stat-box">
+                        <dt>Sinh viên</dt>
+                        <dd>{rows.length}</dd>
+                      </div>
+                      <div className="server-stat-box">
+                        <dt>Lượt có mặt</dt>
+                        <dd>{rows.reduce((sum, row) => sum + (row.present_count || 0), 0)}</dd>
+                      </div>
+                      <div className="server-stat-box">
+                        <dt>Lượt vắng</dt>
+                        <dd>{rows.reduce((sum, row) => sum + (row.absent_count || 0), 0)}</dd>
+                      </div>
+                    </dl>
                   )}
                   <DataTable
+                    variant="server-card-table"
                     caption="Báo cáo server"
                     rowKey={summary ? 'student_id' : 'checkin_id'}
                     rows={rows}
@@ -290,7 +302,12 @@ export function ServerReportsPage({ params }) {
                               label: 'Sinh viên',
                               render: row => (
                                 <span>
-                                  {row.full_name}
+                                  <a
+                                    className="server-student-link"
+                                    href={`#/app/students/${encodeURIComponent(row.student_id)}`}
+                                  >
+                                    {row.full_name}
+                                  </a>
                                   <small className="portal-block-muted">{row.student_id}</small>
                                 </span>
                               ),
@@ -300,10 +317,21 @@ export function ServerReportsPage({ params }) {
                             {
                               key: 'attendance_rate',
                               label: 'Tỷ lệ',
-                              render: row =>
-                                typeof row.attendance_rate === 'number'
-                                  ? `${Math.round(row.attendance_rate * 100)}%`
-                                  : '—',
+                              render: row => {
+                                if (typeof row.attendance_rate !== 'number') return '—'
+                                const pct = Math.round(row.attendance_rate * 100)
+                                return (
+                                  <Badge
+                                    tone={
+                                      (data.total_sessions || 0) > 0 && pct < 80
+                                        ? 'danger'
+                                        : 'success'
+                                    }
+                                  >
+                                    {pct}%
+                                  </Badge>
+                                )
+                              },
                             },
                             {
                               key: 'actions',
@@ -321,7 +349,7 @@ export function ServerReportsPage({ params }) {
                               label: 'Sinh viên',
                               render: row => (
                                 <span>
-                                  {row.student_name || row.student_id}
+                                  <strong>{row.student_name || row.student_id}</strong>
                                   {row.student_name && (
                                     <small className="portal-block-muted">{row.student_id}</small>
                                   )}
@@ -335,6 +363,22 @@ export function ServerReportsPage({ params }) {
                               render: row => displayDate(row.checkin_date),
                             },
                             { key: 'checkin_time', label: 'Giờ ghi nhận' },
+                            {
+                              key: 'attendance_status',
+                              label: 'Trạng thái',
+                              render: row => (
+                                <span>
+                                  <Badge
+                                    tone={row.attendance_status === 'LATE' ? 'warning' : 'success'}
+                                  >
+                                    {row.attendance_status === 'LATE' ? 'Đi muộn' : 'Đúng giờ'}
+                                  </Badge>
+                                  <small className="portal-block-muted">
+                                    {verificationLabel(row.verification_method)}
+                                  </small>
+                                </span>
+                              ),
+                            },
                             {
                               key: 'actions',
                               label: 'Thao tác',

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Button, DataTable, Dialog, Field, PageHeader, SearchField } from '../../ui/index.js'
+import { Badge, Button, DataTable, Dialog, Field, PageHeader, SearchField } from '../../ui/index.js'
 import { useTask } from '../../shared/use-task.js'
 import { useServer } from '../auth/ServerSessionProvider.jsx'
 import { queryString, unwrap } from '../api/api-client.js'
@@ -55,39 +55,60 @@ export function ServerDetailPage({ entity, id, params }) {
                   )
                 }
               />
-              <dl className="server-details">
-                {(entity === 'courses'
-                  ? [
-                      ['time_slot', 'Lịch học'],
-                      ['subject_status', 'Trạng thái'],
-                      ['instructor_id', 'Giảng viên'],
-                      ['semester_start_date', 'Bắt đầu học kỳ'],
-                      ['semester_end_date', 'Kết thúc học kỳ'],
-                    ]
-                  : [
-                      ['email', 'Email'],
-                      ['phone', 'Điện thoại'],
-                      ...(entity === 'admins'
-                        ? [
-                            ['admin_code', 'Mã giảng viên'],
-                            ['role', 'Vai trò'],
-                            ['date_of_birth', 'Ngày sinh'],
-                            ['gender', 'Giới tính'],
-                            ['description', 'Mô tả'],
-                          ]
-                        : []),
-                    ]
-                ).map(([key, label]) => (
-                  <div key={key}>
-                    <dt>{label}</dt>
-                    <dd>{row[key] || 'Chưa cập nhật'}</dd>
-                  </div>
-                ))}
-              </dl>
+              <section className="server-card">
+                <dl className="server-details">
+                  {(entity === 'courses'
+                    ? [
+                        ['time_slot', 'Lịch học'],
+                        ['subject_status', 'Trạng thái'],
+                        ['instructor_id', 'Giảng viên'],
+                        ['semester_start_date', 'Bắt đầu học kỳ'],
+                        ['semester_end_date', 'Kết thúc học kỳ'],
+                      ]
+                    : [
+                        ['email', 'Email'],
+                        ['phone', 'Điện thoại'],
+                        ...(entity === 'admins'
+                          ? [
+                              ['admin_code', 'Mã giảng viên'],
+                              ['role', 'Vai trò'],
+                              ['date_of_birth', 'Ngày sinh'],
+                              ['gender', 'Giới tính'],
+                              ['description', 'Mô tả'],
+                            ]
+                          : []),
+                      ]
+                  ).map(([key, label]) => {
+                    let display = row[key] || 'Chưa cập nhật'
+                    if (key === 'subject_status' && row[key] === 'ASSIGNED') {
+                      display = 'Đang phụ trách'
+                    } else if (key === 'role') {
+                      display = row[key] === 'SUPER_ADMIN' ? 'Super Admin' : 'Giảng viên'
+                    }
+                    return (
+                      <div key={key}>
+                        <dt>{label}</dt>
+                        <dd>{display}</dd>
+                      </div>
+                    )
+                  })}
+                </dl>
+              </section>
               {entity === 'courses' && <SubjectStudents id={id} />}
               {entity === 'students' && (
-                <section className="server-section">
-                  <h2>Dữ liệu khuôn mặt</h2>
+                <section className="server-card">
+                  <div className="attendance-method-head">
+                    <h2>Dữ liệu khuôn mặt</h2>
+                    {typeof row.has_face_template === 'boolean' && (
+                      <Badge tone={row.has_face_template ? 'success' : 'warning'}>
+                        {row.has_face_template
+                          ? row.face_locked
+                            ? 'Đã đăng ký · Khóa'
+                            : 'Đã đăng ký'
+                          : 'Chưa đăng ký'}
+                      </Badge>
+                    )}
+                  </div>
                   <RequestError error={unlockTask.error} />
                   {typeof row.has_face_template === 'boolean' && (
                     <p className="ui-hint">
@@ -95,10 +116,10 @@ export function ServerDetailPage({ entity, id, params }) {
                         ? row.face_locked
                           ? 'Đã đăng ký khuôn mặt và đang khóa chống thay đổi hộ (từ Cổng Sinh viên).'
                           : 'Đã đăng ký khuôn mặt — sẵn sàng cho Kiosk 1:N và điểm danh QR.'
-                        : 'Chưa có dữ liệu khuôn mặt cho điểm danh AI.'}
+                        : 'Chưa có dữ liệu khuôn mặt cho điểm danh AI. Bạn có thể tải ảnh hoặc để sinh viên tự đăng ký qua Cổng Sinh viên.'}
                     </p>
                   )}
-                  <div className="ui-actions">
+                  <div className="ui-actions" style={{ marginTop: 12 }}>
                     <Button variant="secondary" onClick={() => setPhoto(true)}>
                       Xem / cập nhật ảnh
                     </Button>
@@ -188,9 +209,19 @@ function SubjectStudents({ id }) {
         </Button>
       </div>
       <div className="ui-actions server-context-actions">
-        <a href={`#/app/attendance?course=${encodeURIComponent(id)}`}>Mở điểm danh →</a>
-        <a href={`#/app/reports?course=${encodeURIComponent(id)}`}>Lịch sử điểm danh</a>
-        <Button variant="quiet" onClick={() => setAdding(true)}>
+        <a
+          className="ui-button ui-button--primary"
+          href={`#/app/attendance?course=${encodeURIComponent(id)}`}
+        >
+          Mở điểm danh →
+        </a>
+        <a
+          className="ui-button ui-button--secondary"
+          href={`#/app/reports?course=${encodeURIComponent(id)}`}
+        >
+          Lịch sử điểm danh
+        </a>
+        <Button variant="secondary" onClick={() => setAdding(true)}>
           Tạo sinh viên mới
         </Button>
         <Button variant="quiet" onClick={() => setImporting(true)}>
@@ -236,6 +267,7 @@ function SubjectStudents({ id }) {
         {data => (
           <>
             <DataTable
+              variant="server-card-table"
               caption="Sinh viên trong môn"
               rowKey="student_id"
               rows={data.items || []}
@@ -245,15 +277,40 @@ function SubjectStudents({ id }) {
                   label: 'Sinh viên',
                   render: row => (
                     <span>
-                      {row.full_name}
+                      <a
+                        className="server-student-link"
+                        href={`#/app/students/${encodeURIComponent(row.student_id)}`}
+                      >
+                        {row.full_name}
+                      </a>
                       <small className="portal-block-muted">{row.student_id}</small>
                     </span>
                   ),
                 },
-                { key: 'enrollment_status', label: 'Trạng thái ghi danh' },
+                {
+                  key: 'has_face_template',
+                  label: 'Khuôn mặt',
+                  render: row =>
+                    row.has_face_template ? (
+                      <Badge tone="success">Đã đăng ký</Badge>
+                    ) : (
+                      <Badge>Chưa có</Badge>
+                    ),
+                },
+                {
+                  key: 'enrollment_status',
+                  label: 'Trạng thái ghi danh',
+                  render: row => (
+                    <Badge tone="success">
+                      {row.enrollment_status === 'Enrolled'
+                        ? 'Đang học (Enrolled)'
+                        : row.enrollment_status}
+                    </Badge>
+                  ),
+                },
                 {
                   key: 'actions',
-                  label: 'Ghi danh',
+                  label: 'Thao tác',
                   render: row => (
                     <Button variant="quiet" onClick={() => setRemoving(row)}>
                       Bỏ khỏi môn

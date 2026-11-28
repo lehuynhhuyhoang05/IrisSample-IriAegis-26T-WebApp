@@ -73,16 +73,16 @@ export function ServerEmailPage({ params }) {
         </a>
       )}
       <PageHeader title="Email báo cáo" />
-      <SubjectPicker
-        value={course}
-        onChange={value => {
-          changeCourse(value)
-          setImporting(false)
-        }}
-      />
-      {course && (
-        <>
-          <div className="portal-filter-grid server-date-range">
+      <div className="server-filter-card">
+        <SubjectPicker
+          value={course}
+          onChange={value => {
+            changeCourse(value)
+            setImporting(false)
+          }}
+        />
+        {course && (
+          <>
             <Field
               label="Từ ngày"
               type="date"
@@ -102,7 +102,12 @@ export function ServerEmailPage({ params }) {
                 setJob('')
               }}
             />
-          </div>
+          </>
+        )}
+      </div>
+      {!course && <EmptyState title="Chọn môn học để quản lý người nhận và gửi báo cáo email" />}
+      {course && (
+        <>
           <div className="portal-section-heading">
             <h2>Người nhận</h2>
             <div className="ui-actions">
@@ -144,6 +149,7 @@ export function ServerEmailPage({ params }) {
           <ResourceState resource={resource}>
             {data => (
               <DataTable
+                variant="server-card-table"
                 rowKey="email_id"
                 caption="Người nhận báo cáo"
                 rows={data.items || []}
@@ -198,25 +204,32 @@ export function ServerEmailPage({ params }) {
             )}
           </ResourceState>
           <RequestError error={task.error} />
-          <div className="server-section">
-            <p>{selected.length} người nhận được chọn</p>
-            <Button
-              disabled={
-                task.busy ||
-                resource.loading ||
-                !!resource.error ||
-                !selected.length ||
-                (from && to && from > to) ||
-                !!job
-              }
-              onClick={() => {
-                task.setError('')
-                setPreview(true)
-              }}
-            >
-              Kiểm tra và gửi báo cáo
-            </Button>
-          </div>
+          <section className="server-card">
+            <div className="portal-section-heading" style={{ marginBottom: 0 }}>
+              <div>
+                <h2>Gửi báo cáo qua email</h2>
+                <p>
+                  {selected.length} người nhận đang được chọn cho môn {course}.
+                </p>
+              </div>
+              <Button
+                disabled={
+                  task.busy ||
+                  resource.loading ||
+                  !!resource.error ||
+                  !selected.length ||
+                  (from && to && from > to) ||
+                  !!job
+                }
+                onClick={() => {
+                  task.setError('')
+                  setPreview(true)
+                }}
+              >
+                Kiểm tra và gửi báo cáo
+              </Button>
+            </div>
+          </section>
           {job && <JobProgress id={job} />}
         </>
       )}

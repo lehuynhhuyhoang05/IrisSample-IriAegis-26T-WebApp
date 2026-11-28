@@ -14,72 +14,79 @@ export function ServerProfilePage({ required = false }) {
   return (
     <>
       <PageHeader title={required ? 'Đổi mật khẩu lần đầu' : 'Hồ sơ của tôi'} />
-      <dl className="server-details">
-        <div>
-          <dt>Họ tên</dt>
-          <dd>{actor.full_name}</dd>
-        </div>
-        <div>
-          <dt>Email</dt>
-          <dd>{actor.email}</dd>
-        </div>
-        <div>
-          <dt>Vai trò</dt>
-          <dd>{actor.role === 'SUPER_ADMIN' ? 'Super Admin' : 'Giảng viên'}</dd>
-        </div>
-      </dl>
-      <section className="server-section">
-        <h2>Đổi mật khẩu</h2>
-        <form
-          className="portal-form server-narrow"
-          onSubmit={e => {
-            e.preventDefault()
-            task.run(async signal => {
-              if (next !== repeat) throw new Error('Hai mật khẩu mới không khớp.')
-              await api.request('/auth/change-password', {
-                method: 'POST',
-                signal,
-                body: changePasswordBody(current, next, repeat),
+      <div className="server-narrow">
+        <section className="server-card">
+          <h2>Thông tin tài khoản</h2>
+          <dl className="server-details">
+            <div>
+              <dt>Họ tên</dt>
+              <dd>{actor.full_name}</dd>
+            </div>
+            <div>
+              <dt>Email</dt>
+              <dd>{actor.email}</dd>
+            </div>
+            <div>
+              <dt>Vai trò</dt>
+              <dd>{actor.role === 'SUPER_ADMIN' ? 'Super Admin' : 'Giảng viên'}</dd>
+            </div>
+          </dl>
+        </section>
+        <section className="server-card">
+          <h2>Đổi mật khẩu</h2>
+          <form
+            className="portal-form"
+            onSubmit={e => {
+              e.preventDefault()
+              task.run(async signal => {
+                if (next !== repeat) throw new Error('Hai mật khẩu mới không khớp.')
+                await api.request('/auth/change-password', {
+                  method: 'POST',
+                  signal,
+                  body: changePasswordBody(current, next, repeat),
+                })
+                clearSession()
               })
-              clearSession()
-            })
-          }}
-        >
-          <RequestError error={task.error} />
-          <Field
-            label="Mật khẩu hiện tại"
-            type="password"
-            autoComplete="current-password"
-            required
-            value={current}
-            onChange={e => setCurrent(e.target.value)}
-          />
-          <Field
-            label="Mật khẩu mới"
-            type="password"
-            autoComplete="new-password"
-            minLength={6}
-            required
-            value={next}
-            onChange={e => setNext(e.target.value)}
-          />
-          <Field
-            label="Nhập lại mật khẩu mới"
-            type="password"
-            autoComplete="new-password"
-            required
-            value={repeat}
-            onChange={e => setRepeat(e.target.value)}
-          />
-          <Button type="submit" busy={task.busy}>
-            Đổi mật khẩu và đăng nhập lại
-          </Button>
-        </form>
-      </section>
-      <Unavailable title="Thông tin hồ sơ">
-        API cập nhật thông tin và ảnh quản trị viên chưa được mô tả. Thông tin ở trên được đọc từ
-        phiên server.
-      </Unavailable>
+            }}
+          >
+            <RequestError error={task.error} />
+            <Field
+              label="Mật khẩu hiện tại"
+              type="password"
+              autoComplete="current-password"
+              required
+              value={current}
+              onChange={e => setCurrent(e.target.value)}
+            />
+            <Field
+              label="Mật khẩu mới"
+              type="password"
+              autoComplete="new-password"
+              minLength={6}
+              required
+              value={next}
+              onChange={e => setNext(e.target.value)}
+            />
+            <Field
+              label="Nhập lại mật khẩu mới"
+              type="password"
+              autoComplete="new-password"
+              required
+              value={repeat}
+              onChange={e => setRepeat(e.target.value)}
+            />
+            <div className="ui-actions">
+              <Button type="submit" busy={task.busy}>
+                Đổi mật khẩu và đăng nhập lại
+              </Button>
+            </div>
+          </form>
+        </section>
+        <Unavailable title="Lưu ý về thông tin hồ sơ">
+          Thông tin tài khoản do quản trị hệ thống cấp. Bạn có thể đổi mật khẩu trực tiếp ở mục phía
+          trên.
+        </Unavailable>
+      </div>
     </>
   )
 }

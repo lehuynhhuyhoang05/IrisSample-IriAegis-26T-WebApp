@@ -19,6 +19,8 @@ export default function PublicCheckinPage({ path }) {
   const [useSavedAccount, setUseSavedAccount] = useState(!!savedStudent?.access_token)
   const [sessionInfo, setSessionInfo] = useState(null)
   const [loadError, setLoadError] = useState('')
+  const [openCourses, setOpenCourses] = useState([])
+  const [studentFaceReady, setStudentFaceReady] = useState(savedStudent?.student?.has_face_template)
   const [step, setStep] = useState('form') // 'form' | 'camera' | 'done'
   const [receipt, setReceipt] = useState(null)
   const task = useTask()
@@ -26,6 +28,38 @@ export default function PublicCheckinPage({ path }) {
   useEffect(() => {
     document.title = 'IriAegis — Điểm danh QR'
   }, [])
+
+  // Auto-discover active sessions & face status for logged-in students so they never have to copy a UUID.
+  useEffect(() => {
+    if (!savedStudent?.access_token) return
+    let active = true
+    studentRequest('/student/me', { token: savedStudent.access_token })
+      .then(me => {
+        if (!active) return
+        setStudentFaceReady(me?.student?.has_face_template)
+        const opened = (me?.courses || []).filter(c => c.active_session_id)
+        setOpenCourses(opened)
+        if (!initialSession && opened.length === 1 && !opened[0].checked_in_active_session) {
+          setSessionId(opened[0].active_session_id)
+        }
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [savedStudent?.access_token, initialSession])
+
+  function handleSessionInput(raw) {
+    const value = raw.trim()
+    const matchSession = value.match(/[?&]s=([^&#]+)/)
+    const matchCode = value.match(/[?&]t=(\d{6})/)
+    if (matchSession) {
+      setSessionId(decodeURIComponent(matchSession[1]))
+      if (matchCode) setQrCode(matchCode[1])
+    } else {
+      setSessionId(raw)
+    }
+  }
 
   useEffect(() => {
     if (!sessionId) return
@@ -177,13 +211,44 @@ export default function PublicCheckinPage({ path }) {
               />
             )}
 
+            {useSavedAccount && studentFaceReady === false && (
+              <Notice tone="warning">
+                Bạn chưa đăng ký khuôn mặt trên hệ thống. Hãy{' '}
+                <a href="#/student" style={{ fontWeight: 600, textDecoration: 'underline' }}>
+                  vào Cổng Sinh viên đăng ký khuôn mặt
+                </a>{' '}
+                trước khi quét điểm danh QR.
+              </Notice>
+            )}
+
+            {!initialSession && openCourses.length > 0 && (
+              <div className="student-open-sessions">
+                <p className="ui-hint" style={{ marginBottom: 8 }}>
+                  Phiên đang mở của lớp bạn:
+                </p>
+                <div className="ui-actions" style={{ flexWrap: 'wrap' }}>
+                  {openCourses.map(c => (
+                    <Button
+                      key={c.subject_id}
+                      variant={sessionId === c.active_session_id ? 'primary' : 'secondary'}
+                      onClick={() => setSessionId(c.active_session_id)}
+                    >
+                      {c.subject_id} · {c.subject_name}
+                      {c.checked_in_active_session ? ' (Đã điểm danh)' : ''}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {!initialSession && (
               <Field
-                label="Mã phiên điểm danh"
+                label="Mã phiên điểm danh (hoặc dán link QR)"
                 required
                 value={sessionId}
-                onChange={e => setSessionId(e.target.value)}
-                placeholder="Dán mã phiên từ giảng viên hoặc quét QR"
+                onChange={e => handleSessionInput(e.target.value)}
+                placeholder="Quét mã QR trên màn chiếu hoặc dán link/mã phiên"
+                hint="Dán nguyên link check-in để tự điền mã phiên và mã 6 số."
               />
             )}
 

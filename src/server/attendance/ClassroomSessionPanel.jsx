@@ -5,11 +5,13 @@ import { useTask } from '../../shared/use-task.js'
 import { useServer } from '../auth/ServerSessionProvider.jsx'
 import { RequestError } from '../components/ServerResourceControls.jsx'
 
-const sessionFlagKey = course => `aegis.open-session:${course}`
+import { today } from '../api/dates.js'
+
+const sessionFlagKey = course => `aegis.open-session:${course}:${today()}`
 
 function hasStoredSessionFlag(course) {
   try {
-    return !!course && sessionStorage.getItem(sessionFlagKey(course)) === '1'
+    return !!course && localStorage.getItem(sessionFlagKey(course)) === '1'
   } catch {
     return false
   }
@@ -18,8 +20,8 @@ function hasStoredSessionFlag(course) {
 function setStoredSessionFlag(course, open) {
   try {
     if (!course) return
-    if (open) sessionStorage.setItem(sessionFlagKey(course), '1')
-    else sessionStorage.removeItem(sessionFlagKey(course))
+    if (open) localStorage.setItem(sessionFlagKey(course), '1')
+    else localStorage.removeItem(sessionFlagKey(course))
   } catch {
     /* Storage unavailable. */
   }

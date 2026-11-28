@@ -66,6 +66,12 @@ export default function StudentPortal() {
 
   const student = dashboard?.student || session.student
   const courses = dashboard?.courses || []
+  const pendingSessionCourse = courses.find(
+    c => c.active_session_id && !c.checked_in_active_session
+  )
+  const qrHref = pendingSessionCourse
+    ? `#/checkin?s=${encodeURIComponent(pendingSessionCourse.active_session_id)}`
+    : '#/checkin'
   const avgRate =
     courses.length > 0
       ? Math.round(
@@ -169,7 +175,13 @@ export default function StudentPortal() {
                     {student?.email ? ` · ${student.email}` : ''}
                   </p>
                 </div>
-                <a className="student-link-btn" href="#/checkin">
+                <a
+                  className={
+                    'student-link-btn' +
+                    (student && !student.has_face_template ? ' is-secondary' : '')
+                  }
+                  href={qrHref}
+                >
                   Nhập mã QR điểm danh
                 </a>
               </div>

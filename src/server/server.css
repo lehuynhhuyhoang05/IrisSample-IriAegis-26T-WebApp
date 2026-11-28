@@ -189,18 +189,216 @@
 .portal-layout .server-filters .portal-form {
   margin-top: 12px;
 }
+.portal-layout .server-course-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 16px;
+}
 .portal-layout .server-course-list article {
-  border-top: 1px solid var(--ui-border);
-  padding: 22px 0;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: 14px;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.portal-layout .server-course-list article:hover {
+  border-color: #99d8cf;
+  box-shadow: 0 6px 20px rgba(18, 33, 32, 0.06);
+}
+.portal-layout .server-course-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
 }
 .portal-layout .server-course-list h2 {
-  font-size: 19px;
+  font-size: 18px;
+  font-weight: 650;
   margin: 0;
+  line-height: 1.35;
+}
+.portal-layout .server-course-list h2:hover {
+  color: var(--ui-action);
 }
 .portal-layout .server-course-list p {
-  font-size: 14px;
+  font-size: 13px;
   color: var(--ui-muted);
-  margin: 8px 0 16px;
+  margin: 0 0 6px;
+}
+.portal-layout .server-card {
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: 14px;
+  padding: 20px 22px;
+  margin: 16px 0;
+}
+.portal-layout .server-card > h2 {
+  font-size: 17px;
+  font-weight: 650;
+  margin: 0 0 12px;
+}
+.portal-layout .server-card .server-details {
+  margin: 0;
+}
+.portal-layout .server-card .server-details > div:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.portal-layout .server-card .server-details > div:first-child {
+  padding-top: 0;
+}
+.portal-layout .server-filter-card {
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: 14px;
+  padding: 18px 20px;
+  margin: 16px 0 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px 16px;
+  align-items: end;
+}
+.portal-layout .server-filter-card .server-subject-picker {
+  max-width: none;
+}
+.portal-layout .server-filter-card .server-subject-picker > .ui-field {
+  margin-bottom: 0;
+}
+.portal-layout .server-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 14px 0 18px;
+}
+.portal-layout .server-stat-box {
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.portal-layout .server-stat-box dt {
+  font-size: 12px;
+  color: var(--ui-muted);
+}
+.portal-layout .server-stat-box dd {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--ui-text);
+  font-variant-numeric: tabular-nums;
+}
+.portal-layout .server-card-table {
+  background: var(--ui-surface);
+  padding-inline: 14px;
+  border: 1px solid var(--ui-border);
+  border-radius: 10px;
+}
+.portal-layout .server-card-table .ui-table tbody tr {
+  background: transparent;
+}
+.portal-layout .server-directory .ui-cell-main a,
+.portal-layout .server-card-table .ui-cell-main a,
+.portal-layout .server-student-link {
+  font-weight: 600;
+  color: var(--ui-text);
+  text-decoration: none;
+}
+.portal-layout .server-directory .ui-cell-main a:hover,
+.portal-layout .server-student-link:hover {
+  color: var(--ui-action);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.portal-layout .attendance-progress-wrap {
+  margin: 12px 0 14px;
+}
+.portal-layout .attendance-progress-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--ui-border);
+  overflow: hidden;
+  margin-top: 6px;
+}
+.portal-layout .attendance-progress-bar > div {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--ui-action);
+  transition: width 0.25s ease;
+}
+.portal-layout .attendance-receipt.is-late {
+  color: #b45309;
+}
+.portal-layout .portal-rail-account button {
+  cursor: pointer;
+}
+.portal-layout .portal-rail-account button:hover {
+  color: var(--ui-danger);
+}
+@media (min-width: 768px) {
+  .portal-layout .portal-appbar {
+    background: var(--ui-surface);
+    border-bottom: 1px solid var(--ui-border);
+  }
+  .portal-layout .portal-demo-tag {
+    min-height: 30px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--ui-accent-bg);
+    border: 1px solid #99d8cf;
+    color: var(--ui-action);
+    font-weight: 600;
+  }
+  .portal-layout .portal-demo-tag:hover {
+    background: #d3f1ed;
+  }
+}
+@media (max-width: 767px) {
+  .portal-layout .portal-demo-tag {
+    min-height: 28px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.85);
+    color: var(--ui-text);
+    font-weight: 600;
+  }
+}
+.aegis-ui.portal-auth {
+  background: var(--ui-canvas);
+}
+.aegis-ui.portal-auth .portal-auth-main {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 28px 18px;
+}
+.aegis-ui.portal-auth .portal-auth-form {
+  width: 100%;
+  max-width: 420px;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: 18px;
+  padding: 30px 28px 26px;
+  box-shadow: 0 8px 28px rgba(18, 33, 32, 0.06);
+}
+.aegis-ui.portal-auth .portal-auth-brand {
+  margin-bottom: 20px;
+}
+.aegis-ui.portal-auth h1 {
+  font-size: 24px;
+  margin-bottom: 18px;
+}
+.aegis-ui.portal-auth .portal-auth-links {
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid var(--ui-border);
 }
 .portal-layout .server-job {
   margin: 20px 0;
@@ -280,9 +478,13 @@
   .portal-layout .server-directory .ui-table td::before {
     display: none;
   }
+  .portal-layout .server-directory .ui-table td[data-column='has_face_template'] {
+    grid-column: 1;
+    margin-top: 2px;
+  }
   .portal-layout .server-directory .ui-table td[data-column='actions'] {
     grid-column: 2;
-    grid-row: 1 / span 2;
+    grid-row: 1 / span 3;
     align-self: center;
   }
   .portal-layout .server-directory .ui-table td[data-column='actions'] .ui-actions {
@@ -393,7 +595,13 @@
   flex-wrap: wrap;
 }
 .classroom-session-controls .ui-field {
-  width: 170px;
+  width: 150px;
+}
+.classroom-session-bar .ui-hint {
+  margin: 4px 0 0;
+}
+.portal-layout .server-context-actions a.ui-button {
+  padding-inline: 14px;
 }
 .classroom-session-badges {
   display: flex;
