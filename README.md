@@ -45,7 +45,8 @@ Yêu cầu Docker Engine + Compose v2 (chi tiết sao lưu/khôi phục tại [d
 
 ```powershell
 $env:DATABASE_PASSWORD = '<mật khẩu DB>'
-$env:IRIAEGIS_JWT_KEY = '<chuỗi ngẫu nhiên >= 32 byte>'
+$bytes = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+$env:IRIAEGIS_JWT_KEY = [Convert]::ToBase64String($bytes)
 $env:IRIAEGIS_BOOTSTRAP_ADMIN_EMAIL = 'admin@example.test'
 $env:IRIAEGIS_BOOTSTRAP_ADMIN_PASSWORD = '<mật khẩu >= 12 ký tự>'
 docker compose -f infra/compose.yaml up -d --build --wait
@@ -89,6 +90,6 @@ npm.cmd run test:integration # Playwright E2E (Chromium + WebKit) với Java + P
 
 ## Phạm vi kiểm chứng & giới hạn còn lại
 
-- **Đã kiểm chứng trên máy cục bộ:** 70/70 JS unit test, ESLint, Prettier, `audit:api`, `vite build`; 23/23 Java test với PostgreSQL 17.5; 6/6 AI pytest; chạy trực tiếp 3 tầng (`PostgreSQL + FastAPI AI + Spring Boot`) cho đăng ký mẫu 192d → từ chối sai người (`422 FACE_MISMATCH`) → chấp nhận đúng người (`201 FACE_LIVENESS`) → chặn dùng lại phiên (`409`); Playwright `test:integration` (4/4 Chromium + WebKit) và UI regression (`liveness` + `server-contract`, 18/18).
-- **Kiểm chứng qua CI:** workflow [docker-smoke.yml](.github/workflows/docker-smoke.yml) chạy build 4 container, smoke test qua Nginx và diễn tập `backup-db.sh` / `restore-db.sh` trên GitHub Actions `ubuntu-latest` (máy Windows phát triển hiện chưa cài Docker/WSL2).
+- **Đã kiểm chứng trên máy cục bộ:** 70/70 JS unit test, ESLint, Prettier, `audit:api`, `vite build`; 23/23 Java test với PostgreSQL 17.5; 6/6 AI pytest; chạy trực tiếp 3 tầng (`PostgreSQL + FastAPI AI + Spring Boot`) và trọn bộ 4 container Docker Compose (`db`, `ai`, `backend`, `web` Nginx `:8081`) cho đăng ký mẫu 192d → từ chối sai người (`422 FACE_MISMATCH`) → chấp nhận đúng người (`201 FACE_LIVENESS`) → chặn dùng lại phiên (`409`); diễn tập thực tế `backup-db.ps1` → xóa môn (`404`) → `restore-db.ps1` khôi phục nguyên vẹn môn, mẫu 192d và check-in; Playwright `test:integration` (4/4 Chromium + WebKit) và UI regression (`liveness` + `server-contract`, 18/18).
+- **Tự động hóa trên CI:** workflow [docker-smoke.yml](.github/workflows/docker-smoke.yml) lặp lại quy trình build 4 container, smoke test qua Nginx và diễn tập `backup-db.sh` / `restore-db.sh` trên GitHub Actions `ubuntu-latest`.
 - **Chưa kiểm chứng vật lý:** Safari trên thiết bị iPhone thật (WebKit tự động chỉ mô phỏng engine, không thay thế camera/ánh sáng phần cứng) và gửi email qua máy chủ SMTP production.
