@@ -1,5 +1,6 @@
 package vn.iriaegis.biometrics;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -30,7 +31,10 @@ class HttpAiClient implements AiClient {
         this.json = json;
         this.baseUrl = baseUrl.replaceAll("/+$", "");
         this.timeout = Duration.ofMillis(Math.max(500, timeoutMs));
-        this.http = HttpClient.newBuilder().connectTimeout(this.timeout).build();
+        this.http = HttpClient.newBuilder()
+                .version(HttpClient.Version.HTTP_1_1)
+                .connectTimeout(this.timeout)
+                .build();
     }
 
     @Override
@@ -64,10 +68,14 @@ class HttpAiClient implements AiClient {
     private JsonNode postImage(String path, byte[] image, MediaType contentType) {
         String boundary = "iriaegis-" + UUID.randomUUID();
         String filename = MediaType.IMAGE_PNG.equals(contentType) ? "frame.png" : "frame.jpg";
-        var prefix = HttpRequest.BodyPublishers.ofString("--" + boundary
+        byte[] prefix = ("--" + boundary
                 + "\r\nContent-Disposition: form-data; name=\"file\"; filename=\"" + filename + "\"\r\n"
-                + "Content-Type: " + contentType + "\r\n\r\n", StandardCharsets.UTF_8);
-        var suffix = HttpRequest.BodyPublishers.ofString("\r\n--" + boundary + "--\r\n", StandardCharsets.UTF_8);
+                + "Content-Type: " + contentType + "\r\n\r\n").getBytes(StandardCharsets.UTF_8);
+        byte[] suffix = ("\r\n--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8);
+        var multipart = new ByteArrayOutputStream(prefix.length + image.length + suffix.length);
+        multipart.writeBytes(prefix);
+        multipart.writeBytes(image);
+        multipart.writeBytes(suffix);
 
         var builder = HttpRequest.newBuilder(URI.create(baseUrl + path))
                 .timeout(timeout)
@@ -79,8 +87,7 @@ class HttpAiClient implements AiClient {
         HttpResponse<String> response;
         try {
             response = http.send(
-                    builder.POST(HttpRequest.BodyPublishers.concat(
-                            prefix, HttpRequest.BodyPublishers.ofByteArray(image), suffix)).build(),
+                    builder.POST(HttpRequest.BodyPublishers.ofByteArray(multipart.toByteArray())).build(),
                     HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
         } catch (InterruptedException interrupted) {
             Thread.currentThread().interrupt();

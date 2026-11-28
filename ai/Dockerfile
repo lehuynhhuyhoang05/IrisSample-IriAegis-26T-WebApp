@@ -1,7 +1,8 @@
 # Build context is the repository root: the face landmarker model lives in public/.
 FROM python:3.10-slim
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 \
+    && apt-get install -y --no-install-recommends \
+        libgl1 libglib2.0-0 libgomp1 libsm6 libxcb1 libxext6 libxrender1 \
     && rm -rf /var/lib/apt/lists/* \
     && useradd --system --no-create-home iriaegis
 WORKDIR /app

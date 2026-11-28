@@ -3,7 +3,8 @@ name: Java integration
 on:
   pull_request:
   push:
-    branches: [HuyHoang]
+    branches: [HuyHoang, feat/java-foundation]
+  workflow_dispatch:
 
 permissions:
   contents: read

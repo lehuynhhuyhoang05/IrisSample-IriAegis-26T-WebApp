@@ -6,9 +6,16 @@ param([Parameter(Mandatory)][string]$File)
 $ErrorActionPreference = 'Stop'
 if (-not (Test-Path $File)) { throw "Dump not found: $File" }
 $compose = "$PSScriptRoot/../compose.yaml"
-$db = docker compose -f $compose ps -q db
-docker cp $File "${db}:/tmp/restore.dump"
-docker compose -f $compose exec -T db pg_restore -U iriaegis -d iriaegis --clean --if-exists --no-owner /tmp/restore.dump
-if ($LASTEXITCODE -ne 0) { throw 'pg_restore failed' }
-docker compose -f $compose exec -T db rm /tmp/restore.dump
-Write-Host 'Restore finished. Start the backend again.'
+$db = (docker compose -f $compose ps -q db).Trim()
+if (-not $db) { throw 'Database container is not running.' }
+
+$remote = '/tmp/iriaegis-restore.dump'
+try {
+    docker cp $File "${db}:${remote}"
+    if ($LASTEXITCODE -ne 0) { throw 'Failed to copy dump into db container' }
+    docker compose -f $compose exec -T db pg_restore -U iriaegis -d iriaegis --clean --if-exists --no-owner $remote
+    if ($LASTEXITCODE -ne 0) { throw 'pg_restore failed' }
+    Write-Host 'Restore finished. Start the backend again.'
+} finally {
+    docker compose -f $compose exec -T db rm -f $remote 2>$null | Out-Null
+}

@@ -7,6 +7,7 @@ import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -55,6 +56,13 @@ public class ApiError extends RuntimeException {
 
         @ExceptionHandler(Exception.class)
         ResponseEntity<Map<String, Object>> unexpected(Exception error) {
+            if (error instanceof ErrorResponse springError) {
+                int status = springError.getStatusCode().value();
+                String code = status == 404 ? "NOT_FOUND"
+                        : status == 405 ? "METHOD_NOT_ALLOWED"
+                        : status == 415 ? "UNSUPPORTED_MEDIA_TYPE" : "HTTP_ERROR";
+                return handle(new ApiError(status, code, "Yêu cầu HTTP không được hỗ trợ."));
+            }
             LOG.error("Unhandled server error (requestId={}, type={})",
                     MDC.get(RequestIdFilter.MDC_KEY), error.getClass().getSimpleName());
             return ResponseEntity.status(500)
