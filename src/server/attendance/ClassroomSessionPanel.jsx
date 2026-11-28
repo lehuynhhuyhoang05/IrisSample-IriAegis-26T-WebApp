@@ -206,6 +206,7 @@ function KioskDialog({ course, session, onClose, onRecorded }) {
   return (
     <Dialog
       open
+      className="dialog-wide"
       title={`Kiosk nhận diện tự động 1:N · ${session.subject_name || course}`}
       onClose={() => {
         if (!task.busy) onClose()
@@ -280,6 +281,7 @@ function QrProjectorDialog({ session, onClose }) {
   return (
     <Dialog
       open
+      className="dialog-wide"
       title={`Mã QR điểm danh · ${session.subject_name || session.subject_id}`}
       onClose={onClose}
       footer={

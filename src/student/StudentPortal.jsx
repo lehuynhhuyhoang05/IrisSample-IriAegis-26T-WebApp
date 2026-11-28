@@ -6,6 +6,12 @@ import { useTask } from '../shared/use-task.js'
 import { readStudentSession, saveStudentSession, studentRequest } from './student-api.js'
 import './student.css'
 
+function initials(name, fallback) {
+  const parts = (name || fallback || 'SV').trim().split(/\s+/)
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+}
+
 export default function StudentPortal() {
   const [session, setSession] = useState(() => readStudentSession())
   const [dashboard, setDashboard] = useState(null)
@@ -14,6 +20,10 @@ export default function StudentPortal() {
   const [capturing, setCapturing] = useState(false)
   const [feedback, setFeedback] = useState('')
   const task = useTask()
+
+  useEffect(() => {
+    document.title = 'IriAegis — Cổng Sinh viên'
+  }, [])
 
   async function loadData(activeSession) {
     if (!activeSession?.access_token) return
@@ -53,6 +63,12 @@ export default function StudentPortal() {
 
   const student = dashboard?.student || session.student
   const courses = dashboard?.courses || []
+  const avgRate =
+    courses.length > 0
+      ? Math.round(
+          (courses.reduce((sum, c) => sum + (c.attendance_rate ?? 1), 0) / courses.length) * 100
+        )
+      : 100
 
   async function enrollSelfFace(imageDataUrl) {
     task.run(async signal => {
@@ -89,41 +105,51 @@ export default function StudentPortal() {
   return (
     <div className="aegis-ui student-shell">
       <header className="student-topbar">
-        <a className="student-brand" href="#/student">
-          <img src={logo} alt="" />
-          <span>IriAegis · Sinh viên</span>
-        </a>
-        <div className="student-top-actions">
-          <span className="student-user-name">{student?.full_name}</span>
-          <Button variant="quiet" onClick={logout}>
-            Đăng xuất
-          </Button>
+        <div className="student-topbar-inner">
+          <a className="student-brand" href="#/student">
+            <img src={logo} alt="" />
+            <span>IriAegis · Sinh viên</span>
+          </a>
+          <div className="student-top-actions">
+            <span className="student-avatar" aria-hidden="true">
+              {initials(student?.full_name, student?.student_id)}
+            </span>
+            <div className="student-user-meta">
+              <span className="student-user-name">{student?.full_name || student?.student_id}</span>
+              <span className="student-user-id">{student?.student_id}</span>
+            </div>
+            <Button variant="quiet" onClick={logout}>
+              Đăng xuất
+            </Button>
+          </div>
         </div>
       </header>
 
-      <nav className="student-tabs" aria-label="Điều hướng sinh viên">
-        <button
-          type="button"
-          className={tab === 'home' ? 'is-active' : ''}
-          onClick={() => setTab('home')}
-        >
-          Lớp học & Chuyên cần
-        </button>
-        <button
-          type="button"
-          className={tab === 'history' ? 'is-active' : ''}
-          onClick={() => setTab('history')}
-        >
-          Lịch sử điểm danh
-        </button>
-        <button
-          type="button"
-          className={tab === 'face' ? 'is-active' : ''}
-          onClick={() => setTab('face')}
-        >
-          Khuôn mặt & Tài khoản
-        </button>
-      </nav>
+      <div className="student-tabs-wrap">
+        <nav className="student-tabs" aria-label="Điều hướng sinh viên">
+          <button
+            type="button"
+            className={tab === 'home' ? 'is-active' : ''}
+            onClick={() => setTab('home')}
+          >
+            Lớp học
+          </button>
+          <button
+            type="button"
+            className={tab === 'history' ? 'is-active' : ''}
+            onClick={() => setTab('history')}
+          >
+            Lịch sử ({history.length})
+          </button>
+          <button
+            type="button"
+            className={tab === 'face' ? 'is-active' : ''}
+            onClick={() => setTab('face')}
+          >
+            Khuôn mặt
+          </button>
+        </nav>
+      </div>
 
       <main className="student-main">
         {task.error && <Notice tone="danger">{task.error}</Notice>}
@@ -131,31 +157,57 @@ export default function StudentPortal() {
 
         {tab === 'home' && (
           <>
+            <section className="student-hero">
+              <div className="student-hero-top">
+                <div>
+                  <h1>Xin chào, {student?.full_name || student?.student_id}</h1>
+                  <p className="ui-hint">
+                    MSSV: <strong>{student?.student_id}</strong>
+                    {student?.email ? ` · ${student.email}` : ''}
+                  </p>
+                </div>
+                <a className="student-link-btn" href="#/checkin">
+                  Nhập mã QR điểm danh
+                </a>
+              </div>
+
+              <div className="student-stats-grid">
+                <div className="student-stat-box">
+                  <span>Môn học đang ghi danh</span>
+                  <strong>{courses.length}</strong>
+                </div>
+                <div className="student-stat-box">
+                  <span>Chuyên cần trung bình</span>
+                  <strong>{avgRate}%</strong>
+                </div>
+                <div className="student-stat-box">
+                  <span>Dữ liệu khuôn mặt</span>
+                  <div>
+                    <Badge tone={student?.has_face_template ? 'success' : 'warning'}>
+                      {student?.face_locked
+                        ? 'Đã đăng ký · Khóa'
+                        : student?.has_face_template
+                          ? 'Đã đăng ký'
+                          : 'Chưa đăng ký'}
+                    </Badge>
+                  </div>
+                </div>
+              </div>
+            </section>
+
             {student && !student.has_face_template && (
               <section className="student-card student-alert-card">
                 <div>
                   <strong>Bạn chưa đăng ký khuôn mặt</strong>
                   <p className="ui-hint">
-                    Đăng ký 1 lần để điểm danh Kiosk và QR nhanh trong 3 giây. Sau khi đăng ký, dữ
-                    liệu sẽ được khóa an toàn.
+                    Đăng ký 1 lần trực tiếp qua camera để dùng Kiosk và điểm danh QR trong 3 giây.
                   </p>
                 </div>
                 <Button onClick={() => setTab('face')}>Đăng ký khuôn mặt ngay</Button>
               </section>
             )}
 
-            <section className="student-card">
-              <div className="student-row-between">
-                <div>
-                  <h1>Xin chào, {student?.full_name || student?.student_id}</h1>
-                  <p className="ui-hint">MSSV: {student?.student_id}</p>
-                </div>
-                <a className="student-link-btn" href="#/checkin">
-                  Nhập mã QR điểm danh
-                </a>
-              </div>
-            </section>
-
+            <h2 className="student-section-title">Các môn học của bạn</h2>
             <section className="student-course-grid">
               {courses.length === 0 ? (
                 <div className="student-card">
@@ -177,7 +229,10 @@ export default function StudentPortal() {
                         </div>
                         <Badge tone={warning ? 'danger' : 'success'}>{pct}%</Badge>
                       </div>
-                      <div className="student-progress-bar" aria-hidden="true">
+                      <div
+                        className={'student-progress-bar' + (warning ? ' is-danger' : '')}
+                        aria-hidden="true"
+                      >
                         <div style={{ width: `${pct}%` }} />
                       </div>
                       <p className="ui-hint">
@@ -272,9 +327,11 @@ export default function StudentPortal() {
                       ? 'Giảng viên đã mở khóa cho phép bạn đăng ký lại khuôn mặt mới.'
                       : 'Chụp trực tiếp bằng camera để đăng ký khuôn mặt cho điểm danh Kiosk và QR.'}
                   </p>
-                  <Button busy={task.busy} onClick={() => setCapturing(true)}>
-                    Mở camera đăng ký khuôn mặt
-                  </Button>
+                  <div className="ui-actions">
+                    <Button busy={task.busy} onClick={() => setCapturing(true)}>
+                      Mở camera đăng ký khuôn mặt
+                    </Button>
+                  </div>
                 </>
               )}
             </section>
@@ -298,9 +355,17 @@ function StudentLogin({ onSuccess }) {
         <div className="portal-auth-form">
           <a className="portal-auth-brand" href="#/student">
             <img src={logo} alt="" />
-            IriAegis · Sinh viên
+            IriAegis
           </a>
-          <h1>Cổng Sinh viên</h1>
+          <div className="auth-role-switch" role="tablist" aria-label="Chọn cổng đăng nhập">
+            <a href="#/app/login" role="tab" aria-selected="false">
+              Giảng viên / Admin
+            </a>
+            <a href="#/student" role="tab" aria-selected="true" className="is-active">
+              Sinh viên
+            </a>
+          </div>
+          <h1>Đăng nhập Sinh viên</h1>
           {task.error && <Notice tone="danger">{task.error}</Notice>}
           <form
             className="portal-form"
@@ -336,8 +401,7 @@ function StudentLogin({ onSuccess }) {
             </Button>
           </form>
           <div className="portal-auth-links">
-            <a href="#/app/login">← Cổng Giảng viên / Admin</a>
-            <a href="#/checkin">Điểm danh bằng mã QR</a>
+            <a href="#/checkin">Điểm danh nhanh bằng mã QR</a>
           </div>
         </div>
       </main>

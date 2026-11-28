@@ -1,180 +1,408 @@
-.student-shell {
+/* Override .aegis-ui 2-column sidebar grid so Student Portal & QR Check-in render full-width. */
+.aegis-ui.student-shell {
+  display: flex;
+  flex-direction: column;
+  grid-template-columns: none;
   min-height: 100dvh;
-  background: var(--ui-bg, #f4f8f7);
-  color: var(--ui-ink, #122120);
+  background: var(--ui-canvas);
+  color: var(--ui-text);
 }
-.student-topbar {
+
+.aegis-ui.student-shell .student-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--ui-surface);
+  border-bottom: 1px solid var(--ui-border);
+}
+
+.aegis-ui.student-shell .student-topbar-inner {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 12px 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 12px 20px;
-  background: #ffffff;
-  border-bottom: 1px solid var(--ui-border, #d8e5e2);
+  gap: 16px;
 }
-.student-brand {
+
+.aegis-ui.student-shell .student-brand {
   display: inline-flex;
   align-items: center;
   gap: 10px;
+  font-size: 16px;
   font-weight: 700;
-  color: inherit;
+  color: var(--ui-text);
   text-decoration: none;
+  white-space: nowrap;
 }
-.student-brand img {
-  width: 28px;
-  height: 28px;
+
+.aegis-ui.student-shell .student-brand img {
+  width: 30px;
+  height: 30px;
+  flex: none;
 }
-.student-top-actions {
+
+.aegis-ui.student-shell .student-top-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
+  min-width: 0;
 }
-.student-user-name {
-  font-size: 14px;
-  font-weight: 600;
+
+.aegis-ui.student-shell .student-avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--ui-accent-bg);
+  color: var(--ui-action);
+  font-size: 12px;
+  font-weight: 700;
+  flex: none;
 }
-.student-top-link {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--ui-action, #0f766e);
-  text-decoration: none;
-}
-.student-tabs {
+
+.aegis-ui.student-shell .student-user-meta {
   display: flex;
-  gap: 4px;
-  padding: 8px 20px 0;
-  background: #ffffff;
-  border-bottom: 1px solid var(--ui-border, #d8e5e2);
+  flex-direction: column;
+  min-width: 0;
+}
+
+.aegis-ui.student-shell .student-user-name {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.aegis-ui.student-shell .student-user-id {
+  font-size: 11px;
+  color: var(--ui-muted);
+}
+
+.aegis-ui.student-shell .student-top-link {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ui-action);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.aegis-ui.student-shell .student-top-link:hover {
+  text-decoration: underline;
+}
+
+.aegis-ui.student-shell .student-tabs-wrap {
+  background: var(--ui-surface);
+  border-bottom: 1px solid var(--ui-border);
+}
+
+.aegis-ui.student-shell .student-tabs {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  gap: 8px;
   overflow-x: auto;
 }
-.student-tabs button {
+
+.aegis-ui.student-shell .student-tabs button {
   border: 0;
-  border-bottom: 2px solid transparent;
+  border-bottom: 2.5px solid transparent;
   background: transparent;
-  padding: 10px 14px;
+  padding: 13px 14px;
   font: inherit;
   font-size: 14px;
   font-weight: 600;
-  color: var(--ui-muted, #4f6664);
+  color: var(--ui-muted);
   cursor: pointer;
   white-space: nowrap;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease;
 }
-.student-tabs button.is-active {
-  color: var(--ui-action, #0f766e);
-  border-bottom-color: var(--ui-action, #0f766e);
+
+.aegis-ui.student-shell .student-tabs button:hover {
+  color: var(--ui-text);
 }
-.student-main {
-  max-width: 760px;
+
+.aegis-ui.student-shell .student-tabs button.is-active {
+  color: var(--ui-action);
+  border-bottom-color: var(--ui-action);
+}
+
+.aegis-ui.student-shell .student-main {
+  width: 100%;
+  max-width: 1000px;
   margin: 0 auto;
-  padding: 20px 16px 40px;
+  padding: 24px 20px 48px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
 }
-.student-card {
-  background: #ffffff;
-  border: 1px solid var(--ui-border, #d8e5e2);
-  border-radius: 14px;
-  padding: 20px;
+
+.aegis-ui.student-shell .student-main.is-narrow {
+  max-width: 520px;
+}
+
+.aegis-ui.student-shell .student-hero {
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: 16px;
+  padding: 22px 24px;
   display: flex;
   flex-direction: column;
+  gap: 18px;
+}
+
+.aegis-ui.student-shell .student-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.aegis-ui.student-shell .student-hero h1 {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  margin: 0 0 4px;
+}
+
+.aegis-ui.student-shell .student-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
 }
-.student-card h1 {
+
+.aegis-ui.student-shell .student-stat-box {
+  background: var(--ui-canvas);
+  border: 1px solid var(--ui-border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.aegis-ui.student-shell .student-stat-box span {
+  font-size: 12px;
+  color: var(--ui-muted);
+}
+
+.aegis-ui.student-shell .student-stat-box strong {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ui-text);
+}
+
+.aegis-ui.student-shell .student-card {
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: 16px;
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.aegis-ui.student-shell .student-card h1 {
   font-size: 22px;
+  font-weight: 700;
   margin: 0;
 }
-.student-card h2 {
+
+.aegis-ui.student-shell .student-card h2 {
   font-size: 18px;
+  font-weight: 650;
   margin: 0;
 }
-.student-card h3 {
+
+.aegis-ui.student-shell .student-card h3 {
   font-size: 16px;
+  font-weight: 650;
   margin: 0;
 }
-.student-row-between {
+
+.aegis-ui.student-shell .student-row-between {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
+  gap: 14px;
   flex-wrap: wrap;
 }
-.student-alert-card {
-  border-color: #99f6e4;
-  background: #f0fdfa;
+
+.aegis-ui.student-shell .student-alert-card {
+  border-color: #99d8cf;
+  background: var(--ui-accent-bg);
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
 }
-.student-course-grid {
+
+.aegis-ui.student-shell .student-section-title {
+  font-size: 16px;
+  font-weight: 650;
+  margin: 4px 0 -8px;
+  color: var(--ui-text);
+}
+
+.aegis-ui.student-shell .student-course-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 16px;
 }
-.student-progress-bar {
+
+.aegis-ui.student-shell .student-progress-bar {
   height: 8px;
   border-radius: 999px;
   background: #e5efed;
   overflow: hidden;
 }
-.student-progress-bar > div {
+
+.aegis-ui.student-shell .student-progress-bar > div {
   height: 100%;
-  background: var(--ui-action, #0f766e);
+  border-radius: 999px;
+  background: var(--ui-action);
+  transition: width 0.25s ease;
 }
-.student-link-btn {
+
+.aegis-ui.student-shell .student-progress-bar.is-danger > div {
+  background: var(--ui-danger);
+}
+
+/* Explicit .aegis-ui prefix ensures white text overrides ".aegis-ui a { color: inherit }". */
+.aegis-ui.student-shell a.student-link-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 40px;
-  padding: 8px 14px;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 18px;
   border-radius: 10px;
-  background: var(--ui-action, #0f766e);
+  background: var(--ui-action);
   color: #ffffff;
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.15s ease;
 }
-.student-history-list {
+
+.aegis-ui.student-shell a.student-link-btn:hover {
+  background: var(--ui-action-hover);
+  color: #ffffff;
+}
+
+.aegis-ui.student-shell a.student-link-btn.is-secondary {
+  background: var(--ui-surface);
+  color: var(--ui-action);
+  border: 1px solid var(--ui-action);
+}
+
+.aegis-ui.student-shell a.student-link-btn.is-secondary:hover {
+  background: var(--ui-accent-bg);
+}
+
+.aegis-ui.student-shell .student-history-list {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
 }
-.student-history-list li {
+
+.aegis-ui.student-shell .student-history-list li {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 0;
-  border-bottom: 1px solid #edf3f2;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--ui-border);
 }
-.student-history-list li:last-child {
+
+.aegis-ui.student-shell .student-history-list li:last-child {
   border-bottom: 0;
 }
-.student-history-list small {
+
+.aegis-ui.student-shell .student-history-list small {
   display: block;
-  color: var(--ui-muted, #4f6664);
+  color: var(--ui-muted);
+  margin-top: 2px;
 }
-.student-history-badges {
+
+.aegis-ui.student-shell .student-history-badges {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   gap: 4px;
 }
-.student-logged-chip {
+
+.aegis-ui.student-shell .student-logged-chip {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   padding: 12px 14px;
   border-radius: 10px;
-  background: #f0fdfa;
-  border: 1px solid #99f6e4;
+  background: var(--ui-accent-bg);
+  border: 1px solid #99d8cf;
 }
-.student-logged-chip small {
+
+.aegis-ui.student-shell .student-logged-chip small {
   display: block;
-  color: var(--ui-muted, #4f6664);
+  color: var(--ui-muted);
 }
-.student-success-card {
+
+.aegis-ui.student-shell .student-success-card {
   border-color: #86efac;
   background: #f0fdf4;
+}
+
+.aegis-ui.student-shell .checkin-steps {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--ui-muted);
+}
+
+.aegis-ui.student-shell .checkin-steps span.is-current {
+  color: var(--ui-action);
+  font-weight: 700;
+}
+
+.aegis-ui.student-shell .qr-code-input input {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.25em;
+  text-align: center;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@media (max-width: 639px) {
+  .aegis-ui.student-shell .student-topbar-inner {
+    padding: 10px 14px;
+  }
+  .aegis-ui.student-shell .student-user-meta {
+    display: none;
+  }
+  .aegis-ui.student-shell .student-main {
+    padding: 16px 14px 36px;
+  }
+  .aegis-ui.student-shell .student-stats-grid {
+    grid-template-columns: 1fr;
+  }
+  .aegis-ui.student-shell .student-course-grid {
+    grid-template-columns: 1fr;
+  }
+  .aegis-ui.student-shell .student-hero,
+  .aegis-ui.student-shell .student-card {
+    padding: 18px 16px;
+  }
 }

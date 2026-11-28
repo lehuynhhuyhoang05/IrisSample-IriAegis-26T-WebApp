@@ -24,6 +24,10 @@ export default function PublicCheckinPage({ path }) {
   const task = useTask()
 
   useEffect(() => {
+    document.title = 'IriAegis — Điểm danh QR'
+  }, [])
+
+  useEffect(() => {
     if (!sessionId) return
     let active = true
     setLoadError('')
@@ -65,21 +69,31 @@ export default function PublicCheckinPage({ path }) {
   return (
     <div className="aegis-ui student-shell">
       <header className="student-topbar">
-        <a className="student-brand" href="#/student">
-          <img src={logo} alt="" />
-          <span>IriAegis · Điểm danh QR</span>
-        </a>
-        <a className="student-top-link" href="#/student">
-          Cổng Sinh viên
-        </a>
+        <div className="student-topbar-inner">
+          <a className="student-brand" href="#/student">
+            <img src={logo} alt="" />
+            <span>IriAegis · Điểm danh QR</span>
+          </a>
+          <a className="student-top-link" href="#/student">
+            Cổng Sinh viên →
+          </a>
+        </div>
       </header>
 
-      <main className="student-main">
+      <main className="student-main is-narrow">
+        <div className="checkin-steps" aria-label="Tiến trình điểm danh">
+          <span className={step === 'form' ? 'is-current' : ''}>1. Xác nhận mã</span>
+          <span>→</span>
+          <span className={step === 'camera' ? 'is-current' : ''}>2. Quét khuôn mặt</span>
+          <span>→</span>
+          <span className={step === 'done' ? 'is-current' : ''}>3. Hoàn tất</span>
+        </div>
+
         {loadError && <Notice tone="danger">{loadError}</Notice>}
         {task.error && <Notice tone="danger">{task.error}</Notice>}
 
         {sessionInfo && (
-          <section className="student-card student-session-banner">
+          <section className="student-card">
             <div className="student-row-between">
               <div>
                 <h1>{sessionInfo.subject_name}</h1>
@@ -169,18 +183,22 @@ export default function PublicCheckinPage({ path }) {
                 required
                 value={sessionId}
                 onChange={e => setSessionId(e.target.value)}
+                placeholder="Dán mã phiên từ giảng viên hoặc quét QR"
               />
             )}
 
-            <Field
-              label="Mã xác nhận 6 số trên màn chiếu"
-              required
-              inputMode="numeric"
-              maxLength={6}
-              value={qrCode}
-              onChange={e => setQrCode(e.target.value)}
-              hint="Mã tự xoay mỗi 20 giây trên màn hình giảng viên."
-            />
+            <div className="qr-code-input">
+              <Field
+                label="Mã xác nhận 6 số trên màn chiếu"
+                required
+                inputMode="numeric"
+                maxLength={6}
+                placeholder="000000"
+                value={qrCode}
+                onChange={e => setQrCode(e.target.value)}
+                hint="Mã tự xoay mỗi 20 giây trên màn hình giảng viên."
+              />
+            </div>
 
             <Button
               disabled={
@@ -195,7 +213,7 @@ export default function PublicCheckinPage({ path }) {
                 setStep('camera')
               }}
             >
-              Mở camera & Điểm danh khuôn mặt
+              Mở camera &amp; Điểm danh khuôn mặt
             </Button>
           </section>
         )}

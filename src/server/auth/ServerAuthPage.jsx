@@ -105,6 +105,16 @@ export default function ServerAuthPage({ page = 'login' }) {
             <img src={logo} alt="" />
             IriAegis
           </a>
+          {!forgot && !reset && (
+            <div className="auth-role-switch" role="tablist" aria-label="Chọn cổng đăng nhập">
+              <a href="#/app/login" role="tab" aria-selected="true" className="is-active">
+                Giảng viên / Admin
+              </a>
+              <a href="#/student" role="tab" aria-selected="false">
+                Sinh viên
+              </a>
+            </div>
+          )}
           <h1>{forgot ? 'Quên mật khẩu' : reset ? 'Đặt lại mật khẩu' : 'Đăng nhập'}</h1>
           <RequestError error={task.error || sessionError} />
           {sent && (
@@ -170,7 +180,6 @@ export default function ServerAuthPage({ page = 'login' }) {
             <ConnectionForm />
           </details>
           <div className="portal-auth-links">
-            <a href="#/student">Cổng Sinh viên</a>
             <button type="button" onClick={() => changeMode('demo')}>
               Mở dữ liệu mẫu
             </button>

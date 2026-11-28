@@ -23,12 +23,20 @@ export function ServerHomePage() {
                   <p>
                     {row.subject_id} · {row.time_slot || 'Chưa có lịch học'}
                   </p>
-                  <a
-                    className="ui-button ui-button--secondary"
-                    href={`#/app/attendance?course=${encodeURIComponent(row.subject_id)}`}
-                  >
-                    Mở điểm danh →
-                  </a>
+                  <div className="ui-actions">
+                    <a
+                      className="ui-button ui-button--primary"
+                      href={`#/app/attendance?course=${encodeURIComponent(row.subject_id)}`}
+                    >
+                      Mở điểm danh →
+                    </a>
+                    <a
+                      className="ui-button ui-button--secondary"
+                      href={`#/app/courses/${encodeURIComponent(row.subject_id)}`}
+                    >
+                      Danh sách lớp
+                    </a>
+                  </div>
                 </article>
               ))}
             </div>

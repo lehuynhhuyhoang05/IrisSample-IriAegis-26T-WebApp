@@ -434,29 +434,76 @@ function AttendanceStep({ student, course, date, onEnrolled, onBack }) {
       ) : (
         <>
           <RequestError error={task.error} />
-          <p className="ui-hint">
-            {student.has_face_template === false
-              ? 'Sinh viên chưa đăng ký khuôn mặt. Bạn có thể đăng ký ngay tại đây hoặc xác nhận điểm danh thủ công.'
-              : 'Chụp ảnh trực tiếp để xác minh khuôn mặt 1:1 hoặc xác nhận điểm danh thủ công.'}
-          </p>
-          {photo && (
-            <img className="server-photo" src={photo} alt="Ảnh vừa chụp, đang giữ trên thiết bị" />
-          )}
-          <div className="ui-actions">
-            {student.has_face_template === false && (
-              <Button variant="secondary" onClick={() => setEnrollingFace(true)}>
-                Đăng ký khuôn mặt ngay
-              </Button>
+          <div className="attendance-method-card">
+            <div className="attendance-method-head">
+              <h2>Xác thực khuôn mặt 1:1</h2>
+              <Badge tone={student.has_face_template === false ? 'warning' : 'success'}>
+                {student.has_face_template === false ? 'Chưa có khuôn mặt' : 'Sẵn sàng AI'}
+              </Badge>
+            </div>
+            <p className="ui-hint">
+              {student.has_face_template === false
+                ? 'Sinh viên chưa đăng ký khuôn mặt. Đăng ký ngay tại đây hoặc dùng điểm danh thủ công bên dưới.'
+                : 'Chụp ảnh trực tiếp để xác minh người thật và đối sánh khuôn mặt trên server.'}
+            </p>
+            {photo && (
+              <img
+                className="server-photo"
+                src={photo}
+                alt="Ảnh vừa chụp, đang giữ trên thiết bị"
+              />
             )}
-            <Button variant="secondary" disabled={task.busy} onClick={() => setStep('camera')}>
-              {photo ? 'Chụp lại và kiểm tra liveness' : 'Chụp ảnh và kiểm tra liveness'}
-            </Button>
-            {photo && livenessEvidence?.is_real && student.has_face_template !== false && (
-              <Button busy={task.busy} onClick={verifyBiometric}>
-                Xác minh khuôn mặt 1:1 & ghi nhận
+            <div className="ui-actions">
+              {student.has_face_template === false && (
+                <Button onClick={() => setEnrollingFace(true)}>Đăng ký khuôn mặt ngay</Button>
+              )}
+              <Button variant="secondary" disabled={task.busy} onClick={() => setStep('camera')}>
+                {photo ? 'Chụp lại và kiểm tra liveness' : 'Chụp ảnh và kiểm tra liveness'}
               </Button>
+              {photo && livenessEvidence?.is_real && student.has_face_template !== false && (
+                <Button busy={task.busy} onClick={verifyBiometric}>
+                  Xác minh khuôn mặt 1:1 & ghi nhận
+                </Button>
+              )}
+            </div>
+            {livenessEvidence?.is_real && (
+              <p className="ui-hint">Ảnh đã qua kiểm tra người thật.</p>
+            )}
+            {diagnostics && livenessEvidence && (
+              <details className="portal-camera-tools">
+                <summary>Thông tin tích hợp</summary>
+                <p>
+                  Liveness: {livenessEvidence.result} · Điểm {livenessEvidence.real_score}. Bấm Xác
+                  minh khuôn mặt 1:1 để server kiểm tra phiên và đối sánh.
+                </p>
+              </details>
             )}
           </div>
+
+          <div className="attendance-method-card is-manual">
+            <h2>Điểm danh thủ công (dự phòng)</h2>
+            <p className="ui-hint">
+              Dùng khi sinh viên không có camera hoặc cần giảng viên xác nhận trực tiếp.
+            </p>
+            <label className="portal-check server-consent">
+              <input
+                type="checkbox"
+                checked={confirmed}
+                disabled={task.busy}
+                onChange={e => setConfirmed(e.target.checked)}
+              />
+              Tôi xác nhận sinh viên có mặt và ghi nhận thủ công.
+            </label>
+            <div className="ui-actions">
+              <Button disabled={!confirmed} busy={task.busy} onClick={record}>
+                {task.error ? 'Thử gửi lại cùng yêu cầu' : 'Ghi nhận lên server'}
+              </Button>
+            </div>
+            {diagnostics && attempt.current && (
+              <p className="ui-hint">Mã yêu cầu: {attempt.current.uuid}</p>
+            )}
+          </div>
+
           {enrollingFace && (
             <StudentPhotoDialog
               id={student.student_id}
@@ -465,31 +512,6 @@ function AttendanceStep({ student, course, date, onEnrolled, onBack }) {
                 onEnrolled?.()
               }}
             />
-          )}
-          {livenessEvidence?.is_real && <p className="ui-hint">Ảnh đã qua kiểm tra người thật.</p>}
-          {diagnostics && livenessEvidence && (
-            <details className="portal-camera-tools">
-              <summary>Thông tin tích hợp</summary>
-              <p>
-                Liveness: {livenessEvidence.result} · Điểm {livenessEvidence.real_score}. Bấm Xác
-                minh khuôn mặt 1:1 để server kiểm tra phiên và đối sánh vector 192 chiều.
-              </p>
-            </details>
-          )}
-          <label className="portal-check server-consent">
-            <input
-              type="checkbox"
-              checked={confirmed}
-              disabled={task.busy}
-              onChange={e => setConfirmed(e.target.checked)}
-            />
-            Tôi xác nhận sinh viên có mặt và ghi nhận thủ công.
-          </label>
-          <Button disabled={!confirmed} busy={task.busy} onClick={record}>
-            {task.error ? 'Thử gửi lại cùng yêu cầu' : 'Ghi nhận lên server'}
-          </Button>
-          {diagnostics && attempt.current && (
-            <p className="ui-hint">Mã yêu cầu: {attempt.current.uuid}</p>
           )}
         </>
       )}
