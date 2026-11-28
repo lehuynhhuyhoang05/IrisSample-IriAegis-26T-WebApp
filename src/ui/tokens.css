@@ -1,28 +1,28 @@
-/* Web semantic tokens. Android originals remain in android-tokens.css. */
+/* Neutral, restrained web design tokens (Zinc / Slate inspired by Linear & Vercel). */
 .aegis-ui {
-  --ui-brand: var(--android-colorPrimary);
-  --ui-action: #236e69;
-  --ui-action-hover: #19534f;
-  --ui-accent-bg: #e7f3f0;
-  --ui-text: var(--android-colorTextPrimary);
-  --ui-muted: #53666e;
-  --ui-surface: var(--android-colorSurface);
-  --ui-canvas: var(--android-colorBackground);
-  --ui-border: var(--android-colorDivider);
-  --ui-control-border: #81958e;
-  --ui-success: #27633e;
-  --ui-success-bg: var(--android-colorSuccessLight);
-  --ui-warning: #81520c;
-  --ui-warning-bg: var(--android-colorWarningLight);
-  --ui-danger: #ad302c;
-  --ui-danger-bg: var(--android-colorErrorLight);
-  --ui-info: #235f83;
-  --ui-info-bg: #edf5fa;
-  --ui-font: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --ui-brand: #18181b;
+  --ui-action: #18181b;
+  --ui-action-hover: #27272a;
+  --ui-accent-bg: #f4f4f5;
+  --ui-text: #09090b;
+  --ui-muted: #71717a;
+  --ui-surface: #ffffff;
+  --ui-canvas: #fafafa;
+  --ui-border: #e4e4e7;
+  --ui-control-border: #d4d4d8;
+  --ui-success: #15803d;
+  --ui-success-bg: #f0fdf4;
+  --ui-warning: #b45309;
+  --ui-warning-bg: #fffbeb;
+  --ui-danger: #dc2626;
+  --ui-danger-bg: #fef2f2;
+  --ui-info: #1d4ed8;
+  --ui-info-bg: #eff6ff;
+  --ui-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --ui-text-xs: 0.75rem;
   --ui-text-sm: 0.875rem;
-  --ui-text-base: 1rem;
-  --ui-title: clamp(1.5rem, 3vw, 1.875rem);
+  --ui-text-base: 0.9375rem;
+  --ui-title: clamp(1.375rem, 2.2vw, 1.5rem);
   --ui-space-1: 4px;
   --ui-space-2: 8px;
   --ui-space-3: 12px;
@@ -33,8 +33,8 @@
   --ui-space-10: 40px;
   --ui-radius-sm: 6px;
   --ui-radius-md: 8px;
-  --ui-radius-lg: 12px;
+  --ui-radius-lg: 10px;
   --ui-control-height: 44px;
-  --ui-focus: 0 0 0 3px #c1e4dd;
-  --ui-shadow-dialog: 0 24px 70px #162b2b26;
+  --ui-focus: 0 0 0 2px #ffffff, 0 0 0 4px #18181b;
+  --ui-shadow-dialog: 0 20px 50px rgba(9, 9, 11, 0.16);
 }

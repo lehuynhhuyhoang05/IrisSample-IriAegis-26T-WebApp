@@ -239,7 +239,7 @@
 }
 
 .aegis-ui.student-shell .student-alert-card {
-  border-color: #99d8cf;
+  border-color: var(--ui-border);
   background: var(--ui-accent-bg);
   flex-direction: row;
   align-items: center;
@@ -262,9 +262,9 @@
 }
 
 .aegis-ui.student-shell .student-progress-bar {
-  height: 8px;
+  height: 4px;
   border-radius: 999px;
-  background: #e5efed;
+  background: var(--ui-border);
   overflow: hidden;
 }
 
@@ -354,7 +354,7 @@
   padding: 12px 14px;
   border-radius: 10px;
   background: var(--ui-accent-bg);
-  border: 1px solid #99d8cf;
+  border: 1px solid var(--ui-border);
 }
 
 .aegis-ui.student-shell .student-logged-chip small {

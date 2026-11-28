@@ -55,7 +55,7 @@ test('drawer từ trái, accordion, backdrop và theme Android', async ({ page }
   await preview(page)
   const trigger = page.getByRole('button', { name: 'Mở menu điều hướng', exact: true })
   expect(await page.locator('.portal-tabbar').count()).toBe(0)
-  expect(await page.locator('.portal-appbar').evaluate(e => getComputedStyle(e).backgroundColor)).toBe('rgb(102, 207, 207)')
+  expect(await page.locator('.portal-appbar').evaluate(e => getComputedStyle(e).backgroundColor)).toBe('rgb(255, 255, 255)')
   await trigger.click()
   const drawer = page.getByRole('dialog')
   const bounds = await drawer.boundingBox()

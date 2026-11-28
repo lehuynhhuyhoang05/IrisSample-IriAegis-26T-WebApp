@@ -91,22 +91,59 @@ export function ServerCatalogPage({ entity, params }) {
           {message}
         </p>
       )}
-      <form
-        className="server-search"
-        onSubmit={event => {
-          event.preventDefault()
-          remember(query, 0)
-        }}
-      >
-        <SearchField
-          value={query}
-          onChange={event => setQuery(event.target.value)}
-          placeholder={`Tìm mã hoặc tên ${config.single}…`}
-        />
-        <Button variant="secondary" type="submit">
-          Tìm kiếm
-        </Button>
-      </form>
+      <div className="server-toolbar">
+        {entity === 'students' && (
+          <div className="server-segmented" role="group" aria-label="Lọc trạng thái khuôn mặt">
+            <button
+              type="button"
+              className="server-chip"
+              aria-pressed={faceFilter === 'all'}
+              onClick={() => setFaceFilter('all')}
+            >
+              Tất cả
+              {resource.data?.items ? ` (${resource.data.items.length})` : ''}
+            </button>
+            <button
+              type="button"
+              className="server-chip"
+              aria-pressed={faceFilter === 'missing'}
+              onClick={() => setFaceFilter('missing')}
+            >
+              Chưa có mặt
+              {resource.data?.items
+                ? ` (${resource.data.items.filter(r => r.has_face_template === false).length})`
+                : ''}
+            </button>
+            <button
+              type="button"
+              className="server-chip"
+              aria-pressed={faceFilter === 'enrolled'}
+              onClick={() => setFaceFilter('enrolled')}
+            >
+              Đã có mặt
+              {resource.data?.items
+                ? ` (${resource.data.items.filter(r => r.has_face_template === true).length})`
+                : ''}
+            </button>
+          </div>
+        )}
+        <form
+          className="server-search"
+          onSubmit={event => {
+            event.preventDefault()
+            remember(query, 0)
+          }}
+        >
+          <SearchField
+            value={query}
+            onChange={event => setQuery(event.target.value)}
+            placeholder={`Tìm mã hoặc tên ${config.single}…`}
+          />
+          <Button variant="secondary" type="submit">
+            Tìm kiếm
+          </Button>
+        </form>
+      </div>
       <details className="server-filters">
         <summary>Lọc và sắp xếp</summary>
         <div className="portal-form">
@@ -167,10 +204,6 @@ export function ServerCatalogPage({ entity, params }) {
       <ResourceState resource={resource}>
         {data => {
           const allItems = data.items || []
-          const missingFaceCount =
-            entity === 'students' ? allItems.filter(r => r.has_face_template === false).length : 0
-          const enrolledFaceCount =
-            entity === 'students' ? allItems.filter(r => r.has_face_template === true).length : 0
           const visibleRows =
             entity === 'students' && faceFilter === 'missing'
               ? allItems.filter(r => r.has_face_template === false)
@@ -179,34 +212,6 @@ export function ServerCatalogPage({ entity, params }) {
                 : allItems
           return (
             <>
-              {entity === 'students' && allItems.length > 0 && (
-                <div className="server-chip-bar" role="group" aria-label="Lọc trạng thái khuôn mặt">
-                  <button
-                    type="button"
-                    className="server-chip"
-                    aria-pressed={faceFilter === 'all'}
-                    onClick={() => setFaceFilter('all')}
-                  >
-                    Tất cả ({allItems.length})
-                  </button>
-                  <button
-                    type="button"
-                    className="server-chip"
-                    aria-pressed={faceFilter === 'missing'}
-                    onClick={() => setFaceFilter('missing')}
-                  >
-                    Chưa có khuôn mặt ({missingFaceCount})
-                  </button>
-                  <button
-                    type="button"
-                    className="server-chip"
-                    aria-pressed={faceFilter === 'enrolled'}
-                    onClick={() => setFaceFilter('enrolled')}
-                  >
-                    Đã có khuôn mặt ({enrolledFaceCount})
-                  </button>
-                </div>
-              )}
               <DataTable
                 variant="server-directory"
                 caption={config.label}
@@ -226,7 +231,7 @@ export function ServerCatalogPage({ entity, params }) {
                         <small className="portal-block-muted">
                           {row[config.key]}
                           {entity === 'students' && typeof row.has_face_template === 'boolean' && (
-                            <>
+                            <span className="mobile-only-inline">
                               {' · '}
                               <span
                                 className={
@@ -239,7 +244,7 @@ export function ServerCatalogPage({ entity, params }) {
                                     : 'Đã có khuôn mặt'
                                   : 'Chưa có khuôn mặt'}
                               </span>
-                            </>
+                            </span>
                           )}
                         </small>
                       </span>
@@ -303,6 +308,7 @@ export function ServerCatalogPage({ entity, params }) {
                               </Button>
                               <Button
                                 variant="quiet"
+                                className="is-danger-quiet"
                                 icon={Trash2}
                                 aria-label={`Xóa ${row[config.key]}`}
                                 onClick={() => setRemoving(row)}

@@ -64,7 +64,7 @@ export default function PortalShell({ items, activeId, actor, onLogout, children
         aria-current={activeId === id ? 'page' : undefined}
         onClick={inDrawer ? navigateFromDrawer : undefined}
       >
-        <Icon size={23} weight={activeId === id ? 'fill' : 'regular'} aria-hidden="true" />
+        <Icon size={17} weight={activeId === id ? 'fill' : 'regular'} aria-hidden="true" />
         <span>
           {id === 'reports' ? 'Báo cáo' : id === 'home' && mode === 'server' ? 'Lớp học' : label}
         </span>
@@ -112,7 +112,7 @@ export default function PortalShell({ items, activeId, actor, onLogout, children
               aria-haspopup="dialog"
               onClick={openMenu}
             >
-              <MoreHorizontal size={26} aria-hidden="true" />
+              <MoreHorizontal size={20} aria-hidden="true" />
               <span>Menu</span>
             </button>
           </div>

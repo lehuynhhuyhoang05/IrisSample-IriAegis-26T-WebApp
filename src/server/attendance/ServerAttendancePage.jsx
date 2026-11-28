@@ -205,9 +205,9 @@ export function ServerAttendancePage({ params }) {
                               <small className="portal-block-muted">
                                 {row.student_id}
                                 {row.has_face_template === true
-                                  ? ' · Đã có khuôn mặt'
+                                  ? ' · Đã có mặt'
                                   : row.has_face_template === false
-                                    ? ' · Chưa đăng ký khuôn mặt'
+                                    ? ' · Chưa có mặt'
                                     : ''}
                               </small>
                             </span>
