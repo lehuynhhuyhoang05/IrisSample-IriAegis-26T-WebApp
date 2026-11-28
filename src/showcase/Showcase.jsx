@@ -16,10 +16,12 @@ const items = [
 
 export default function Showcase({ path }) {
   const active = items.find(item => item.href === path)?.id || 'example'
-  return <AppShell items={items} activeId={active}>
-    {active === 'example' && <StudentsExample />}
-    {active === 'components' && <ComponentsExample />}
-    {active === 'foundation' && <Foundation />}
-    {active === 'guide' && <Guide />}
-  </AppShell>
+  return (
+    <AppShell items={items} activeId={active}>
+      {active === 'example' && <StudentsExample />}
+      {active === 'components' && <ComponentsExample />}
+      {active === 'foundation' && <Foundation />}
+      {active === 'guide' && <Guide />}
+    </AppShell>
+  )
 }

@@ -30,6 +30,8 @@ jobs:
         run: npm ci
       - name: Kiểm tra code
         run: npm run lint
+      - name: Kiểm tra định dạng
+        run: npm run format:check
       - name: Kiểm tra hợp đồng API
         run: npm run audit:api
       - name: Chạy kiểm thử

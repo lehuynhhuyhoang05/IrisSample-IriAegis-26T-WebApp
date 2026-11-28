@@ -1,27 +1,129 @@
-.full-liveness-consent { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.5; margin-bottom: 16px; min-height: 44px; }
-.full-liveness-consent input { width: 20px; height: 20px; flex: none; margin-top: 1px; }
-.full-liveness .camera-card > .btn { width: 100%; margin-top: 12px; }
+.full-liveness-consent {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 13px;
+  line-height: 1.5;
+  margin-bottom: 16px;
+  min-height: 44px;
+}
+.full-liveness-consent input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  margin-top: 1px;
+}
+.full-liveness .camera-card > .btn {
+  width: 100%;
+  margin-top: 12px;
+}
 /* Native guide assumes a tall capture surface. Keep its face proportions while
    limiting height to the available mobile viewport, rather than stretching it. */
-.full-liveness .viewport { width: min(100%, clamp(180px, calc((100svh - 330px) * .625), 360px)); aspect-ratio: 5 / 8; margin-inline: auto; }
-@media (max-width: 767px) {
-  .portal-layout .camera-step .embedded-camera.full-liveness .viewport { width: min(100%, clamp(160px, calc((100svh - 400px) * .625), 360px)); }
+.full-liveness .viewport {
+  width: min(100%, clamp(180px, calc((100svh - 330px) * 0.625), 360px));
+  aspect-ratio: 5 / 8;
+  margin-inline: auto;
 }
-.full-liveness .liveness-contour { inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; aspect-ratio: auto; transform: none; border: 0; border-radius: 0; box-shadow: none; transition: none; }
+@media (max-width: 767px) {
+  .portal-layout .camera-step .embedded-camera.full-liveness .viewport {
+    width: min(100%, clamp(160px, calc((100svh - 400px) * 0.625), 360px));
+  }
+}
+.full-liveness .liveness-contour {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  aspect-ratio: auto;
+  transform: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  transition: none;
+}
 /* Upstream perimeter stimulus: transparent center, no color transition. */
-.liveness-contour-mask { pointer-events: none; }
-.liveness-contour-border { stroke: white; stroke-width: 2; }
-.liveness-contour.detected .liveness-contour-border { stroke: #8ce2c8; }
-.liveness-contour.failed .liveness-contour-border { stroke: #e65050; }
-.liveness-brightness-hint { margin: 0; font-size: 13px; color: var(--ui-muted, #607d8b); }
-.liveness-flash-stop { position: fixed; z-index: 10001; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translateX(-50%); min-height: 44px; padding: 10px 16px; background: var(--android-colorSurface); color: var(--android-colorTextPrimary); border: 0; border-radius: 8px; font: inherit; font-size: 14px; white-space: nowrap; }
-.passive-test-link { display: inline-flex; align-items: center; min-height: 44px; font-size: 13px; margin-top: 12px; }
-.full-liveness video { pointer-events: none; }
-.full-liveness .full-liveness-consent { margin: 0; text-align: left; align-items: center; }
-.full-liveness .card-bottom { gap: 12px; }
-.portal-camera-tools { margin: 12px 0; font-size: 13px; color: var(--ui-muted); }
-.portal-camera-tools summary { cursor: pointer; min-height: 44px; padding-block: 12px; }
-.portal-camera-tools p { margin-block: 8px; line-height: 1.5; }
+.liveness-contour-mask {
+  pointer-events: none;
+}
+.liveness-contour-border {
+  stroke: white;
+  stroke-width: 2;
+}
+.liveness-contour.detected .liveness-contour-border {
+  stroke: #8ce2c8;
+}
+.liveness-contour.failed .liveness-contour-border {
+  stroke: #e65050;
+}
+.liveness-brightness-hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ui-muted, #607d8b);
+}
+.liveness-flash-stop {
+  position: fixed;
+  z-index: 10001;
+  left: 50%;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  min-height: 44px;
+  padding: 10px 16px;
+  background: var(--android-colorSurface);
+  color: var(--android-colorTextPrimary);
+  border: 0;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.passive-test-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 13px;
+  margin-top: 12px;
+}
+.full-liveness video {
+  pointer-events: none;
+}
+.full-liveness .full-liveness-consent {
+  margin: 0;
+  text-align: left;
+  align-items: center;
+}
+.full-liveness .card-bottom {
+  gap: 12px;
+}
+.portal-camera-tools {
+  margin: 12px 0;
+  font-size: 13px;
+  color: var(--ui-muted);
+}
+.portal-camera-tools summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding-block: 12px;
+}
+.portal-camera-tools p {
+  margin-block: 8px;
+  line-height: 1.5;
+}
 
-.portal-face-flow > .ui-actions { padding-top: 8px; justify-content: center; }
-.full-liveness .camera-support-link { display: block; margin: 4px auto 0; min-height: 44px; padding: 8px; border: 0; background: transparent; color: var(--ui-action, #236e69); font: inherit; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+.portal-face-flow > .ui-actions {
+  padding-top: 8px;
+  justify-content: center;
+}
+.full-liveness .camera-support-link {
+  display: block;
+  margin: 4px auto 0;
+  min-height: 44px;
+  padding: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--ui-action, #236e69);
+  font: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

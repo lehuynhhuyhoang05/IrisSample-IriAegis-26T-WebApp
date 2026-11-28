@@ -1,0 +1,8 @@
+dist
+node_modules
+ai
+backend
+test-results
+playwright-report
+public
+backups

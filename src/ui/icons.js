@@ -40,20 +40,70 @@ const glyphs = {
   Info: ['M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0Zm9-1v6m0-10v1'],
   LoaderCircle: ['M21 12a9 9 0 1 1-9-9'],
   Layers: ['m12 3 10 5-10 5L2 8l10-5Zm-9 10 9 5 9-5M3 18l9 5 9-5'],
-  Palette: ['M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 0-4c-2 0-2-3 0-3h4c5 0 4-11-5-11ZM7 9h.1M11 6h.1M16 8h.1M6 14h.1'],
+  Palette: [
+    'M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 0-4c-2 0-2-3 0-3h4c5 0 4-11-5-11ZM7 9h.1M11 6h.1M16 8h.1M6 14h.1',
+  ],
 }
 function makeIcon(name) {
   function Icon({ size = 20, weight = 'regular', strokeWidth, ...props }) {
-    return createElement('svg', { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: strokeWidth || (weight === 'fill' ? 2.2 : 1.7), strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': props['aria-label'] ? undefined : true, focusable: false, 'data-icon': name, ...props },
-      glyphs[name].map((d, index) => createElement('path', { d, key: index })))
+    return createElement(
+      'svg',
+      {
+        width: size,
+        height: size,
+        viewBox: '0 0 24 24',
+        fill: 'none',
+        stroke: 'currentColor',
+        strokeWidth: strokeWidth || (weight === 'fill' ? 2.2 : 1.7),
+        strokeLinecap: 'round',
+        strokeLinejoin: 'round',
+        'aria-hidden': props['aria-label'] ? undefined : true,
+        focusable: false,
+        'data-icon': name,
+        ...props,
+      },
+      glyphs[name].map((d, index) => createElement('path', { d, key: index }))
+    )
   }
   Icon.displayName = name
   return Icon
 }
-export const ArrowRight = makeIcon('ArrowRight'), ArrowLeft = makeIcon('ArrowLeft'), ArrowUpRight = makeIcon('ArrowUpRight'), ChevronRight = makeIcon('ChevronRight')
-export const BookOpen = makeIcon('BookOpen'), CalendarCheck = makeIcon('CalendarCheck'), CalendarDays = makeIcon('CalendarDays'), ClipboardList = makeIcon('ClipboardList')
-export const Database = makeIcon('Database'), Home = makeIcon('Home'), LogOut = makeIcon('LogOut'), Mail = makeIcon('Mail'), Settings2 = makeIcon('Settings2')
-export const ShieldCheck = makeIcon('ShieldCheck'), UserCircle = makeIcon('UserCircle'), Users = makeIcon('Users'), UserCheck = makeIcon('UserCheck'), MoreHorizontal = makeIcon('MoreHorizontal')
-export const Camera = makeIcon('Camera'), CameraOff = makeIcon('CameraOff'), Check = makeIcon('Check'), RefreshCcw = makeIcon('RefreshCcw'), RotateCcw = makeIcon('RotateCcw'), X = makeIcon('X')
-export const Download = makeIcon('Download'), FileUp = makeIcon('FileUp'), Edit2 = makeIcon('Edit2'), Pencil = Edit2, Plus = makeIcon('Plus'), Search = makeIcon('Search'), Trash2 = makeIcon('Trash2')
-export const Save = makeIcon('Save'), Send = makeIcon('Send'), AlertCircle = makeIcon('AlertCircle'), CheckCircle2 = makeIcon('CheckCircle2'), Info = makeIcon('Info'), LoaderCircle = makeIcon('LoaderCircle'), Layers = makeIcon('Layers'), Palette = makeIcon('Palette')
+export const ArrowRight = makeIcon('ArrowRight'),
+  ArrowLeft = makeIcon('ArrowLeft'),
+  ArrowUpRight = makeIcon('ArrowUpRight'),
+  ChevronRight = makeIcon('ChevronRight')
+export const BookOpen = makeIcon('BookOpen'),
+  CalendarCheck = makeIcon('CalendarCheck'),
+  CalendarDays = makeIcon('CalendarDays'),
+  ClipboardList = makeIcon('ClipboardList')
+export const Database = makeIcon('Database'),
+  Home = makeIcon('Home'),
+  LogOut = makeIcon('LogOut'),
+  Mail = makeIcon('Mail'),
+  Settings2 = makeIcon('Settings2')
+export const ShieldCheck = makeIcon('ShieldCheck'),
+  UserCircle = makeIcon('UserCircle'),
+  Users = makeIcon('Users'),
+  UserCheck = makeIcon('UserCheck'),
+  MoreHorizontal = makeIcon('MoreHorizontal')
+export const Camera = makeIcon('Camera'),
+  CameraOff = makeIcon('CameraOff'),
+  Check = makeIcon('Check'),
+  RefreshCcw = makeIcon('RefreshCcw'),
+  RotateCcw = makeIcon('RotateCcw'),
+  X = makeIcon('X')
+export const Download = makeIcon('Download'),
+  FileUp = makeIcon('FileUp'),
+  Edit2 = makeIcon('Edit2'),
+  Pencil = Edit2,
+  Plus = makeIcon('Plus'),
+  Search = makeIcon('Search'),
+  Trash2 = makeIcon('Trash2')
+export const Save = makeIcon('Save'),
+  Send = makeIcon('Send'),
+  AlertCircle = makeIcon('AlertCircle'),
+  CheckCircle2 = makeIcon('CheckCircle2'),
+  Info = makeIcon('Info'),
+  LoaderCircle = makeIcon('LoaderCircle'),
+  Layers = makeIcon('Layers'),
+  Palette = makeIcon('Palette')

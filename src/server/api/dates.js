@@ -4,4 +4,4 @@ export function today() {
 }
 
 // Presentation only. Keep ISO strings unchanged in requests and CSV exports.
-export const displayDate = value => value ? value.split('-').reverse().join('/') : '—'
+export const displayDate = value => (value ? value.split('-').reverse().join('/') : '—')

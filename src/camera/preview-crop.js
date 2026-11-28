@@ -1,6 +1,10 @@
 /** Vùng giữa của frame tương ứng với object-fit: cover và object-position: center. */
 export function getCoverCrop(frameWidth, frameHeight, viewWidth, viewHeight) {
-  if (![frameWidth, frameHeight, viewWidth, viewHeight].every(value => Number.isFinite(value) && value > 0)) {
+  if (
+    ![frameWidth, frameHeight, viewWidth, viewHeight].every(
+      value => Number.isFinite(value) && value > 0
+    )
+  ) {
     throw new RangeError('Kích thước camera không hợp lệ')
   }
 

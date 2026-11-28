@@ -16,21 +16,30 @@ export function animateOverlay(element, { closing = false } = {}) {
   cancelOverlayMotion(element)
   if (reduceMotion() || !element.animate) return null
   const drawer = element.classList.contains('portal-drawer')
-  const duration = drawer ? closing ? 160 : 220 : 140
+  const duration = drawer ? (closing ? 160 : 220) : 140
   const frames = drawer
     ? [{ transform: 'translateX(-100%)' }, { transform: 'translateX(0)' }]
-    : [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'translateY(0)' }]
+    : [
+        { opacity: 0, transform: 'translateY(8px)' },
+        { opacity: 1, transform: 'translateY(0)' },
+      ]
   element.dataset.motionPhase = closing ? 'closing' : 'opening'
   element.style.setProperty('--overlay-motion-duration', `${duration}ms`)
   const animation = element.animate(closing ? [...frames].reverse() : frames, {
-    duration, easing: closing ? 'cubic-bezier(.4,0,1,1)' : 'cubic-bezier(.22,1,.36,1)',
+    duration,
+    easing: closing ? 'cubic-bezier(.4,0,1,1)' : 'cubic-bezier(.22,1,.36,1)',
     fill: closing ? 'forwards' : 'none',
   })
   animation.id = drawer ? `drawer-${closing ? 'close' : 'open'}` : 'dialog-open'
   overlays.set(element, animation)
-  animation.finished.then(() => {
-    if (!closing && overlays.get(element) === animation) cancelOverlayMotion(element)
-  }, () => { /* Expected when closing during entry or unmounting. */ })
+  animation.finished.then(
+    () => {
+      if (!closing && overlays.get(element) === animation) cancelOverlayMotion(element)
+    },
+    () => {
+      /* Expected when closing during entry or unmounting. */
+    }
+  )
   return animation
 }
 
@@ -41,17 +50,30 @@ export function toggleDisclosure(details) {
   const start = details.open ? content.getBoundingClientRect().height : 0
   previous?.animation.cancel()
   disclosures.delete(details)
-  if (reduceMotion() || !content.animate) { details.open = opening; return }
+  if (reduceMotion() || !content.animate) {
+    details.open = opening
+    return
+  }
   details.open = true
-  const animation = content.animate([{ height: `${start}px` }, { height: `${opening ? content.scrollHeight : 0}px` }], {
-    duration: 180, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards',
-  })
+  const animation = content.animate(
+    [{ height: `${start}px` }, { height: `${opening ? content.scrollHeight : 0}px` }],
+    {
+      duration: 180,
+      easing: 'cubic-bezier(.22,1,.36,1)',
+      fill: 'forwards',
+    }
+  )
   animation.id = 'menu-disclosure'
   disclosures.set(details, { animation, opening })
-  animation.finished.then(() => {
-    if (disclosures.get(details)?.animation !== animation) return
-    details.open = opening
-    disclosures.delete(details)
-    animation.cancel()
-  }, () => { /* A second click reverses from the current height. */ })
+  animation.finished.then(
+    () => {
+      if (disclosures.get(details)?.animation !== animation) return
+      details.open = opening
+      disclosures.delete(details)
+      animation.cancel()
+    },
+    () => {
+      /* A second click reverses from the current height. */
+    }
+  )
 }

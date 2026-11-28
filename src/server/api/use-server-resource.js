@@ -11,12 +11,26 @@ export function useServerResource(path) {
     if (!path) return
     const controller = new AbortController()
     setResult({ path, data: null, loading: true, error: '' })
-    api.request(path, { signal: controller.signal }).then(data => {
-      if (/^\/(students|subjects|admins)(\?|$)/.test(path) || /^\/subjects\/[^/]+\/students(\?|$)/.test(path) || /^\/(attendance|checkins)(\?|$)/.test(path)) listResult(data)
-      if (/\/(email-recipients|attendance-summary)(\?|$)/.test(path) && !Array.isArray(data.items)) throw new ApiError('Danh sách từ server thiếu trường items.', 200, 'INVALID_RESPONSE')
-      if (!controller.signal.aborted) setResult({ path, data, loading: false, error: '' })
-    })
-      .catch(error => { if (!controller.signal.aborted) setResult({ path, data: null, loading: false, error: error.message }) })
+    api
+      .request(path, { signal: controller.signal })
+      .then(data => {
+        if (
+          /^\/(students|subjects|admins)(\?|$)/.test(path) ||
+          /^\/subjects\/[^/]+\/students(\?|$)/.test(path) ||
+          /^\/(attendance|checkins)(\?|$)/.test(path)
+        )
+          listResult(data)
+        if (
+          /\/(email-recipients|attendance-summary)(\?|$)/.test(path) &&
+          !Array.isArray(data.items)
+        )
+          throw new ApiError('Danh sách từ server thiếu trường items.', 200, 'INVALID_RESPONSE')
+        if (!controller.signal.aborted) setResult({ path, data, loading: false, error: '' })
+      })
+      .catch(error => {
+        if (!controller.signal.aborted)
+          setResult({ path, data: null, loading: false, error: error.message })
+      })
     return () => controller.abort()
   }, [api, path, revision])
   return { ...(result.path === path ? result : { data: null, loading: !!path, error: '' }), reload }

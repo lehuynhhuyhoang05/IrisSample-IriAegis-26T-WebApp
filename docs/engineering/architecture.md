@@ -1,6 +1,6 @@
 # Kiến trúc đích và nền code
 
-**Quyết định đề xuất cho bản cá nhân.** Giữ Web ở thư mục gốc để các lệnh phát triển, build và test hiện tại tiếp tục dùng được. Backend là một ứng dụng Java chia module theo nghiệp vụ. AI có vòng đời model và môi trường suy luận riêng. PostgreSQL giữ bản ghi điểm danh chính thức. Cấu trúc nguồn hiện hữu nằm trong [SOURCE-MAP](../../SOURCE-MAP.md).
+**Quyết định đề xuất cho bản cá nhân.** Giữ Web ở thư mục gốc để các lệnh phát triển, build và test hiện tại tiếp tục dùng được. Backend là một ứng dụng Java chia module theo nghiệp vụ. AI có vòng đời model và môi trường suy luận riêng. PostgreSQL giữ bản ghi điểm danh chính thức. Cấu trúc nguồn hiện hữu nằm trong [SOURCE-MAP](SOURCE-MAP.md).
 
 ```mermaid
 flowchart LR
@@ -38,7 +38,7 @@ F01 dùng JdbcClient để giữ trực tiếp các điều kiện lọc giảng
 
 ### Hợp đồng và ranh giới tin cậy
 
-Bản gốc khai báo lặp hai path `/students` và `/attendance`. Parser có thể báo lỗi hoặc mất một định nghĩa. Dùng [đối chiếu API](../../DOI-CHIEU-API-SERVER.md), caller và test để chốt từng method/payload trong PR hợp đồng trước khi sinh SDK hoặc stub. Giữ bản gốc truy nguyên được. Khi mở API mới, mô tả quyền, request, response, lỗi, phân trang, tương thích và ca kiểm thử. Ba route sync dành cho Android thuộc M01.
+Bản gốc khai báo lặp hai path `/students` và `/attendance`. Parser có thể báo lỗi hoặc mất một định nghĩa. Dùng [đối chiếu API](../archive/DOI-CHIEU-API-SERVER.md), caller và test để chốt từng method/payload trong PR hợp đồng trước khi sinh SDK hoặc stub. Giữ bản gốc truy nguyên được. Khi mở API mới, mô tả quyền, request, response, lỗi, phân trang, tương thích và ca kiểm thử. Ba route sync dành cho Android thuộc M01.
 
 Trong luồng sinh trắc dự kiến, Java cấp phiên gắn sinh viên, môn/buổi, người thao tác và hạn dùng. Dịch vụ tin cậy xử lý bằng chứng cùng phiên và trả quyết định về server. Server xác minh nguồn và ràng buộc của kết quả trước khi ghi. Tín hiệu chớp mắt/quay đầu/flash tự báo từ browser chỉ có giá trị hỗ trợ nếu server chưa xác minh được challenge. Phiên hết hạn, kết quả lỗi hoặc sai ngữ cảnh trả trạng thái thử lại. Trong một transaction, tiêu thụ bằng chứng một lần và tạo lượt điểm danh. Ghi nhận thủ công có quyền và dấu vết riêng.
 

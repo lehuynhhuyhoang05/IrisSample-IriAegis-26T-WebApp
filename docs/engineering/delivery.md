@@ -2,7 +2,7 @@
 
 **Đích của bản cá nhân 1.0.** Một giảng viên mở lớp được phân công trên iPhone, chọn sinh viên, xác thực và xem bản ghi trong báo cáo. Người vận hành khôi phục được dữ liệu buổi học và truy được phiên bản ứng dụng, model đã dùng. Chủ dự án có thể demo độc lập bằng dữ liệu được phép sử dụng.
 
-**Điểm xuất phát.** Web Demo có dữ liệu cục bộ. Web Server có client và kiểm thử bằng fixture cho 38 operation. Android là mẫu nghiệp vụ. Dịch vụ phân loại ảnh kế thừa chạy riêng. Cách tính điểm danh, phân quyền và xác minh bằng mặt cần được kiểm chứng lại khi chuyển sang Java. Xem [ma trận Android](../../DOI-CHIEU-ANDROID-WEB.md), [ma trận API](../../DOI-CHIEU-API-SERVER.md) và [bằng chứng liveness](../../LIVENESS.md).
+**Điểm xuất phát.** Web Demo có dữ liệu cục bộ. Web Server có client và kiểm thử bằng fixture cho 38 operation. Android là mẫu nghiệp vụ. Dịch vụ phân loại ảnh kế thừa chạy riêng. Cách tính điểm danh, phân quyền và xác minh bằng mặt cần được kiểm chứng lại khi chuyển sang Java. Xem [ma trận Android](../archive/DOI-CHIEU-ANDROID-WEB.md), [ma trận API](../archive/DOI-CHIEU-API-SERVER.md) và [bằng chứng liveness](LIVENESS.md).
 
 ## Backlog và thứ tự bàn giao
 

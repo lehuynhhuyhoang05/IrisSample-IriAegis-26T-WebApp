@@ -10,6 +10,8 @@
     "preview": "vite preview",
     "test": "node --test tests/unit/*.test.js",
     "lint": "eslint .",
+    "format": "prettier --write \"src/**/*.{js,jsx,css}\"",
+    "format:check": "prettier --check \"src/**/*.{js,jsx,css}\"",
     "test:ui": "playwright test",
     "test:webkit": "playwright test --config playwright.webkit.config.js",
     "test:integration": "playwright test --config playwright.integration.config.js"
@@ -28,6 +30,7 @@
     "ajv-formats": "^3.0.1",
     "eslint": "^10.14.0",
     "globals": "^17.14.0",
+    "prettier": "^3.10.1",
     "tailwindcss": "^4.1.0",
     "vite": "^6.3.0",
     "yaml": "^2.9.1"

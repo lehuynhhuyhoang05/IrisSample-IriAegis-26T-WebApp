@@ -6,4 +6,8 @@ import './styles/base.css'
 import './styles/android-theme.css'
 import './camera/camera-layout.css'
 
-createRoot(document.getElementById('root')).render(<React.StrictMode><AppRouter /></React.StrictMode>)
+createRoot(document.getElementById('root')).render(
+  <React.StrictMode>
+    <AppRouter />
+  </React.StrictMode>
+)

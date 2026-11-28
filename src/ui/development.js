@@ -2,5 +2,9 @@
 export function cameraDiagnosticsEnabled() {
   if (!import.meta.env.DEV) return false
   if (import.meta.env.VITE_CAMERA_DIAGNOSTICS === 'true') return true
-  try { return localStorage.getItem('aegis.camera-diagnostics') === 'true' } catch { return false }
+  try {
+    return localStorage.getItem('aegis.camera-diagnostics') === 'true'
+  } catch {
+    return false
+  }
 }

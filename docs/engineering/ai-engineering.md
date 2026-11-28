@@ -1,6 +1,6 @@
 # Kế hoạch AI Engineering và bằng chứng cho portfolio
 
-**Bài toán:** trong buổi học, xác minh người có mặt là sinh viên vừa được chọn. Ba quyết định có nhãn đánh giá riêng: có đúng một mặt đủ chất lượng, có bằng chứng người thật, và ảnh có khớp mẫu đăng ký của sinh viên hay không. Chỉ backend có quyền quyết định ghi lượt điểm danh. Phần có sẵn được mô tả trong [luồng liveness](../../LIVENESS.md).
+**Bài toán:** trong buổi học, xác minh người có mặt là sinh viên vừa được chọn. Ba quyết định có nhãn đánh giá riêng: có đúng một mặt đủ chất lượng, có bằng chứng người thật, và ảnh có khớp mẫu đăng ký của sinh viên hay không. Chỉ backend có quyền quyết định ghi lượt điểm danh. Phần có sẵn được mô tả trong [luồng liveness](LIVENESS.md).
 
 ## Từ baseline tới thí nghiệm
 
