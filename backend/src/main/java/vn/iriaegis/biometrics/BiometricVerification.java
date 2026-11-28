@@ -68,6 +68,7 @@ public class BiometricVerification {
             if (embedded == null) {
                 return new EnrollmentResult(false, null, "Dịch vụ AI chưa phản hồi mẫu khuôn mặt.");
             }
+            assertNoDuplicateEnrollment(studentId, embedded.modelVersion(), embedded.embedding(), true);
             String pgArray = BiometricMath.toPostgresRealArray(embedded.embedding());
             db.sql("""
                     INSERT INTO student_face_embedding (student_id, model_version, embedding, updated_at)
@@ -78,6 +79,7 @@ public class BiometricVerification {
                     .param("embedding", pgArray).update();
             return new EnrollmentResult(true, embedded.modelVersion(), null);
         } catch (ApiError failure) {
+            if ("DUPLICATE_FACE".equals(failure.code())) throw failure;
             return new EnrollmentResult(false, null, failure.getMessage());
         }
     }
@@ -120,6 +122,7 @@ public class BiometricVerification {
                 throw new ApiError(403, "FACE_LOCKED",
                         "Dữ liệu khuôn mặt của bạn đã được khóa sau khi đăng ký. Liên hệ giảng viên nếu cần đăng ký lại.");
             }
+            assertNoDuplicateEnrollment(studentId, probe.modelVersion(), probe.embedding(), false);
             db.sql("""
                     INSERT INTO student_photo (student_id, content_type, image) VALUES (:id, :type, :image)
                     ON CONFLICT (student_id) DO UPDATE SET content_type = excluded.content_type, image = excluded.image
@@ -208,10 +211,13 @@ public class BiometricVerification {
 
         StoredTemplate matched = best;
         double finalBest = bestScore;
+        String probePg = BiometricMath.toPostgresRealArray(probe.embedding());
         return tx.execute(status -> {
+            assertNoSessionProxyCheckin(subject, date, matched.studentId(), probe.modelVersion(), probe.embedding());
             var written = attendance.recordClassroomBiometric(
                     actor.adminId(), matched.studentId(), subject, date, linkedSessionId,
-                    "KIOSK_FACE", attStatus, (float) probe.realScore(), (float) finalBest, probe.modelVersion());
+                    "KIOSK_FACE", attStatus, (float) probe.realScore(), (float) finalBest,
+                    probe.modelVersion(), probePg);
             return new IdentifiedCheckin(
                     written.receipt(), written.created(), !written.created(),
                     matched.studentId(), matched.fullName(), written.receipt().attendanceStatus(),
@@ -260,11 +266,14 @@ public class BiometricVerification {
         }
 
         String attStatus = session.isLate(Instant.now()) ? "LATE" : "ON_TIME";
+        String probePg = BiometricMath.toPostgresRealArray(probe.embedding());
         return tx.execute(status -> {
+            assertNoSessionProxyCheckin(session.subjectId(), session.sessionDate(), student,
+                    probe.modelVersion(), probe.embedding());
             var written = attendance.recordClassroomBiometric(
                     session.openedBy(), student, session.subjectId(), session.sessionDate(),
                     session.id(), "QR_FACE", attStatus,
-                    (float) probe.realScore(), (float) similarity, probe.modelVersion());
+                    (float) probe.realScore(), (float) similarity, probe.modelVersion(), probePg);
             return new IdentifiedCheckin(
                     written.receipt(), written.created(), !written.created(),
                     student, template.fullName(), written.receipt().attendanceStatus(),
@@ -272,6 +281,68 @@ public class BiometricVerification {
                     Math.round(similarity * 10000.0) / 10000.0,
                     probe.modelVersion());
         });
+    }
+
+    private void assertNoDuplicateEnrollment(String studentId, String modelVersion, float[] embedding,
+                                             boolean revealOwner) {
+        List<StoredTemplate> others = db.sql("""
+                SELECT fe.student_id, st.full_name, fe.model_version, array_to_json(fe.embedding)::text AS embedding_json
+                FROM student_face_embedding fe JOIN student st USING (student_id)
+                WHERE fe.student_id <> :id AND st.deleted_at IS NULL AND fe.model_version = :version
+                """).param("id", studentId).param("version", modelVersion)
+                .query((row, idx) -> new StoredTemplate(
+                        row.getString("student_id"), row.getString("full_name"),
+                        row.getString("model_version"),
+                        json.readValue(row.getString("embedding_json"), float[].class)))
+                .list();
+
+        StoredTemplate duplicate = null;
+        double highest = -1.0;
+        for (StoredTemplate other : others) {
+            double sim = BiometricMath.cosineSimilarity(other.embedding(), embedding);
+            if (sim >= BiometricMath.DUPLICATE_ENROLL_THRESHOLD && sim > highest) {
+                highest = sim;
+                duplicate = other;
+            }
+        }
+        if (duplicate != null) {
+            long pct = Math.max(0, Math.round(highest * 100));
+            String msg = revealOwner
+                    ? "Khuôn mặt này đã trùng với sinh viên " + duplicate.fullName() + " ("
+                            + duplicate.studentId() + ", độ tương đồng " + pct
+                            + "%). Mỗi người chỉ được đăng ký cho một hồ sơ sinh viên."
+                    : "Khuôn mặt này đã trùng với một hồ sơ sinh viên khác trong hệ thống. Liên hệ giảng viên để xử lý.";
+            throw new ApiError(409, "DUPLICATE_FACE", msg);
+        }
+    }
+
+    private void assertNoSessionProxyCheckin(String subjectId, LocalDate date, String studentId,
+                                             String modelVersion, float[] probeEmbedding) {
+        List<StoredTemplate> checkedToday = db.sql("""
+                SELECT c.student_id, c.student_name AS full_name, c.model_version,
+                       array_to_json(c.probe_embedding)::text AS embedding_json
+                FROM checkin_history c
+                WHERE c.subject_id = :subject AND c.checkin_date = :date
+                  AND c.student_id <> :student AND c.deleted_at IS NULL
+                  AND c.probe_embedding IS NOT NULL AND c.model_version = :version
+                """).param("subject", subjectId).param("date", date)
+                .param("student", studentId).param("version", modelVersion)
+                .query((row, idx) -> new StoredTemplate(
+                        row.getString("student_id"), row.getString("full_name"),
+                        row.getString("model_version"),
+                        json.readValue(row.getString("embedding_json"), float[].class)))
+                .list();
+
+        for (StoredTemplate other : checkedToday) {
+            double sim = BiometricMath.cosineSimilarity(other.embedding(), probeEmbedding);
+            if (sim >= BiometricMath.PROXY_CHECKIN_THRESHOLD) {
+                long pct = Math.max(0, Math.round(sim * 100));
+                throw new ApiError(409, "PROXY_CHECKIN_DETECTED",
+                        "Khuôn mặt vừa chụp trùng với sinh viên " + other.fullName() + " ("
+                                + other.studentId() + ", " + pct
+                                + "%) đã điểm danh trong buổi học này. Không thể dùng một khuôn mặt điểm danh cho hai sinh viên.");
+            }
+        }
     }
 
     public SessionIssued startSession(Account actor, String studentId, String subjectId, LocalDate checkinDate) {
@@ -351,9 +422,13 @@ public class BiometricVerification {
                     "Khuôn mặt không khớp với hồ sơ sinh viên đã chọn (độ tương đồng " + pct + "%).");
         }
 
+        String probePg = BiometricMath.toPostgresRealArray(probe.embedding());
         return tx.execute(status -> {
+            assertNoSessionProxyCheckin(claimed.subjectId(), claimed.checkinDate(), claimed.studentId(),
+                    probe.modelVersion(), probe.embedding());
             var recorded = attendance.recordBiometric(actor, claimed.studentId(), claimed.subjectId(),
-                    claimed.checkinDate(), sessionId, (float) probe.realScore(), (float) similarity, probe.modelVersion());
+                    claimed.checkinDate(), sessionId, (float) probe.realScore(), (float) similarity,
+                    probe.modelVersion(), probePg);
             db.sql("UPDATE attendance_verification_session SET outcome = 'VERIFIED' WHERE id = :id")
                     .param("id", sessionId).update();
             return new VerifiedCheckin(recorded.receipt(), recorded.created(),

@@ -5,6 +5,10 @@ import vn.iriaegis.web.ApiError;
 public final class BiometricMath {
     public static final int DIMENSIONS = 192;
     public static final double MATCH_THRESHOLD = 0.75;
+    /** Stricter threshold for 1:N enrollment deduplication (catches ID-card vs webcam of same person). */
+    public static final double DUPLICATE_ENROLL_THRESHOLD = 0.65;
+    /** Threshold for blocking the same physical face checking in for 2 students in the same class/day. */
+    public static final double PROXY_CHECKIN_THRESHOLD = 0.72;
 
     private BiometricMath() {}
 

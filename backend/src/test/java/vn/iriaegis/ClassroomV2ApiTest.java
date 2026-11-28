@@ -139,6 +139,85 @@ class ClassroomV2ApiTest extends AbstractApiTest {
         }
     }
 
+    @Test
+    void duplicateFaceEnrollmentAndSameSessionProxyCheckinAreBlocked() throws Exception {
+        String teacher = login("DEMO-01", demoPassword());
+        String s1 = "DUP1-" + UUID.randomUUID().toString().substring(0, 8);
+        String s2 = "DUP2-" + UUID.randomUUID().toString().substring(0, 8);
+        byte[] png = samplePng();
+
+        // Simulate same physical person: ID photo (vId) vs webcam (vCam) with cosine ~0.69 (>= 0.65 dup guard)
+        float[] vId = new float[192];
+        vId[10] = 1.0f;
+        float[] vCam = new float[192];
+        vCam[10] = 0.69f;
+        vCam[11] = (float) Math.sqrt(1.0 - 0.69 * 0.69);
+
+        try {
+            send("POST", "/students", Map.of(
+                    "student_id", s1, "full_name", "Người Thật 1",
+                    "checkin_password", "StudentPass-26T!", "subject_id", "WEB301"), teacher, 201);
+            send("POST", "/students", Map.of(
+                    "student_id", s2, "full_name", "Hồ Sơ Trùng 2",
+                    "checkin_password", "StudentPass-26T!", "subject_id", "WEB301"), teacher, 201);
+
+            // 1. Register vId on s1 -> succeeds
+            when(ai.embed(any(), any())).thenReturn(new AiClient.EmbedResult("mobilefacenet-192d-v1", vId));
+            assertThat(upload("/students/" + s1 + "/photo", "image/png", png, teacher).statusCode()).isEqualTo(200);
+
+            // 2. Register vCam (same person, cosine 0.69) on s2 via teacher upload -> 409 DUPLICATE_FACE & photo rolled back
+            when(ai.embed(any(), any())).thenReturn(new AiClient.EmbedResult("mobilefacenet-192d-v1", vCam));
+            var dupTeacher = upload("/students/" + s2 + "/photo", "image/png", png, teacher);
+            assertThat(dupTeacher.statusCode()).isEqualTo(409);
+            assertThat(json.readTree(dupTeacher.body()).get("error").get("code").asString()).isEqualTo("DUPLICATE_FACE");
+            assertThat(send("GET", "/students/" + s2, null, teacher, 200).get("has_face_template").asBoolean()).isFalse();
+
+            // 3. Register vCam on s2 via Student Portal self-enroll -> 409 DUPLICATE_FACE
+            String s2Token = send("POST", "/student/auth/login",
+                    Map.of("student_id", s2, "password", "StudentPass-26T!"), null, 200).get("access_token").asString();
+            when(ai.verifyLivenessAndEmbed(any(), any()))
+                    .thenReturn(new AiClient.VerifyProbe(true, 0.95, 0.05, "mobilefacenet-192d-v1", vCam));
+            var dupSelf = multipart("/student/face", s2Token, Map.of(), "file", "self.png", "image/png", png);
+            assertThat(dupSelf.statusCode()).isEqualTo(409);
+            assertThat(json.readTree(dupSelf.body()).get("error").get("code").asString()).isEqualTo("DUPLICATE_FACE");
+
+            // 4. Layer-2 proxy guard: even if s2 has a distinct template, checking in s1 then s2 with same live probe -> 409 PROXY_CHECKIN_DETECTED
+            float[] vOther = basisVector(12);
+            when(ai.embed(any(), any())).thenReturn(new AiClient.EmbedResult("mobilefacenet-192d-v1", vOther));
+            assertThat(upload("/students/" + s2 + "/photo", "image/png", png, teacher).statusCode()).isEqualTo(200);
+
+            // Live probe matches both s1 (via vId) and s2 (via vOther) -> blend 0.78 on both
+            float[] vLive = new float[192];
+            vLive[10] = 0.78f;
+            vLive[12] = (float) Math.sqrt(1.0 - 0.78 * 0.78);
+            when(ai.verifyLivenessAndEmbed(any(), any()))
+                    .thenReturn(new AiClient.VerifyProbe(true, 0.98, 0.02, "mobilefacenet-192d-v1", vLive));
+
+            String sess1 = send("POST", "/attendance/verify-session",
+                    Map.of("student_id", s1, "subject_id", "WEB301"), teacher, 201).get("session_id").asString();
+            var c1 = multipart("/attendance/verify", teacher, Map.of("session_id", sess1), "file", "p.png", "image/png", png);
+            assertThat(c1.statusCode()).isEqualTo(201);
+
+            // Now try checking in s2 on the same subject/day with the SAME live face (vLive rotated slightly, still > 0.75 with vOther & > 0.72 with vLive)
+            float[] vLive2 = new float[192];
+            vLive2[10] = 0.62f;
+            vLive2[12] = (float) Math.sqrt(1.0 - 0.62 * 0.62); // ~0.784 with vOther, dot with vLive = 0.4836 + 0.49 = 0.9736!
+            when(ai.verifyLivenessAndEmbed(any(), any()))
+                    .thenReturn(new AiClient.VerifyProbe(true, 0.98, 0.02, "mobilefacenet-192d-v1", vLive2));
+
+            String sess2 = send("POST", "/attendance/verify-session",
+                    Map.of("student_id", s2, "subject_id", "WEB301"), teacher, 201).get("session_id").asString();
+            var c2 = multipart("/attendance/verify", teacher, Map.of("session_id", sess2), "file", "p2.png", "image/png", png);
+            assertThat(c2.statusCode()).isEqualTo(409);
+            assertThat(json.readTree(c2.body()).get("error").get("code").asString()).isEqualTo("PROXY_CHECKIN_DETECTED");
+        } finally {
+            db.sql("DELETE FROM checkin_history WHERE student_id IN (:a, :b)").param("a", s1).param("b", s2).update();
+            db.sql("DELETE FROM attendance_verification_session WHERE student_id IN (:a, :b)").param("a", s1).param("b", s2).update();
+            db.sql("DELETE FROM enrollment WHERE student_id IN (:a, :b)").param("a", s1).param("b", s2).update();
+            db.sql("DELETE FROM student WHERE student_id IN (:a, :b)").param("a", s1).param("b", s2).update();
+        }
+    }
+
     private HttpResponse<String> multipart(String path, String token, Map<String, String> fields,
                                            String fileField, String fileName, String mime, byte[] bytes) throws Exception {
         String boundary = "v2-" + UUID.randomUUID();
