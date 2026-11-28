@@ -43,4 +43,10 @@ class StudentPhotos {
                 .param("id", id).param("path", "/students/" + id + "/photo").update();
         return biometrics.syncPhotoTemplate(id, photo.bytes(), photo.contentType());
     }
+
+    @Transactional
+    void unlockFace(Account actor, String id) {
+        students.lockForProfileChange(actor, id);
+        biometrics.unlockFace(id);
+    }
 }

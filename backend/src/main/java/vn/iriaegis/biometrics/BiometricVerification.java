@@ -7,6 +7,7 @@ import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -17,6 +18,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.multipart.MultipartFile;
 import tools.jackson.databind.json.JsonMapper;
 import vn.iriaegis.attendance.Attendance;
+import vn.iriaegis.attendance.ClassSessions;
 import vn.iriaegis.auth.Account;
 import vn.iriaegis.catalog.Subjects;
 import vn.iriaegis.enrollment.PhotoNormalizer;
@@ -25,31 +27,37 @@ import vn.iriaegis.web.ApiError;
 @Service
 public class BiometricVerification {
     static final Duration SESSION_TTL = Duration.ofSeconds(90);
+    static final double MIN_IDENTIFY_MARGIN = 0.05;
     private static final ZoneId LOCAL_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
 
     private final JdbcClient db;
     private final TransactionTemplate tx;
     private final Subjects subjects;
     private final Attendance attendance;
+    private final ClassSessions classSessions;
     private final AiClient ai;
     private final JsonMapper json;
 
     BiometricVerification(JdbcClient db, TransactionTemplate tx, Subjects subjects,
-                          Attendance attendance, AiClient ai, JsonMapper json) {
+                          Attendance attendance, ClassSessions classSessions, AiClient ai, JsonMapper json) {
         this.db = db;
         this.tx = tx;
         this.subjects = subjects;
         this.attendance = attendance;
+        this.classSessions = classSessions;
         this.ai = ai;
         this.json = json;
     }
 
     public record EnrollmentResult(boolean faceEnrolled, String modelVersion, String warning) {}
-    public record StoredTemplate(String studentId, String modelVersion, float[] embedding) {}
+    public record StoredTemplate(String studentId, String fullName, String modelVersion, float[] embedding) {}
     public record SessionIssued(UUID sessionId, String studentId, String subjectId, LocalDate checkinDate,
                                 OffsetDateTime expiresAt, String modelVersion) {}
     public record VerifiedCheckin(Attendance.Receipt checkin, boolean created, double livenessScore,
                                   double faceSimilarity, String modelVersion) {}
+    public record IdentifiedCheckin(Attendance.Receipt checkin, boolean created, boolean alreadyCheckedIn,
+                                    String studentId, String fullName, String attendanceStatus,
+                                    double livenessScore, double faceSimilarity, String modelVersion) {}
     private record ClaimedSession(UUID id, String studentId, String subjectId, LocalDate checkinDate,
                                   String issuedBy, OffsetDateTime expiresAt, OffsetDateTime consumedAt) {}
 
@@ -76,12 +84,194 @@ public class BiometricVerification {
 
     public Optional<StoredTemplate> findTemplate(String studentId) {
         return db.sql("""
-                SELECT student_id, model_version, array_to_json(embedding)::text AS embedding_json
-                FROM student_face_embedding WHERE student_id = :id
+                SELECT fe.student_id, st.full_name, fe.model_version, array_to_json(fe.embedding)::text AS embedding_json
+                FROM student_face_embedding fe JOIN student st USING (student_id)
+                WHERE fe.student_id = :id AND st.deleted_at IS NULL
                 """).param("id", studentId).query((row, index) -> new StoredTemplate(
                 row.getString("student_id"),
+                row.getString("full_name"),
                 row.getString("model_version"),
                 json.readValue(row.getString("embedding_json"), float[].class))).optional();
+    }
+
+    public void unlockFace(String studentId) {
+        db.sql("UPDATE student_face_embedding SET face_locked = false, updated_at = now() WHERE student_id = :id")
+                .param("id", studentId).update();
+    }
+
+    public EnrollmentResult enrollSelfFace(String studentId, MultipartFile file) {
+        Boolean locked = db.sql("SELECT face_locked FROM student_face_embedding WHERE student_id = :id")
+                .param("id", studentId).query(Boolean.class).optional().orElse(false);
+        if (Boolean.TRUE.equals(locked)) {
+            throw new ApiError(403, "FACE_LOCKED",
+                    "Dữ liệu khuôn mặt của bạn đã được khóa sau khi đăng ký. Liên hệ giảng viên nếu cần đăng ký lại.");
+        }
+        PhotoNormalizer.NormalizedImage frame = PhotoNormalizer.normalize(file);
+        AiClient.VerifyProbe probe = ai.verifyLivenessAndEmbed(frame.bytes(), frame.contentType());
+        if (!probe.isReal()) {
+            throw new ApiError(422, "LIVENESS_FAILED",
+                    "Ảnh không đạt kiểm tra người thật. Hãy chụp trực tiếp trước camera, không dùng ảnh qua màn hình.");
+        }
+        String pgArray = BiometricMath.toPostgresRealArray(probe.embedding());
+        return tx.execute(status -> {
+            Boolean lockedNow = db.sql("SELECT face_locked FROM student_face_embedding WHERE student_id = :id FOR UPDATE")
+                    .param("id", studentId).query(Boolean.class).optional().orElse(false);
+            if (Boolean.TRUE.equals(lockedNow)) {
+                throw new ApiError(403, "FACE_LOCKED",
+                        "Dữ liệu khuôn mặt của bạn đã được khóa sau khi đăng ký. Liên hệ giảng viên nếu cần đăng ký lại.");
+            }
+            db.sql("""
+                    INSERT INTO student_photo (student_id, content_type, image) VALUES (:id, :type, :image)
+                    ON CONFLICT (student_id) DO UPDATE SET content_type = excluded.content_type, image = excluded.image
+                    """).param("id", studentId).param("type", frame.contentType().toString())
+                    .param("image", frame.bytes()).update();
+            db.sql("UPDATE student SET photo_path = :path, updated_at = now(), seq = seq + 1 WHERE student_id = :id")
+                    .param("id", studentId).param("path", "/students/" + studentId + "/photo").update();
+            db.sql("""
+                    INSERT INTO student_face_embedding (student_id, model_version, embedding, face_locked, updated_at)
+                    VALUES (:id, :version, :embedding::real[], true, now())
+                    ON CONFLICT (student_id) DO UPDATE
+                        SET model_version = excluded.model_version, embedding = excluded.embedding,
+                            face_locked = true, updated_at = now()
+                    """).param("id", studentId).param("version", probe.modelVersion())
+                    .param("embedding", pgArray).update();
+            return new EnrollmentResult(true, probe.modelVersion(), null);
+        });
+    }
+
+    /**
+     * Kiosk 1:N classroom identification: matches a live camera frame against all enrolled
+     * students in the given subject with a top-1 vs top-2 margin guard.
+     */
+    public IdentifiedCheckin identifyAndRecord(Account actor, String subjectId, UUID classSessionId, MultipartFile file) {
+        if (subjectId == null || subjectId.isBlank()) {
+            throw ApiError.invalid("Chọn môn học để mở Kiosk nhận diện.");
+        }
+        String subject = subjectId.strip();
+        subjects.checkAccess(actor, subject, false);
+        PhotoNormalizer.NormalizedImage frame = PhotoNormalizer.normalize(file);
+
+        AiClient.VerifyProbe probe = ai.verifyLivenessAndEmbed(frame.bytes(), frame.contentType());
+        if (!probe.isReal()) {
+            throw new ApiError(422, "LIVENESS_FAILED",
+                    "Ảnh không đạt kiểm tra chống giả mạo. Hãy nhìn thẳng trực tiếp vào camera.");
+        }
+
+        List<StoredTemplate> roster = db.sql("""
+                SELECT fe.student_id, st.full_name, fe.model_version, array_to_json(fe.embedding)::text AS embedding_json
+                FROM enrollment e
+                JOIN student st USING (student_id)
+                JOIN student_face_embedding fe USING (student_id)
+                WHERE e.subject_id = :subject AND st.deleted_at IS NULL AND fe.model_version = :version
+                """).param("subject", subject).param("version", probe.modelVersion())
+                .query((row, idx) -> new StoredTemplate(
+                        row.getString("student_id"), row.getString("full_name"),
+                        row.getString("model_version"),
+                        json.readValue(row.getString("embedding_json"), float[].class)))
+                .list();
+
+        if (roster.isEmpty()) {
+            throw new ApiError(422, "NO_ENROLLED_FACES",
+                    "Lớp này chưa có sinh viên nào đăng ký khuôn mặt.");
+        }
+
+        StoredTemplate best = null;
+        double bestScore = -1.0;
+        double secondScore = -1.0;
+        for (StoredTemplate candidate : roster) {
+            double score = BiometricMath.cosineSimilarity(candidate.embedding(), probe.embedding());
+            if (score > bestScore) {
+                secondScore = bestScore;
+                bestScore = score;
+                best = candidate;
+            } else if (score > secondScore) {
+                secondScore = score;
+            }
+        }
+
+        if (best == null || bestScore < BiometricMath.MATCH_THRESHOLD) {
+            throw new ApiError(422, "FACE_NOT_RECOGNIZED",
+                    "Không nhận diện được sinh viên nào trong lớp khớp với khuôn mặt này.");
+        }
+        if (roster.size() >= 2 && (bestScore - secondScore) < MIN_IDENTIFY_MARGIN) {
+            throw new ApiError(422, "AMBIGUOUS_MATCH",
+                    "Khuôn mặt gần khớp với nhiều sinh viên. Vui lòng đứng gần camera hơn hoặc xác nhận thủ công.");
+        }
+
+        ClassSessions.SessionRecord openSession = classSessionId != null
+                ? classSessions.findById(classSessionId).filter(s -> subject.equals(s.subjectId()) && "OPEN".equals(s.status())).orElse(null)
+                : classSessions.findOpenBySubject(subject).orElse(null);
+
+        LocalDate date = openSession != null ? openSession.sessionDate() : ZonedDateTime.now(LOCAL_ZONE).toLocalDate();
+        String attStatus = openSession != null && openSession.isLate(Instant.now()) ? "LATE" : "ON_TIME";
+        UUID linkedSessionId = openSession != null ? openSession.id() : null;
+
+        StoredTemplate matched = best;
+        double finalBest = bestScore;
+        return tx.execute(status -> {
+            var written = attendance.recordClassroomBiometric(
+                    actor.adminId(), matched.studentId(), subject, date, linkedSessionId,
+                    "KIOSK_FACE", attStatus, (float) probe.realScore(), (float) finalBest, probe.modelVersion());
+            return new IdentifiedCheckin(
+                    written.receipt(), written.created(), !written.created(),
+                    matched.studentId(), matched.fullName(), written.receipt().attendanceStatus(),
+                    Math.round(probe.realScore() * 10000.0) / 10000.0,
+                    Math.round(finalBest * 10000.0) / 10000.0,
+                    probe.modelVersion());
+        });
+    }
+
+    /**
+     * Student QR self-check-in: verifies rotating 20s QR TOTP, live PAD, and 1:1 face match.
+     */
+    public IdentifiedCheckin verifyQrCheckin(UUID classSessionId, String qrCode, String studentId, MultipartFile file) {
+        if (studentId == null || studentId.isBlank()) {
+            throw ApiError.invalid("Nhập mã sinh viên để điểm danh.");
+        }
+        String student = studentId.strip();
+        ClassSessions.SessionRecord session = classSessions.requireOpenQrSession(classSessionId, qrCode);
+
+        boolean enrolled = db.sql("SELECT EXISTS (SELECT 1 FROM enrollment WHERE subject_id = :subject AND student_id = :student)")
+                .param("subject", session.subjectId()).param("student", student).query(Boolean.class).single();
+        if (!enrolled) {
+            throw new ApiError(422, "NOT_ENROLLED", "Bạn không có tên trong danh sách ghi danh của môn này.");
+        }
+
+        StoredTemplate template = findTemplate(student).orElseThrow(() -> new ApiError(
+                422, "FACE_NOT_ENROLLED",
+                "Bạn chưa đăng ký khuôn mặt. Hãy đăng nhập Cổng Sinh viên để đăng ký khuôn mặt trước."));
+
+        PhotoNormalizer.NormalizedImage frame = PhotoNormalizer.normalize(file);
+        AiClient.VerifyProbe probe = ai.verifyLivenessAndEmbed(frame.bytes(), frame.contentType());
+        if (!probe.isReal()) {
+            throw new ApiError(422, "LIVENESS_FAILED",
+                    "Ảnh không đạt kiểm tra người thật. Vui lòng chụp trực tiếp trước camera.");
+        }
+        if (!template.modelVersion().equals(probe.modelVersion())) {
+            throw new ApiError(409, "EMBEDDING_MODEL_MISMATCH",
+                    "Dữ liệu khuôn mặt cần được cập nhật lại. Liên hệ giảng viên để mở khóa.");
+        }
+
+        double similarity = BiometricMath.cosineSimilarity(template.embedding(), probe.embedding());
+        if (similarity < BiometricMath.MATCH_THRESHOLD) {
+            long pct = Math.max(0, Math.round(similarity * 100));
+            throw new ApiError(422, "FACE_MISMATCH",
+                    "Khuôn mặt không khớp với hồ sơ sinh viên " + student + " (" + pct + "%).");
+        }
+
+        String attStatus = session.isLate(Instant.now()) ? "LATE" : "ON_TIME";
+        return tx.execute(status -> {
+            var written = attendance.recordClassroomBiometric(
+                    session.openedBy(), student, session.subjectId(), session.sessionDate(),
+                    session.id(), "QR_FACE", attStatus,
+                    (float) probe.realScore(), (float) similarity, probe.modelVersion());
+            return new IdentifiedCheckin(
+                    written.receipt(), written.created(), !written.created(),
+                    student, template.fullName(), written.receipt().attendanceStatus(),
+                    Math.round(probe.realScore() * 10000.0) / 10000.0,
+                    Math.round(similarity * 10000.0) / 10000.0,
+                    probe.modelVersion());
+        });
     }
 
     public SessionIssued startSession(Account actor, String studentId, String subjectId, LocalDate checkinDate) {

@@ -51,13 +51,11 @@ export function StudentPhotoDialog({ id, onClose }) {
         <>
           <p role="status">Đã lưu ảnh lên server.</p>
           {saved.face_enrolled === true && (
-            <p className="ui-hint">
-              Đã trích xuất mẫu khuôn mặt 192 chiều ({saved.model_version}).
-            </p>
+            <p className="ui-hint">Dữ liệu nhận diện khuôn mặt đã sẵn sàng cho điểm danh AI.</p>
           )}
           {saved.face_enrolled === false && saved.face_warning && (
             <p className="ui-hint">
-              Ảnh hồ sơ đã lưu nhưng chưa tạo được mẫu nhận diện: {saved.face_warning}
+              Ảnh hồ sơ đã lưu nhưng chưa trích xuất được dữ liệu khuôn mặt: {saved.face_warning}
             </p>
           )}
         </>
@@ -116,8 +114,8 @@ export function StudentPhotoDialog({ id, onClose }) {
             }}
           />
           <p className="ui-hint">
-            Khi lưu ảnh rõ một khuôn mặt, server tự trích xuất mẫu 192 chiều để đối sánh 1:1 lúc
-            điểm danh.
+            Chọn ảnh chân dung rõ một khuôn mặt để hệ thống tự động đăng ký dữ liệu nhận diện cho
+            Kiosk và điểm danh QR.
           </p>
         </div>
       )}

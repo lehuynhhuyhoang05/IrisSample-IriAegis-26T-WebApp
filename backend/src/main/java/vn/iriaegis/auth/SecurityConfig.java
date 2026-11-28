@@ -11,6 +11,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -25,6 +26,7 @@ import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
 import org.springframework.security.web.SecurityFilterChain;
+import vn.iriaegis.studentportal.StudentAuth;
 
 @Configuration
 class SecurityConfig {
@@ -49,6 +51,27 @@ class SecurityConfig {
     }
 
     @Bean
+    @Order(1)
+    SecurityFilterChain studentSecurity(HttpSecurity http, StudentAuth studentAuth) {
+        var bearer = new DefaultBearerTokenResolver();
+        return http.securityMatcher("/api/v1/student/**", "/api/v1/checkin/**")
+                .csrf(csrf -> csrf.disable())
+                .sessionManagement(config -> config.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(requests -> requests
+                        .requestMatchers(HttpMethod.POST, "/api/v1/student/auth/login").permitAll()
+                        .requestMatchers("/api/v1/checkin/**").permitAll()
+                        .anyRequest().authenticated())
+                .oauth2ResourceServer(resource -> resource
+                        .bearerTokenResolver(request -> request.getServletPath().startsWith("/api/v1/checkin/")
+                                ? null : bearer.resolve(request))
+                        .jwt(jwt -> jwt.decoder(studentAuth::decodeAccess))
+                        .authenticationEntryPoint((request, response, error) -> unauthorized(response)))
+                .exceptionHandling(errors -> errors.authenticationEntryPoint((request, response, error) -> unauthorized(response)))
+                .build();
+    }
+
+    @Bean
+    @Order(2)
     SecurityFilterChain apiSecurity(HttpSecurity http, Sessions sessions) {
         var bearer = new DefaultBearerTokenResolver();
         return http.csrf(csrf -> csrf.disable())

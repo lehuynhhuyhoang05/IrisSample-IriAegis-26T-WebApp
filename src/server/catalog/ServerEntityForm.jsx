@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Button, Dialog, Field } from '../../ui/index.js'
 import { useTask } from '../../shared/use-task.js'
 import { useServer } from '../auth/ServerSessionProvider.jsx'
+import { useServerResource } from '../api/use-server-resource.js'
 import { RequestError } from '../components/ServerResourceControls.jsx'
 import { entityBody, legacySource } from '../api/api-contract.js'
 import { entities } from './catalog-entities.js'
@@ -13,7 +14,6 @@ const fields = {
     ['email', 'Email', 'email'],
     ['phone', 'Số điện thoại', 'tel'],
     ['checkin_password', 'Mật khẩu điểm danh mới', 'password'],
-    ['subject_id', 'Mã môn ghi danh (tùy chọn)', 'text'],
   ],
   courses: [
     ['subject_id', 'Mã môn học', 'text', true],
@@ -45,10 +45,23 @@ export function ServerEntityForm({ entity, row, subjectId, onSaved, onClose }) {
         key.includes('password') ? '' : row?.[key] || (key === 'subject_status' ? 'ASSIGNED' : ''),
       ])
     ),
+    subject_id: subjectId || '',
     role: 'ADMIN',
   }))
   const [repeat, setRepeat] = useState('')
+  const [faceFile, setFaceFile] = useState(null)
   const editing = !!row
+  const needsSubjectPicker = entity === 'students' && !editing && !subjectId
+  const requireSubject = actor.role !== 'SUPER_ADMIN'
+  const subjectsResource = useServerResource(needsSubjectPicker ? '/subjects?limit=100' : null)
+  const subjectItems = subjectsResource.data?.items || []
+  useEffect(() => {
+    if (needsSubjectPicker && requireSubject && !values.subject_id && subjectItems.length > 0) {
+      setValues(current =>
+        current.subject_id ? current : { ...current, subject_id: subjectItems[0].subject_id }
+      )
+    }
+  }, [needsSubjectPicker, requireSubject, subjectItems, values.subject_id])
   async function save(event) {
     event.preventDefault()
     task.run(async signal => {
@@ -61,6 +74,18 @@ export function ServerEntityForm({ entity, row, subjectId, onSaved, onClose }) {
           : `${config.path}${editing ? `/${encodeURIComponent(row[config.key])}` : ''}`,
         { method: editing ? 'PUT' : 'POST', body, signal }
       )
+      if (entity === 'students' && !editing && faceFile) {
+        const createdId = result?.student_id || values.student_id?.trim()
+        if (createdId) {
+          const form = new FormData()
+          form.set('file', faceFile, faceFile.type === 'image/png' ? 'face.png' : 'face.jpg')
+          await api.request(`/students/${encodeURIComponent(createdId)}/photo`, {
+            method: 'POST',
+            body: form,
+            signal,
+          })
+        }
+      }
       onSaved(result)
     })
   }
@@ -89,7 +114,6 @@ export function ServerEntityForm({ entity, row, subjectId, onSaved, onClose }) {
             ([key]) =>
               !(entity === 'courses' && key === 'instructor_id' && actor.role !== 'SUPER_ADMIN') &&
               !(editing && key === 'checkin_password') &&
-              !(entity === 'students' && key === 'subject_id' && (editing || !!subjectId)) &&
               !(legacySource && key === 'admin_id')
           )
           .map(([key, label, type, required], index) => (
@@ -113,12 +137,43 @@ export function ServerEntityForm({ entity, row, subjectId, onSaved, onClose }) {
                       ? 'Để trống để server tự sinh mã.'
                       : key === 'subject_status'
                         ? 'Mặc định ASSIGNED; dùng giá trị trạng thái được nhóm server thống nhất.'
-                        : key === 'subject_id' && entity === 'students'
-                          ? 'Giảng viên nhập mã môn phụ trách để sinh viên hiển thị ngay trong danh sách của mình.'
-                          : undefined
+                        : undefined
               }
             />
           ))}
+        {needsSubjectPicker && (
+          <Field
+            label={requireSubject ? 'Ghi danh vào môn' : 'Ghi danh vào môn (tùy chọn)'}
+            as="select"
+            required={requireSubject}
+            disabled={subjectsResource.loading}
+            value={values.subject_id}
+            onChange={e => setValues({ ...values, subject_id: e.target.value })}
+            options={[
+              ...(requireSubject
+                ? subjectItems.length === 0
+                  ? [
+                      {
+                        value: '',
+                        label: subjectsResource.loading
+                          ? 'Đang tải danh sách môn…'
+                          : 'Bạn chưa phụ trách môn học nào',
+                      },
+                    ]
+                  : []
+                : [{ value: '', label: 'Chưa ghi danh (chỉ lưu hồ sơ)' }]),
+              ...subjectItems.map(item => ({
+                value: item.subject_id,
+                label: `${item.subject_id} · ${item.subject_name}`,
+              })),
+            ]}
+            hint={
+              requireSubject
+                ? 'Sinh viên được ghi danh ngay vào môn bạn chọn để xuất hiện ở danh sách và điểm danh.'
+                : 'Chọn môn để ghi danh ngay hoặc để trống nếu chỉ lưu hồ sơ.'
+            }
+          />
+        )}
         {entity === 'admins' && !legacySource && (
           <Field
             label="Vai trò"
@@ -139,6 +194,26 @@ export function ServerEntityForm({ entity, row, subjectId, onSaved, onClose }) {
             required
             value={repeat}
             onChange={e => setRepeat(e.target.value)}
+          />
+        )}
+        {entity === 'students' && !editing && (
+          <Field
+            label="Ảnh khuôn mặt đăng ký ngay (tùy chọn)"
+            type="file"
+            accept="image/jpeg,image/png"
+            onChange={e => {
+              const next = e.target.files?.[0] || null
+              if (
+                next &&
+                (!['image/jpeg', 'image/png'].includes(next.type) || next.size > 5 * 1024 * 1024)
+              ) {
+                task.setError('Chọn ảnh JPEG/PNG tối đa 5 MB.')
+                return
+              }
+              task.setError('')
+              setFaceFile(next)
+            }}
+            hint="Chọn ảnh chân dung rõ 1 khuôn mặt để điểm danh AI được ngay; sinh viên cũng có thể tự đăng ký qua Cổng Sinh viên."
           />
         )}
         {entity === 'students' && editing && (

@@ -47,4 +47,14 @@ class BiometricAttendanceController {
         var result = verification.verifyAndRecord(sessions.requireReadyAccount(token), sessionId, file);
         return ResponseEntity.status(result.created() ? 201 : 200).body(result);
     }
+
+    @PostMapping(value = "/identify", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    ResponseEntity<BiometricVerification.IdentifiedCheckin> identify(@AuthenticationPrincipal Jwt token,
+                                                                     @RequestParam("subject_id") String subjectId,
+                                                                     @RequestParam(name = "class_session_id", required = false) UUID classSessionId,
+                                                                     @RequestParam(name = "file", required = false) MultipartFile file) {
+        if (file == null) throw new ApiError(400, "MISSING_FILE", "Gửi kèm ảnh khuôn mặt để nhận diện.");
+        var result = verification.identifyAndRecord(sessions.requireReadyAccount(token), subjectId, classSessionId, file);
+        return ResponseEntity.status(result.created() ? 201 : 200).body(result);
+    }
 }

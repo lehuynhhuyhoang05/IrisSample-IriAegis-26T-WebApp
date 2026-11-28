@@ -19,7 +19,8 @@ import { StudentPhotoDialog } from './StudentPhotoDialog.jsx'
 
 export function ServerDetailPage({ entity, id, params }) {
   const config = entities[entity],
-    { actor } = useServer()
+    { api, actor } = useServer()
+  const unlockTask = useTask()
   const forbidden = entity === 'admins' && actor.role !== 'SUPER_ADMIN' && actor.admin_id !== id
   const resource = useServerResource(forbidden ? null : `${config.path}/${encodeURIComponent(id)}`)
   const [editing, setEditing] = useState(false),
@@ -86,17 +87,40 @@ export function ServerDetailPage({ entity, id, params }) {
               {entity === 'courses' && <SubjectStudents id={id} />}
               {entity === 'students' && (
                 <section className="server-section">
-                  <h2>Ảnh khuôn mặt</h2>
+                  <h2>Dữ liệu khuôn mặt</h2>
+                  <RequestError error={unlockTask.error} />
                   {typeof row.has_face_template === 'boolean' && (
                     <p className="ui-hint">
                       {row.has_face_template
-                        ? 'Đã có mẫu khuôn mặt 192 chiều trên server để điểm danh xác thực 1:1.'
-                        : 'Chưa có mẫu khuôn mặt hợp lệ cho điểm danh AI.'}
+                        ? row.face_locked
+                          ? 'Đã đăng ký khuôn mặt và đang khóa chống thay đổi hộ (từ Cổng Sinh viên).'
+                          : 'Đã đăng ký khuôn mặt — sẵn sàng cho Kiosk 1:N và điểm danh QR.'
+                        : 'Chưa có dữ liệu khuôn mặt cho điểm danh AI.'}
                     </p>
                   )}
-                  <Button variant="secondary" onClick={() => setPhoto(true)}>
-                    Xem / cập nhật ảnh
-                  </Button>
+                  <div className="ui-actions">
+                    <Button variant="secondary" onClick={() => setPhoto(true)}>
+                      Xem / cập nhật ảnh
+                    </Button>
+                    {row.face_locked && (
+                      <Button
+                        variant="quiet"
+                        busy={unlockTask.busy}
+                        onClick={() =>
+                          unlockTask.run(async signal => {
+                            await api.request(`/students/${encodeURIComponent(id)}/face/unlock`, {
+                              method: 'POST',
+                              body: {},
+                              signal,
+                            })
+                            resource.reload()
+                          })
+                        }
+                      >
+                        Mở khóa cho SV đăng ký lại
+                      </Button>
+                    )}
+                  </div>
                 </section>
               )}
               {entity === 'admins' && (

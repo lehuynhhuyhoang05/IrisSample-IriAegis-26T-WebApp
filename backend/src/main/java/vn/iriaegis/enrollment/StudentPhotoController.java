@@ -18,7 +18,7 @@ import org.springframework.web.multipart.MultipartFile;
 import vn.iriaegis.auth.Sessions;
 
 @RestController
-@RequestMapping("/api/v1/students/{id}/photo")
+@RequestMapping("/api/v1/students/{id}")
 class StudentPhotoController {
     private final StudentPhotos photos;
     private final Sessions sessions;
@@ -28,14 +28,14 @@ class StudentPhotoController {
         this.sessions = sessions;
     }
 
-    @GetMapping
+    @GetMapping("/photo")
     ResponseEntity<byte[]> get(@AuthenticationPrincipal Jwt token, @PathVariable String id) {
         var photo = photos.get(sessions.requireReadyAccount(token), id);
         return ResponseEntity.ok().contentType(photo.contentType()).cacheControl(CacheControl.noStore())
                 .body(photo.bytes());
     }
 
-    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PostMapping(value = "/photo", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     Map<String, Object> upload(@AuthenticationPrincipal Jwt token, @PathVariable String id,
                                @RequestParam MultipartFile file) {
         var enrollment = photos.save(sessions.requireReadyAccount(token), id, file);
@@ -47,5 +47,11 @@ class StudentPhotoController {
         if (enrollment.modelVersion() != null) response.put("model_version", enrollment.modelVersion());
         if (enrollment.warning() != null) response.put("face_warning", enrollment.warning());
         return response;
+    }
+
+    @PostMapping("/face/unlock")
+    Map<String, Object> unlockFace(@AuthenticationPrincipal Jwt token, @PathVariable String id) {
+        photos.unlockFace(sessions.requireReadyAccount(token), id);
+        return Map.of("message", "Đã mở khóa để sinh viên có thể tự đăng ký lại khuôn mặt.", "face_locked", false);
     }
 }

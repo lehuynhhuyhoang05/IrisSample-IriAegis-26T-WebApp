@@ -22,6 +22,8 @@ import { useStepFocus } from '../../ui/use-step-focus.js'
 import { queryString, unwrap } from '../api/api-client.js'
 import { Pager, RequestError, ResourceState } from '../components/ServerResourceControls.jsx'
 import SessionContext from '../../ui/SessionContext.jsx'
+import { StudentPhotoDialog } from '../catalog/StudentPhotoDialog.jsx'
+import { ClassroomSessionPanel } from './ClassroomSessionPanel.jsx'
 
 export function ServerAttendancePage({ params }) {
   const [course, setCourse] = useState(params.get('course') || ''),
@@ -30,6 +32,7 @@ export function ServerAttendancePage({ params }) {
     [search, setSearch] = useState(''),
     [offset, setOffset] = useState(0)
   const [selected, setSelected] = useState(null)
+  const [enrollingId, setEnrollingId] = useState(null)
   const opener = useRef(null),
     workflowHash = useRef(''),
     restoreFocus = useRef(false),
@@ -129,6 +132,13 @@ export function ServerAttendancePage({ params }) {
         </SessionContext>
         {course ? (
           <>
+            <ClassroomSessionPanel
+              course={course}
+              onCheckinRecorded={() => {
+                receipts.reload()
+                students.reload()
+              }}
+            />
             <form
               className="server-search"
               onSubmit={e => {
@@ -175,7 +185,14 @@ export function ServerAttendancePage({ params }) {
                         render: row => (
                           <span>
                             <strong>{row.full_name || row.student_id}</strong>
-                            <small className="portal-block-muted">{row.student_id}</small>
+                            <small className="portal-block-muted">
+                              {row.student_id}
+                              {row.has_face_template === true
+                                ? ' · Đã có khuôn mặt'
+                                : row.has_face_template === false
+                                  ? ' · Chưa đăng ký khuôn mặt'
+                                  : ''}
+                            </small>
                           </span>
                         ),
                       },
@@ -186,18 +203,30 @@ export function ServerAttendancePage({ params }) {
                           checked.has(row.student_id) ? (
                             <span className="attendance-receipt">
                               <span>
-                                Đã ghi nhận
+                                {checked.get(row.student_id).attendance_status === 'LATE'
+                                  ? 'Đi muộn'
+                                  : 'Đã ghi nhận'}
                                 <time>{checked.get(row.student_id).checkin_time || '—'}</time>
                               </span>
                             </span>
                           ) : (
-                            <Button
-                              variant="secondary"
-                              disabled={!date || receipts.loading || !!receipts.error}
-                              onClick={event => choose(row, event)}
-                            >
-                              Điểm danh
-                            </Button>
+                            <div className="ui-actions">
+                              {row.has_face_template === false && (
+                                <Button
+                                  variant="quiet"
+                                  onClick={() => setEnrollingId(row.student_id)}
+                                >
+                                  Đăng ký mặt
+                                </Button>
+                              )}
+                              <Button
+                                variant="secondary"
+                                disabled={!date || receipts.loading || !!receipts.error}
+                                onClick={event => choose(row, event)}
+                              >
+                                Điểm danh
+                              </Button>
+                            </div>
                           ),
                       },
                     ]}
@@ -221,19 +250,40 @@ export function ServerAttendancePage({ params }) {
           <EmptyState title="Chọn môn để điểm danh" />
         )}
       </div>
-      {selected && <AttendanceStep student={selected} course={course} date={date} onBack={leave} />}
+      {selected && (
+        <AttendanceStep
+          student={selected}
+          course={course}
+          date={date}
+          onEnrolled={() => {
+            setSelected(curr => (curr ? { ...curr, has_face_template: true } : curr))
+            students.reload()
+          }}
+          onBack={leave}
+        />
+      )}
+      {enrollingId && (
+        <StudentPhotoDialog
+          id={enrollingId}
+          onClose={() => {
+            setEnrollingId(null)
+            students.reload()
+          }}
+        />
+      )}
     </>
   )
 }
 
-function AttendanceStep({ student, course, date, onBack }) {
+function AttendanceStep({ student, course, date, onEnrolled, onBack }) {
   const diagnostics = cameraDiagnosticsEnabled()
   const { api, actor } = useServer(),
     task = useTask()
   const [step, setStep] = useState('review'),
     [result, setResult] = useState(null),
     [photo, setPhoto] = useState(null),
-    [confirmed, setConfirmed] = useState(false)
+    [confirmed, setConfirmed] = useState(false),
+    [enrollingFace, setEnrollingFace] = useState(false)
   const [livenessEvidence, setLivenessEvidence] = useState(null),
     [biometricMeta, setBiometricMeta] = useState(null)
   const focus = useStepFocus(step),
@@ -386,22 +436,36 @@ function AttendanceStep({ student, course, date, onBack }) {
           <RequestError error={task.error} />
           <p className="ui-hint">
             {student.has_face_template === false
-              ? 'Sinh viên chưa có mẫu khuôn mặt 192 chiều trên server; hãy cập nhật ảnh hồ sơ hoặc ghi nhận thủ công.'
-              : 'Giảng viên chụp ảnh liveness để xác minh danh tính 1:1 trên server hoặc xác nhận thủ công.'}
+              ? 'Sinh viên chưa đăng ký khuôn mặt. Bạn có thể đăng ký ngay tại đây hoặc xác nhận điểm danh thủ công.'
+              : 'Chụp ảnh trực tiếp để xác minh khuôn mặt 1:1 hoặc xác nhận điểm danh thủ công.'}
           </p>
           {photo && (
             <img className="server-photo" src={photo} alt="Ảnh vừa chụp, đang giữ trên thiết bị" />
           )}
           <div className="ui-actions">
+            {student.has_face_template === false && (
+              <Button variant="secondary" onClick={() => setEnrollingFace(true)}>
+                Đăng ký khuôn mặt ngay
+              </Button>
+            )}
             <Button variant="secondary" disabled={task.busy} onClick={() => setStep('camera')}>
               {photo ? 'Chụp lại và kiểm tra liveness' : 'Chụp ảnh và kiểm tra liveness'}
             </Button>
-            {photo && livenessEvidence?.is_real && (
+            {photo && livenessEvidence?.is_real && student.has_face_template !== false && (
               <Button busy={task.busy} onClick={verifyBiometric}>
                 Xác minh khuôn mặt 1:1 & ghi nhận
               </Button>
             )}
           </div>
+          {enrollingFace && (
+            <StudentPhotoDialog
+              id={student.student_id}
+              onClose={() => {
+                setEnrollingFace(false)
+                onEnrolled?.()
+              }}
+            />
+          )}
           {livenessEvidence?.is_real && <p className="ui-hint">Ảnh đã qua kiểm tra người thật.</p>}
           {diagnostics && livenessEvidence && (
             <details className="portal-camera-tools">

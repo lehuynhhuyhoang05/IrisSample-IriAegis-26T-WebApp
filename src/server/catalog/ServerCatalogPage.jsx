@@ -188,6 +188,22 @@ export function ServerCatalogPage({ entity, params }) {
                   key: entity === 'courses' ? 'time_slot' : 'email',
                   label: entity === 'courses' ? 'Lịch học' : 'Email',
                 },
+                ...(entity === 'students'
+                  ? [
+                      {
+                        key: 'has_face_template',
+                        label: 'Khuôn mặt',
+                        render: row =>
+                          row.has_face_template ? (
+                            <Badge tone="success">
+                              {row.face_locked ? 'Đã đăng ký · Khóa' : 'Đã đăng ký'}
+                            </Badge>
+                          ) : (
+                            <Badge>Chưa có</Badge>
+                          ),
+                      },
+                    ]
+                  : []),
                 ...(entity === 'admins'
                   ? [
                       {

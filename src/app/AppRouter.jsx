@@ -8,6 +8,8 @@ import '../styles/portal-workspace.css'
 
 const Showcase = import.meta.env.DEV ? lazy(() => import('../showcase/Showcase.jsx')) : null
 const PortalRouter = lazy(() => import('./PortalRouter.jsx'))
+const StudentPortal = lazy(() => import('../student/StudentPortal.jsx'))
+const PublicCheckinPage = lazy(() => import('../student/PublicCheckinPage.jsx'))
 
 export default function AppRouter() {
   const [path, setPath] = useState(window.location.hash)
@@ -23,6 +25,18 @@ export default function AppRouter() {
     return (
       <Suspense fallback={<p role="status">Đang mở thư viện giao diện…</p>}>
         <Showcase path={path} />
+      </Suspense>
+    )
+  if (path.startsWith('#/student'))
+    return (
+      <Suspense fallback={<p role="status">Đang mở Cổng Sinh viên…</p>}>
+        <StudentPortal path={path} />
+      </Suspense>
+    )
+  if (path.startsWith('#/checkin'))
+    return (
+      <Suspense fallback={<p role="status">Đang mở trang điểm danh QR…</p>}>
+        <PublicCheckinPage path={path} />
       </Suspense>
     )
   if (path.startsWith('#/camera')) {

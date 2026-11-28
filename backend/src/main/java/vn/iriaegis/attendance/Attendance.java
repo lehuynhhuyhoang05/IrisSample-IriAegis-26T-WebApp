@@ -44,7 +44,7 @@ public class Attendance {
     record Input(String studentId, String subjectId, LocalDate checkinDate, LocalTime checkinTime, UUID uuid) {}
     public record Receipt(long checkinId, UUID uuid, String studentId, String studentName, String subjectId,
                           LocalDate checkinDate, @JsonFormat(pattern = "HH:mm:ss") LocalTime checkinTime, String status,
-                          String verificationMethod, Float livenessScore, Float faceSimilarity,
+                          String attendanceStatus, String verificationMethod, Float livenessScore, Float faceSimilarity,
                           OffsetDateTime updatedAt, OffsetDateTime deletedAt) {}
     public record WriteResult(Receipt receipt, boolean created) {}
     public record StudentTotal(String studentId, String fullName, long presentCount, long absentCount, double attendanceRate) {}
@@ -75,12 +75,19 @@ public class Attendance {
         var now = ZonedDateTime.now(LOCAL_ZONE);
         LocalDate date = input.checkinDate() == null ? now.toLocalDate() : input.checkinDate();
         LocalTime time = input.checkinTime() == null ? now.toLocalTime().truncatedTo(ChronoUnit.SECONDS) : input.checkinTime();
+        var openSession = findActiveSessionForDate(input.subjectId(), date);
+        String attendanceStatus = openSession.map(s -> s.isLate(java.time.Instant.now()) ? "LATE" : "ON_TIME").orElse("ON_TIME");
+        UUID classSessionId = openSession.map(ClassSessions.SessionRecord::id).orElse(null);
         var created = db.sql("""
-                INSERT INTO checkin_history (uuid, student_id, student_name, subject_id, checkin_date, checkin_time, recorded_by)
-                VALUES (:uuid, :student, :name, :subject, :date, :time, :actor)
+                INSERT INTO checkin_history (
+                    uuid, student_id, student_name, subject_id, checkin_date, checkin_time, recorded_by,
+                    attendance_status, class_session_id
+                )
+                VALUES (:uuid, :student, :name, :subject, :date, :time, :actor, :attStatus, :classSession)
                 ON CONFLICT DO NOTHING RETURNING *
                 """).param("uuid", input.uuid()).param("student", input.studentId()).param("name", name)
                 .param("subject", input.subjectId()).param("date", date).param("time", time).param("actor", actor.adminId())
+                .param("attStatus", attendanceStatus).param("classSession", classSessionId, Types.OTHER)
                 .query(Attendance::read).optional();
         if (created.isPresent()) return new WriteResult(created.orElseThrow(), true);
         return byUuid(input.uuid()).map(receipt -> replay(input, receipt))
@@ -102,21 +109,69 @@ public class Attendance {
         var now = ZonedDateTime.now(LOCAL_ZONE);
         LocalDate date = checkinDate == null ? now.toLocalDate() : checkinDate;
         LocalTime time = now.toLocalTime().truncatedTo(ChronoUnit.SECONDS);
+        var openSession = findActiveSessionForDate(subjectId, date);
+        String attendanceStatus = openSession.map(s -> s.isLate(java.time.Instant.now()) ? "LATE" : "ON_TIME").orElse("ON_TIME");
+        UUID classSessionId = openSession.map(ClassSessions.SessionRecord::id).orElse(null);
         var created = db.sql("""
                 INSERT INTO checkin_history (
                     uuid, student_id, student_name, subject_id, checkin_date, checkin_time, recorded_by,
-                    verification_method, liveness_score, face_similarity, model_version, verification_session_id
+                    verification_method, attendance_status, class_session_id,
+                    liveness_score, face_similarity, model_version, verification_session_id
                 )
                 VALUES (:uuid, :student, :name, :subject, :date, :time, :actor,
-                        'FACE_LIVENESS', :liveness, :similarity, :version, :session)
+                        'FACE_LIVENESS', :attStatus, :classSession,
+                        :liveness, :similarity, :version, :session)
                 ON CONFLICT DO NOTHING RETURNING *
                 """).param("uuid", sessionId).param("student", studentId).param("name", name)
                 .param("subject", subjectId).param("date", date).param("time", time).param("actor", actor.adminId())
+                .param("attStatus", attendanceStatus).param("classSession", classSessionId, Types.OTHER)
                 .param("liveness", livenessScore).param("similarity", faceSimilarity)
                 .param("version", modelVersion).param("session", sessionId)
                 .query(Attendance::read).optional();
         if (created.isPresent()) return new WriteResult(created.orElseThrow(), true);
         throw new ApiError(409, "CHECKIN_ALREADY_EXISTS", "Sinh viên đã được ghi nhận cho ngày này.");
+    }
+
+    @Transactional
+    public WriteResult recordClassroomBiometric(String recordedBy, String studentId, String subjectId,
+                                                LocalDate checkinDate, UUID classSessionId, String verificationMethod,
+                                                String attendanceStatus, float livenessScore, float faceSimilarity,
+                                                String modelVersion) {
+        String name = db.sql("SELECT full_name FROM student WHERE student_id = :id AND deleted_at IS NULL FOR SHARE")
+                .param("id", studentId).query(String.class).optional()
+                .orElseThrow(() -> new ApiError(404, "NOT_FOUND", "Không tìm thấy sinh viên."));
+        boolean enrolled = db.sql("SELECT EXISTS (SELECT 1 FROM enrollment WHERE subject_id = :subject AND student_id = :student)")
+                .param("subject", subjectId).param("student", studentId).query(Boolean.class).single();
+        if (!enrolled) throw new ApiError(422, "NOT_ENROLLED", "Sinh viên chưa ghi danh môn này.");
+
+        var now = ZonedDateTime.now(LOCAL_ZONE);
+        LocalDate date = checkinDate == null ? now.toLocalDate() : checkinDate;
+        LocalTime time = now.toLocalTime().truncatedTo(ChronoUnit.SECONDS);
+        String attStatus = "LATE".equals(attendanceStatus) ? "LATE" : "ON_TIME";
+        var created = db.sql("""
+                INSERT INTO checkin_history (
+                    uuid, student_id, student_name, subject_id, checkin_date, checkin_time, recorded_by,
+                    verification_method, attendance_status, class_session_id,
+                    liveness_score, face_similarity, model_version
+                )
+                VALUES (:uuid, :student, :name, :subject, :date, :time, :actor,
+                        :method, :attStatus, :classSession, :liveness, :similarity, :version)
+                ON CONFLICT DO NOTHING RETURNING *
+                """).param("uuid", UUID.randomUUID()).param("student", studentId).param("name", name)
+                .param("subject", subjectId).param("date", date).param("time", time).param("actor", recordedBy)
+                .param("method", verificationMethod).param("attStatus", attStatus)
+                .param("classSession", classSessionId, Types.OTHER)
+                .param("liveness", livenessScore).param("similarity", faceSimilarity).param("version", modelVersion)
+                .query(Attendance::read).optional();
+        if (created.isPresent()) return new WriteResult(created.orElseThrow(), true);
+        Receipt existing = db.sql("""
+                SELECT * FROM checkin_history
+                WHERE subject_id = :subject AND checkin_date = :date AND student_id = :student AND deleted_at IS NULL
+                LIMIT 1
+                """).param("subject", subjectId).param("date", date).param("student", studentId)
+                .query(Attendance::read).optional()
+                .orElseThrow(() -> new ApiError(409, "CHECKIN_ALREADY_EXISTS", "Sinh viên đã được ghi nhận cho ngày này."));
+        return new WriteResult(existing, false);
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
@@ -215,11 +270,27 @@ public class Attendance {
         return new WriteResult(receipt, false);
     }
 
+    private java.util.Optional<ClassSessions.SessionRecord> findActiveSessionForDate(String subjectId, LocalDate date) {
+        return db.sql("""
+                SELECT cs.*, s.subject_name
+                FROM class_session cs JOIN subject s USING (subject_id)
+                WHERE cs.subject_id = :subject AND cs.session_date = :date AND cs.status = 'OPEN' AND s.deleted_at IS NULL
+                ORDER BY cs.opened_at DESC LIMIT 1
+                """).param("subject", subjectId).param("date", date)
+                .query((row, idx) -> new ClassSessions.SessionRecord(
+                        row.getObject("id", UUID.class), row.getString("subject_id"), row.getString("subject_name"),
+                        row.getObject("session_date", LocalDate.class), row.getString("opened_by"),
+                        row.getObject("opened_at", OffsetDateTime.class), row.getObject("late_after_at", OffsetDateTime.class),
+                        row.getObject("closed_at", OffsetDateTime.class), row.getString("qr_secret"),
+                        row.getString("status")))
+                .optional();
+    }
+
     private static Receipt read(ResultSet row, int index) throws SQLException {
         return new Receipt(row.getLong("checkin_id"), row.getObject("uuid", UUID.class),
                 row.getString("student_id"), row.getString("student_name"), row.getString("subject_id"),
                 row.getObject("checkin_date", LocalDate.class), row.getObject("checkin_time", LocalTime.class),
-                "PRESENT", row.getString("verification_method"),
+                "PRESENT", row.getString("attendance_status"), row.getString("verification_method"),
                 row.getObject("liveness_score", Float.class), row.getObject("face_similarity", Float.class),
                 row.getObject("updated_at", OffsetDateTime.class), row.getObject("deleted_at", OffsetDateTime.class));
     }

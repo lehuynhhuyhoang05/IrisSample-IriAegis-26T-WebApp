@@ -297,3 +297,113 @@
     grid-row: 1 / span 2;
   }
 }
+
+.classroom-session-bar {
+  margin: 16px 0 20px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  border: 1px solid var(--ui-border, #d8e5e2);
+  background: #ffffff;
+}
+.classroom-session-idle,
+.classroom-session-live {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.classroom-session-controls {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.classroom-session-badges {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.classroom-session-stat {
+  font-size: 14px;
+}
+.qr-inline-code {
+  letter-spacing: 0.14em;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.kiosk-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.kiosk-result-card {
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid #86efac;
+  background: #f0fdf4;
+}
+.kiosk-result-card.is-repeat {
+  border-color: #fde68a;
+  background: #fffbeb;
+}
+.kiosk-result-card h3 {
+  margin: 6px 0 4px;
+  font-size: 18px;
+}
+.qr-projector {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+.qr-projector-code {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.qr-projector-code img {
+  border-radius: 12px;
+  border: 1px solid var(--ui-border, #d8e5e2);
+}
+.qr-pin-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  background: #f0fdfa;
+  border: 1px solid #99f6e4;
+}
+.qr-pin-box strong {
+  font-size: 28px;
+  letter-spacing: 0.2em;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.qr-counter {
+  font-size: 18px;
+  margin: 10px 0 6px;
+}
+.qr-recent h4 {
+  margin: 12px 0 6px;
+  font-size: 14px;
+}
+.qr-recent ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.qr-recent li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  padding: 6px 0;
+  border-bottom: 1px solid #edf3f2;
+}

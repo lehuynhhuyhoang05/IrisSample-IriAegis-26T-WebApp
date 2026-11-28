@@ -170,6 +170,7 @@ export default function ServerAuthPage({ page = 'login' }) {
             <ConnectionForm />
           </details>
           <div className="portal-auth-links">
+            <a href="#/student">Cổng Sinh viên</a>
             <button type="button" onClick={() => changeMode('demo')}>
               Mở dữ liệu mẫu
             </button>

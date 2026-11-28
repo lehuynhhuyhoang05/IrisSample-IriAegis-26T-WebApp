@@ -23,8 +23,9 @@ flowchart LR
 |---|---|
 | **Xác thực & phân quyền** | JWT access/refresh có thu hồi phiên, RBAC `SUPER_ADMIN` / `ADMIN`, giới hạn tốc độ đăng nhập (`AuthRateLimiter`), buộc đổi mật khẩu lần đầu, khôi phục mật khẩu qua SMTP, bootstrap admin gốc (`RootAdminBootstrap`). |
 | **Danh mục & ghi danh** | CRUD môn học, hồ sơ sinh viên (xóa mềm), ghi danh theo môn, nhập CSV bất đồng bộ kèm theo dõi tiến độ (`GET /api/v1/jobs/{id}`). |
-| **Sinh trắc học 1:1** | Tải ảnh chân dung tự động trích xuất & lưu vector 192d (`student_face_embedding` gắn `model_version`); điểm danh `POST /attendance/verify-session` → `POST /attendance/verify` chống dùng lại phiên, chặn ảnh giả mạo và ảnh sai người (`422 FACE_MISMATCH`). |
-| **Điểm danh, báo cáo & email** | Điểm danh khuôn mặt (`FACE_LIVENESS`) và điểm danh thủ công idempotent theo UUID, lịch sử phân trang, tổng hợp học kỳ, xuất CSV chống formula-injection, quản lý người nhận và gửi báo cáo CSV qua email. |
+| **Sinh trắc học 1:1 & Kiosk 1:N** | Tải ảnh chân dung (ngay khi tạo SV hoặc từ Cổng Sinh viên) tự trích xuất & lưu vector 192d (`student_face_embedding` kèm `face_locked`); hỗ trợ 3 chế độ điểm danh: 1:1 gắn phiên 90s, **Kiosk 1:N** tự nhận diện trong lớp (có biên độ top-1/top-2 chống nhầm), và **QR động xoay mỗi 20 giây** (`QrTotp` HMAC-SHA256) chống gửi ảnh qua chat. |
+| **Phiên buổi học & Cổng Sinh viên** | Migration `V12`: mở/đóng phiên điểm danh buổi học (`class_session`) tự tính `Đúng giờ / Đi muộn`; Cổng Sinh viên (`/#/student`, JWT `student_access` tách biệt ở lớp Security) xem chuyên cần từng môn, lịch sử điểm danh, quét QR 1 chạm (`/#/checkin`) và tự đăng ký khuôn mặt có khóa chống đổi hộ. |
+| **Điểm danh, báo cáo & email** | Điểm danh thủ công idempotent theo UUID, lịch sử phân trang, tổng hợp học kỳ, xuất CSV chống formula-injection, quản lý người nhận và gửi báo cáo CSV qua email. |
 
 ## Số liệu baseline AI (CPU XNNPACK)
 
