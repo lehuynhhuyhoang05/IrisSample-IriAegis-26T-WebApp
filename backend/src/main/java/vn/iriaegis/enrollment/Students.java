@@ -101,6 +101,7 @@ class Students {
         String name = field(data, "full_name", existing.fullName(), 200);
         if (name == null) throw ApiError.invalid("Nhập họ tên sinh viên.");
         String email = checkedEmail(field(data, "email", existing.email(), 254));
+        assertUniqueEmail(id, email);
         String phone = field(data, "phone", existing.phone(), 40);
         String path = field(data, "photo_path", existing.photoPath(), 1024);
         if (data.has("photo_path") && !java.util.Objects.equals(existing.photoPath(), path)) {
@@ -117,8 +118,23 @@ class Students {
     }
 
     @Transactional
+    void resetPassword(Account actor, String id, String newPassword) {
+        lockForProfileChange(actor, id);
+        if (newPassword == null || newPassword.length() < 6) {
+            throw ApiError.invalid("Mật khẩu điểm danh mới tối thiểu 6 ký tự.");
+        }
+        if (newPassword.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
+            throw ApiError.invalid("Mật khẩu điểm danh tối đa 72 byte UTF-8.");
+        }
+        db.sql("UPDATE student SET checkin_password_hash = :hash, updated_at = now(), seq = seq + 1 WHERE student_id = :id")
+                .param("id", id).param("hash", passwords.encode(newPassword)).update();
+        db.sql("DELETE FROM student_auth_session WHERE student_id = :id").param("id", id).update();
+    }
+
+    @Transactional
     void delete(Account actor, String id) {
         lockForProfileChange(actor, id);
+        db.sql("DELETE FROM student_auth_session WHERE student_id = :id").param("id", id).update();
         db.sql("UPDATE student SET deleted_at = now(), updated_at = now(), seq = seq + 1 WHERE student_id = :id")
                 .param("id", id).update();
     }
@@ -163,6 +179,7 @@ class Students {
             throw ApiError.invalid("Mật khẩu điểm danh tối đa 72 byte UTF-8.");
         }
         if (subject != null) subjects.checkAccess(actor, subject, true);
+        assertUniqueEmail(id, email);
         Student student = db.sql("""
                 INSERT INTO student (student_id, uuid, full_name, email, phone, checkin_password_hash, class_name)
                 VALUES (:id, :uuid, :name, :email, :phone, :hash, :class)
@@ -218,6 +235,22 @@ class Students {
         if (value.isNull()) return null;
         if (!value.isString()) throw ApiError.invalid("Giá trị " + key + " phải là chuỗi.");
         return optional(value.asString(), maxLength);
+    }
+
+    private void assertUniqueEmail(String studentId, String email) {
+        if (email == null) return;
+        String normalized = email.toLowerCase(java.util.Locale.ROOT);
+        db.sql("SELECT pg_advisory_xact_lock(hashtext(:key))::text")
+                .param("key", "iriaegis:student-email:" + normalized).query(String.class).optional();
+        boolean taken = db.sql("""
+                SELECT EXISTS (
+                    SELECT 1 FROM student
+                    WHERE deleted_at IS NULL AND lower(email) = :email AND student_id <> :id
+                )
+                """).param("email", normalized).param("id", studentId).query(Boolean.class).single();
+        if (taken) {
+            throw new ApiError(409, "EMAIL_EXISTS", "Email này đã được dùng cho một hồ sơ sinh viên khác.");
+        }
     }
 
     private static String checkedEmail(String email) {

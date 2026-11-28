@@ -2,6 +2,7 @@ package vn.iriaegis.studentportal;
 
 import java.util.UUID;
 
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import vn.iriaegis.attendance.ClassSessions;
+import vn.iriaegis.auth.AuthRateLimiter;
 import vn.iriaegis.biometrics.BiometricVerification;
 import vn.iriaegis.web.ApiError;
 
@@ -27,15 +29,19 @@ class PublicCheckinController {
     private final ClassSessions classSessions;
     private final BiometricVerification biometrics;
     private final StudentAuth studentAuth;
+    private final AuthRateLimiter rateLimiter;
 
-    PublicCheckinController(ClassSessions classSessions, BiometricVerification biometrics, StudentAuth studentAuth) {
+    PublicCheckinController(ClassSessions classSessions, BiometricVerification biometrics,
+                            StudentAuth studentAuth, AuthRateLimiter rateLimiter) {
         this.classSessions = classSessions;
         this.biometrics = biometrics;
         this.studentAuth = studentAuth;
+        this.rateLimiter = rateLimiter;
     }
 
     @GetMapping("/session/{sessionId}")
-    ClassSessions.PublicSession sessionInfo(@PathVariable UUID sessionId) {
+    ClassSessions.PublicSession sessionInfo(@PathVariable UUID sessionId, HttpServletRequest httpRequest) {
+        rateLimiter.check("qr-session", httpRequest.getRemoteAddr(), sessionId.toString());
         return classSessions.publicInfo(sessionId);
     }
 
@@ -45,7 +51,9 @@ class PublicCheckinController {
             @RequestParam("qr_code") String qrCode,
             @RequestParam(name = "student_id", required = false) String studentId,
             @RequestParam(name = "file", required = false) MultipartFile file,
-            @RequestHeader(name = HttpHeaders.AUTHORIZATION, required = false) String authorization) {
+            @RequestHeader(name = HttpHeaders.AUTHORIZATION, required = false) String authorization,
+            HttpServletRequest httpRequest) {
+        rateLimiter.check("qr-checkin", httpRequest.getRemoteAddr(), sessionId.toString());
         if (file == null) throw new ApiError(400, "MISSING_FILE", "Gửi kèm ảnh khuôn mặt trực tiếp để điểm danh.");
         String resolvedStudent = studentAuth.tryDecodeStudentId(authorization).orElse(studentId);
         var result = biometrics.verifyQrCheckin(sessionId, qrCode, resolvedStudent, file);

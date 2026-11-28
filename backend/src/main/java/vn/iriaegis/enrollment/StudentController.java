@@ -30,6 +30,9 @@ class StudentController {
     }
 
     record EnrollmentRequest(String studentId, String enrollmentStatus) {}
+    record ResetPasswordRequest(String newPassword) {
+        @Override public String toString() { return "ResetPasswordRequest[redacted]"; }
+    }
 
     @GetMapping("/students")
     PageResult<Students.Student> list(@AuthenticationPrincipal Jwt token, @RequestParam(defaultValue = "50") int limit,
@@ -52,6 +55,13 @@ class StudentController {
     @PutMapping("/students/{id}")
     Students.Student update(@AuthenticationPrincipal Jwt token, @PathVariable String id, @RequestBody JsonNode data) {
         return students.update(sessions.requireReadyAccount(token), id, data);
+    }
+
+    @PostMapping("/students/{id}/password")
+    Map<String, String> resetPassword(@AuthenticationPrincipal Jwt token, @PathVariable String id,
+                                      @RequestBody ResetPasswordRequest request) {
+        students.resetPassword(sessions.requireReadyAccount(token), id, request == null ? null : request.newPassword());
+        return Map.of("message", "Đã đặt lại mật khẩu điểm danh và đăng xuất mọi phiên cũ của sinh viên.");
     }
 
     @DeleteMapping("/students/{id}")

@@ -124,7 +124,8 @@ public class ClassSessions {
     public SessionRecord requireOpenQrSession(UUID sessionId, String qrCode) {
         SessionRecord session = findById(sessionId)
                 .orElseThrow(() -> new ApiError(404, "NOT_FOUND", "Không tìm thấy phiên điểm danh."));
-        if (!"OPEN".equals(session.status())) {
+        LocalDate today = ZonedDateTime.now(LOCAL_ZONE).toLocalDate();
+        if (!"OPEN".equals(session.status()) || session.sessionDate().isBefore(today)) {
             throw new ApiError(410, "SESSION_CLOSED", "Phiên điểm danh đã đóng.");
         }
         if (!QrTotp.verify(session.qrSecret(), qrCode, Instant.now().getEpochSecond())) {
@@ -135,12 +136,13 @@ public class ClassSessions {
     }
 
     public Optional<SessionRecord> findOpenBySubject(String subjectId) {
+        LocalDate today = ZonedDateTime.now(LOCAL_ZONE).toLocalDate();
         return db.sql("""
                 SELECT cs.*, s.subject_name
                 FROM class_session cs JOIN subject s USING (subject_id)
-                WHERE cs.subject_id = :subject AND cs.status = 'OPEN' AND s.deleted_at IS NULL
+                WHERE cs.subject_id = :subject AND cs.status = 'OPEN' AND cs.session_date >= :today AND s.deleted_at IS NULL
                 ORDER BY cs.opened_at DESC LIMIT 1
-                """).param("subject", subjectId).query(ClassSessions::read).optional();
+                """).param("subject", subjectId).param("today", today).query(ClassSessions::read).optional();
     }
 
     public Optional<SessionRecord> findById(UUID id) {

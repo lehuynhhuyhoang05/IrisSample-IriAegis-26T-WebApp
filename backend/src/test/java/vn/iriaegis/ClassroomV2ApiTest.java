@@ -120,6 +120,7 @@ class ClassroomV2ApiTest extends AbstractApiTest {
             // 6. Student A sees their attendance in /student/me & /student/attendance
             JsonNode me = send("GET", "/student/me", null, studentToken, 200);
             assertThat(me.get("courses").get(0).get("present_count").asLong()).isGreaterThanOrEqualTo(1);
+            assertThat(me.get("courses").get(0).get("checked_in_active_session").asBoolean()).isTrue();
             JsonNode hist = send("GET", "/student/attendance", null, studentToken, 200);
             assertThat(hist.get("total").asInt()).isGreaterThanOrEqualTo(1);
 
@@ -136,6 +137,98 @@ class ClassroomV2ApiTest extends AbstractApiTest {
             if (sessionId != null) {
                 db.sql("DELETE FROM class_session WHERE id = :id").param("id", sessionId).update();
             }
+        }
+    }
+
+    @Test
+    void businessLogicGuardsEnforceEmailUniquenessSessionRevocationStaleCloseAndFutureDates() throws Exception {
+        String teacher = login("DEMO-01", demoPassword());
+        String suffix = UUID.randomUUID().toString().substring(0, 8);
+        String subj = "AUD-" + suffix;
+        String s1 = "AUD1-" + suffix;
+        String s2 = "AUD2-" + suffix;
+        String sharedEmail = "audit-" + suffix + "@iriaegis.test";
+        UUID openSession = null;
+        UUID staleSession = null;
+
+        try {
+            // Create temporary subject owned by teacher
+            send("POST", "/subjects", Map.of("subject_id", subj, "subject_name", "Môn kiểm thử nghiệp vụ"), teacher, 201);
+
+            // 1. Unique active student email enforced on create and update
+            send("POST", "/students", Map.of(
+                    "student_id", s1, "full_name", "SV Audit 1", "email", sharedEmail,
+                    "checkin_password", "InitPass-26!", "subject_id", subj), teacher, 201);
+            JsonNode dupCreate = send("POST", "/students", Map.of(
+                    "student_id", s2, "full_name", "SV Audit 2", "email", sharedEmail.toUpperCase(),
+                    "checkin_password", "InitPass-26!", "subject_id", subj), teacher, 409);
+            assertThat(dupCreate.get("error").get("code").asString()).isEqualTo("EMAIL_EXISTS");
+
+            send("POST", "/students", Map.of(
+                    "student_id", s2, "full_name", "SV Audit 2", "subject_id", subj), teacher, 201);
+            JsonNode dupUpdate = send("PUT", "/students/" + s2, Map.of("email", sharedEmail), teacher, 409);
+            assertThat(dupUpdate.get("error").get("code").asString()).isEqualTo("EMAIL_EXISTS");
+
+            // 2. Teacher resets student password via POST /students/{id}/password -> student logs in; reset revokes old JWT
+            send("POST", "/students/" + s2 + "/password", Map.of("new_password", "ResetPass-26!"), teacher, 200);
+            String tokenBeforeReset = send("POST", "/student/auth/login",
+                    Map.of("student_id", s2, "password", "ResetPass-26!"), null, 200).get("access_token").asString();
+            send("GET", "/student/me", null, tokenBeforeReset, 200);
+
+            // Teacher resets again -> revokes tokenBeforeReset
+            send("POST", "/students/" + s2 + "/password", Map.of("new_password", "ResetPass2-26!"), teacher, 200);
+            send("GET", "/student/me", null, tokenBeforeReset, 401);
+
+            // Student logs in and changes password -> revokes current token
+            String tokenAfterReset = send("POST", "/student/auth/login",
+                    Map.of("student_id", s2, "password", "ResetPass2-26!"), null, 200).get("access_token").asString();
+            send("POST", "/student/change-password",
+                    Map.of("current_password", "ResetPass2-26!", "new_password", "SelfPass-26!"), tokenAfterReset, 200);
+            send("GET", "/student/me", null, tokenAfterReset, 401);
+            String tokenAfterSelf = send("POST", "/student/auth/login",
+                    Map.of("student_id", s2, "password", "SelfPass-26!"), null, 200).get("access_token").asString();
+
+            // 3. Far-future manual check-in date rejected (422)
+            send("POST", "/attendance", Map.of(
+                    "student_id", s1, "subject_id", subj,
+                    "uuid", UUID.randomUUID().toString(), "checkin_date", "2099-01-01"), teacher, 422);
+
+            // 4. Stale OPEN class_session from yesterday is hidden from /sessions/active and rejected (410) on QR check-in
+            staleSession = UUID.randomUUID();
+            db.sql("""
+                    INSERT INTO class_session (id, subject_id, session_date, opened_by, opened_at, late_after_at, qr_secret, status)
+                    VALUES (:id, :subj, current_date - 2, 'DEMO-01', now() - interval '2 days', now() - interval '2 days', '0123456789abcdef', 'OPEN')
+                    """).param("id", staleSession).param("subj", subj).update();
+            assertThat(send("GET", "/sessions/active?subject_id=" + subj, null, teacher, 200).get("active").asBoolean()).isFalse();
+            var staleQr = multipart("/checkin/qr", null,
+                    Map.of("session_id", staleSession.toString(), "qr_code", "123456", "student_id", s1),
+                    "file", "q.png", "image/png", samplePng());
+            assertThat(staleQr.statusCode()).isEqualTo(410);
+            db.sql("DELETE FROM class_session WHERE id = :id").param("id", staleSession).update();
+            staleSession = null;
+
+            // 5. Opened class_session with 0 check-ins still counts toward total_sessions, and checked_in_active_session starts false
+            JsonNode opened = send("POST", "/sessions", Map.of("subject_id", subj, "late_after_minutes", 15), teacher, 201);
+            openSession = UUID.fromString(opened.get("session_id").asString());
+            JsonNode summary = send("GET", "/subjects/" + subj + "/attendance-summary", null, teacher, 200);
+            assertThat(summary.get("total_sessions").asLong()).isEqualTo(1);
+            JsonNode meBefore = send("GET", "/student/me", null, tokenAfterSelf, 200);
+            assertThat(meBefore.get("courses").get(0).get("total_sessions").asLong()).isEqualTo(1);
+            assertThat(meBefore.get("courses").get(0).get("checked_in_active_session").asBoolean()).isFalse();
+
+            // 6. Soft-deleting the subject automatically closes its OPEN class_session
+            send("DELETE", "/subjects/" + subj, null, teacher, 204);
+            String dbStatus = db.sql("SELECT status FROM class_session WHERE id = :id")
+                    .param("id", openSession).query(String.class).single();
+            assertThat(dbStatus).isEqualTo("CLOSED");
+        } finally {
+            db.sql("DELETE FROM checkin_history WHERE subject_id = :s").param("s", subj).update();
+            if (openSession != null) db.sql("DELETE FROM class_session WHERE id = :id").param("id", openSession).update();
+            if (staleSession != null) db.sql("DELETE FROM class_session WHERE id = :id").param("id", staleSession).update();
+            db.sql("DELETE FROM enrollment WHERE subject_id = :s").param("s", subj).update();
+            db.sql("DELETE FROM student_auth_session WHERE student_id IN (:a, :b)").param("a", s1).param("b", s2).update();
+            db.sql("DELETE FROM student WHERE student_id IN (:a, :b)").param("a", s1).param("b", s2).update();
+            db.sql("DELETE FROM subject WHERE subject_id = :s").param("s", subj).update();
         }
     }
 

@@ -74,6 +74,9 @@ public class Attendance {
 
         var now = ZonedDateTime.now(LOCAL_ZONE);
         LocalDate date = input.checkinDate() == null ? now.toLocalDate() : input.checkinDate();
+        if (date.isAfter(now.toLocalDate().plusDays(1))) {
+            throw ApiError.invalid("Ngày điểm danh không được ở tương lai.");
+        }
         LocalTime time = input.checkinTime() == null ? now.toLocalTime().truncatedTo(ChronoUnit.SECONDS) : input.checkinTime();
         var openSession = findActiveSessionForDate(input.subjectId(), date);
         String attendanceStatus = openSession.map(s -> s.isLate(java.time.Instant.now()) ? "LATE" : "ON_TIME").orElse("ON_TIME");
@@ -239,7 +242,19 @@ public class Attendance {
                 WHERE c.subject_id = :subject AND c.deleted_at IS NULL AND st.deleted_at IS NULL
                     AND c.checkin_date BETWEEN coalesce(:dateFrom, '-infinity'::date) AND coalesce(:dateTo, 'infinity'::date)
                 """;
-        long total = db.sql("SELECT count(DISTINCT c.checkin_date) " + checkins).param("subject", subject)
+        long total = db.sql("""
+                SELECT count(DISTINCT d) FROM (
+                    SELECT c.checkin_date AS d
+                    FROM checkin_history c JOIN student st USING (student_id)
+                    WHERE c.subject_id = :subject AND c.deleted_at IS NULL AND st.deleted_at IS NULL
+                        AND c.checkin_date BETWEEN coalesce(:dateFrom, '-infinity'::date) AND coalesce(:dateTo, 'infinity'::date)
+                    UNION
+                    SELECT cs.session_date AS d
+                    FROM class_session cs
+                    WHERE cs.subject_id = :subject
+                        AND cs.session_date BETWEEN coalesce(:dateFrom, '-infinity'::date) AND coalesce(:dateTo, 'infinity'::date)
+                ) sessions
+                """).param("subject", subject)
                 .param("dateFrom", from, Types.DATE).param("dateTo", to, Types.DATE).query(Long.class).single();
         var items = db.sql("WITH checked AS (SELECT c.student_id, count(*) AS present " + checkins + " GROUP BY c.student_id)"
                         + """

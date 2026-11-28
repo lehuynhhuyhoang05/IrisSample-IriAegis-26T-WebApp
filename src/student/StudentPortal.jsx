@@ -19,6 +19,7 @@ export default function StudentPortal() {
   const [tab, setTab] = useState('home') // 'home' | 'history' | 'face'
   const [capturing, setCapturing] = useState(false)
   const [feedback, setFeedback] = useState('')
+  const [loginNotice, setLoginNotice] = useState('')
   const task = useTask()
 
   useEffect(() => {
@@ -53,7 +54,9 @@ export default function StudentPortal() {
   if (!session?.access_token) {
     return (
       <StudentLogin
+        notice={loginNotice}
         onSuccess={loggedIn => {
+          setLoginNotice('')
           saveStudentSession(loggedIn)
           setSession(loggedIn)
         }}
@@ -241,14 +244,19 @@ export default function StudentPortal() {
                         {course.late_count > 0 ? ` (${course.late_count} lần đi muộn)` : ''}
                         {warning ? ' · Cảnh báo chuyên cần thấp' : ''}
                       </p>
-                      {course.active_session_id && (
-                        <a
-                          className="student-link-btn"
-                          href={`#/checkin?s=${encodeURIComponent(course.active_session_id)}`}
-                        >
-                          Phiên đang mở · Điểm danh ngay →
-                        </a>
-                      )}
+                      {course.active_session_id &&
+                        (course.checked_in_active_session ? (
+                          <div>
+                            <Badge tone="success">Đã điểm danh phiên hôm nay</Badge>
+                          </div>
+                        ) : (
+                          <a
+                            className="student-link-btn"
+                            href={`#/checkin?s=${encodeURIComponent(course.active_session_id)}`}
+                          >
+                            Phiên đang mở · Điểm danh ngay →
+                          </a>
+                        ))}
                     </article>
                   )
                 })
@@ -336,7 +344,15 @@ export default function StudentPortal() {
               )}
             </section>
 
-            <StudentPasswordCard token={session.access_token} />
+            <StudentPasswordCard
+              token={session.access_token}
+              onPasswordChanged={() => {
+                saveStudentSession(null)
+                setSession(null)
+                setDashboard(null)
+                setLoginNotice('Đã đổi mật khẩu và đăng xuất mọi phiên cũ. Vui lòng đăng nhập lại.')
+              }}
+            />
           </>
         )}
       </main>
@@ -344,7 +360,7 @@ export default function StudentPortal() {
   )
 }
 
-function StudentLogin({ onSuccess }) {
+function StudentLogin({ notice, onSuccess }) {
   const [identifier, setIdentifier] = useState('')
   const [password, setPassword] = useState('')
   const task = useTask()
@@ -366,6 +382,7 @@ function StudentLogin({ onSuccess }) {
             </a>
           </div>
           <h1>Đăng nhập Sinh viên</h1>
+          {notice && <Notice tone="success">{notice}</Notice>}
           {task.error && <Notice tone="danger">{task.error}</Notice>}
           <form
             className="portal-form"
@@ -409,22 +426,19 @@ function StudentLogin({ onSuccess }) {
   )
 }
 
-function StudentPasswordCard({ token }) {
+function StudentPasswordCard({ token, onPasswordChanged }) {
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
-  const [saved, setSaved] = useState(false)
   const task = useTask()
 
   return (
     <section className="student-card">
       <h2>Đổi mật khẩu</h2>
       {task.error && <Notice tone="danger">{task.error}</Notice>}
-      {saved && <Notice tone="success">Đã đổi mật khẩu thành công.</Notice>}
       <form
         className="portal-form"
         onSubmit={e => {
           e.preventDefault()
-          setSaved(false)
           task.run(async signal => {
             await studentRequest('/student/change-password', {
               method: 'POST',
@@ -434,7 +448,7 @@ function StudentPasswordCard({ token }) {
             })
             setCurrentPassword('')
             setNewPassword('')
-            setSaved(true)
+            onPasswordChanged?.()
           })
         }}
       >

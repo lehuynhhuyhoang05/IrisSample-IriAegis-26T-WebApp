@@ -103,6 +103,10 @@ public class Subjects {
     @Transactional
     void delete(Account actor, String id) {
         requireSubject(actor, id, true);
+        db.sql("""
+                UPDATE class_session SET status = 'CLOSED', closed_at = coalesce(closed_at, now())
+                WHERE subject_id = :id AND status = 'OPEN'
+                """).param("id", id).update();
         db.sql("UPDATE subject SET deleted_at = now(), updated_at = now() WHERE subject_id = :id")
                 .param("id", id).update();
     }

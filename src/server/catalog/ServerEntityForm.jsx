@@ -74,6 +74,13 @@ export function ServerEntityForm({ entity, row, subjectId, onSaved, onClose }) {
           : `${config.path}${editing ? `/${encodeURIComponent(row[config.key])}` : ''}`,
         { method: editing ? 'PUT' : 'POST', body, signal }
       )
+      if (entity === 'students' && editing && values.checkin_password) {
+        await api.request(`/students/${encodeURIComponent(row[config.key])}/password`, {
+          method: 'POST',
+          body: { new_password: values.checkin_password },
+          signal,
+        })
+      }
       if (entity === 'students' && !editing && faceFile) {
         const createdId = result?.student_id || values.student_id?.trim()
         if (createdId) {
@@ -113,19 +120,22 @@ export function ServerEntityForm({ entity, row, subjectId, onSaved, onClose }) {
           .filter(
             ([key]) =>
               !(entity === 'courses' && key === 'instructor_id' && actor.role !== 'SUPER_ADMIN') &&
-              !(editing && key === 'checkin_password') &&
               !(legacySource && key === 'admin_id')
           )
           .map(([key, label, type, required], index) => (
             <Field
               key={key}
-              label={label}
+              label={
+                editing && key === 'checkin_password'
+                  ? 'Đặt lại mật khẩu điểm danh (để trống nếu giữ nguyên)'
+                  : label
+              }
               type={type}
               required={required}
               disabled={editing && key === config.key}
               autoFocus={index === 0}
               autoComplete={type === 'password' ? 'new-password' : undefined}
-              minLength={type === 'password' && entity === 'admins' ? 6 : undefined}
+              minLength={type === 'password' && (entity === 'admins' || editing) ? 6 : undefined}
               value={values[key]}
               onChange={event => setValues({ ...values, [key]: event.target.value })}
               hint={
@@ -137,7 +147,9 @@ export function ServerEntityForm({ entity, row, subjectId, onSaved, onClose }) {
                       ? 'Để trống để server tự sinh mã.'
                       : key === 'subject_status'
                         ? 'Mặc định ASSIGNED; dùng giá trị trạng thái được nhóm server thống nhất.'
-                        : undefined
+                        : editing && key === 'checkin_password'
+                          ? 'Tối thiểu 6 ký tự. Khi đặt lại, mọi phiên Cổng Sinh viên đang mở của sinh viên này sẽ bị đăng xuất.'
+                          : undefined
               }
             />
           ))}

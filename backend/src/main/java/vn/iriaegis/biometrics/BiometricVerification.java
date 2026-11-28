@@ -285,6 +285,8 @@ public class BiometricVerification {
 
     private void assertNoDuplicateEnrollment(String studentId, String modelVersion, float[] embedding,
                                              boolean revealOwner) {
+        // Serialize concurrent face enrollments so two simultaneous requests with the same face cannot race past the check.
+        db.sql("SELECT pg_advisory_xact_lock(hashtext('iriaegis:face-enroll'))::text").query(String.class).optional();
         List<StoredTemplate> others = db.sql("""
                 SELECT fe.student_id, st.full_name, fe.model_version, array_to_json(fe.embedding)::text AS embedding_json
                 FROM student_face_embedding fe JOIN student st USING (student_id)
@@ -318,6 +320,10 @@ public class BiometricVerification {
 
     private void assertNoSessionProxyCheckin(String subjectId, LocalDate date, String studentId,
                                              String modelVersion, float[] probeEmbedding) {
+        // Serialize biometric check-ins within the same (subject, date) so two concurrent proxy requests cannot race.
+        db.sql("SELECT pg_advisory_xact_lock(hashtext(:lockKey))::text")
+                .param("lockKey", "iriaegis:checkin:" + subjectId + ":" + date)
+                .query(String.class).optional();
         List<StoredTemplate> checkedToday = db.sql("""
                 SELECT c.student_id, c.student_name AS full_name, c.model_version,
                        array_to_json(c.probe_embedding)::text AS embedding_json
@@ -351,7 +357,11 @@ public class BiometricVerification {
         }
         String student = studentId.strip();
         String subject = subjectId.strip();
-        LocalDate date = checkinDate == null ? ZonedDateTime.now(LOCAL_ZONE).toLocalDate() : checkinDate;
+        LocalDate today = ZonedDateTime.now(LOCAL_ZONE).toLocalDate();
+        LocalDate date = checkinDate == null ? today : checkinDate;
+        if (date.isAfter(today.plusDays(1))) {
+            throw ApiError.invalid("Ngày điểm danh không được ở tương lai.");
+        }
 
         return tx.execute(status -> {
             subjects.checkAccess(actor, subject, false);

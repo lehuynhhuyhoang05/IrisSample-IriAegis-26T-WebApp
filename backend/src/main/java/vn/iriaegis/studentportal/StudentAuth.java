@@ -70,19 +70,26 @@ public class StudentAuth {
         }
         rateLimiter.check("student-login", clientIp, id);
 
-        Optional<CredentialRow> found = db.sql("""
+        var matchesFound = db.sql("""
                 SELECT st.student_id, st.full_name, st.email, st.phone, st.checkin_password_hash,
                        EXISTS (SELECT 1 FROM student_face_embedding fe WHERE fe.student_id = st.student_id) AS has_face_template,
                        coalesce((SELECT fe.face_locked FROM student_face_embedding fe WHERE fe.student_id = st.student_id), false) AS face_locked
                 FROM student st
                 WHERE st.deleted_at IS NULL
                   AND (st.student_id = :id OR lower(st.email) = lower(:id))
-                LIMIT 1
+                ORDER BY CASE WHEN st.student_id = :id THEN 0 ELSE 1 END, st.student_id
+                LIMIT 2
                 """).param("id", id).query((row, idx) -> new CredentialRow(
                 new StudentProfile(row.getString("student_id"), row.getString("full_name"),
                         row.getString("email"), row.getString("phone"),
                         row.getBoolean("has_face_template"), row.getBoolean("face_locked")),
-                row.getString("checkin_password_hash"))).optional();
+                row.getString("checkin_password_hash"))).list();
+
+        if (matchesFound.size() > 1 && !id.equals(matchesFound.getFirst().profile().studentId())) {
+            throw new ApiError(409, "AMBIGUOUS_EMAIL",
+                    "Email này trùng với nhiều hồ sơ sinh viên. Vui lòng đăng nhập bằng Mã sinh viên (MSSV).");
+        }
+        Optional<CredentialRow> found = matchesFound.stream().findFirst();
 
         String hash = found.map(CredentialRow::passwordHash).filter(h -> h != null && !h.isBlank()).orElse(unusedHash);
         boolean matches = passwords.matches(password, hash);
