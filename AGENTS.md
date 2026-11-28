@@ -4,7 +4,12 @@
 
 ## Cách làm việc
 
-Khi tiếp nhận repo hoặc đổi coding agent, bắt đầu ở [checkpoint và playbook](docs/engineering/handoff.md). Các skill trong `.agents/skills/` dùng được dưới dạng Markdown trên mọi nền tảng. Quyết định và bằng chứng nằm trong Git để người tiếp quản đọc được từ checkout mới.
+Khi tiếp nhận repo hoặc đổi coding agent, bắt đầu ở [checkpoint và playbook](docs/engineering/handoff.md) và đồ thị tri thức **Graphify** tại `graphify-out/`:
+- Đọc [graphify-out/wiki/index.md](graphify-out/wiki/index.md) hoặc [graphify-out/GRAPH_REPORT.md](graphify-out/GRAPH_REPORT.md) trước khi grep/đọc thô nhiều file (hoặc dùng `graphify query` / `graphify explain` / `graphify path` nếu có CLI).
+- Sau khi sửa mã nguồn, cập nhật đồ thị cục bộ không tốn token LLM bằng `graphify update . && graphify export wiki`.
+- Kế hoạch nâng cấp AI & CS nằm tại [docs/engineering/ai-engineering.md](docs/engineering/ai-engineering.md) và lý thuyết nền tảng tại [docs/engineering/ai-cs-study-guide.md](docs/engineering/ai-cs-study-guide.md).
+
+Các skill trong `.agents/skills/` dùng được dưới dạng Markdown trên mọi nền tảng. Quyết định và bằng chứng nằm trong Git để người tiếp quản đọc được từ checkout mới.
 
 - `HuyHoang` là nhánh tích hợp hiện tại. Mở nhánh ngắn cho từng hạng mục. Mỗi hạng mục có kết quả quan sát được, tiêu chí nghiệm thu và bằng chứng kiểm thử để review qua PR.
 - Bắt đầu từ một luồng người dùng chạy xuyên qua giao diện, API và dữ liệu. Khi đổi API, đối chiếu nơi gọi trong frontend và ghi rõ phần tương thích hoặc quyết định thay đổi hợp đồng. Xem [bản đồ source và quy ước đặt tên](docs/engineering/SOURCE-MAP.md).

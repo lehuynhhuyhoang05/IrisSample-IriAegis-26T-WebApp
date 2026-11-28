@@ -1,33 +1,60 @@
-# Kế hoạch AI Engineering và bằng chứng cho portfolio
+# Kế hoạch AI Engineering, Computer Science & Bằng chứng Portfolio
 
-**Bài toán:** trong buổi học, xác minh người có mặt là sinh viên vừa được chọn. Ba quyết định có nhãn đánh giá riêng: có đúng một mặt đủ chất lượng, có bằng chứng người thật, và ảnh có khớp mẫu đăng ký của sinh viên hay không. Chỉ backend có quyền quyết định ghi lượt điểm danh. Phần có sẵn được mô tả trong [luồng liveness](LIVENESS.md).
+**Trạng thái hiện tại (28/11/2026):** Phần ứng dụng full-stack (React 19 + Java 25 Spring Boot 4 + PostgreSQL 17/Flyway + FastAPI AI + Docker Compose + Cloudflare Tunnel + kiểm thử tự động 75 unit JS / 27 Java / 12 UI / 4 E2E) đã ổn định. Trọng tâm tiếp theo chuyển sang nâng cấp chiều sâu **AI Engineer** và **Computer Science / ML Systems**.
 
-## Từ baseline tới thí nghiệm
+Tài liệu lý thuyết nền tảng gắn với mã nguồn nằm tại [Sổ tay AI & CS](ai-cs-study-guide.md).
 
-| Mốc | Việc AI Engineer thực hiện | Đầu ra review được |
-|---|---|---|
-| E0 – Đóng gói baseline | Ghi SHA của FE, nguồn MiniVision, checksum weights, input/crop, thiết bị, runtime, kích thước ảnh và cấu hình. Chạy cùng tập trên laptop và Safari iPhone thật. | Manifest + lệnh tái lập + bảng lỗi theo từng bước. Ghi riêng lỗi transport, timeout và lỗi chất lượng ảnh. |
-| E1 – Đánh giá liveness | Thu phiên có đồng ý với nhãn người thật hoặc vật trình diễn thử nghiệm. Gắn thiết bị, điều kiện sáng, loại mẫu, lần thử và phiên bản. | Dataset card, số phiên và số người mỗi nhóm, bảng PAD và tỷ lệ phiên hoàn thành. |
-| E2 – Xác minh 1:1 | Dùng detector/alignment và encoder được phép sử dụng. ArcFace 512 chiều là ứng viên theo kế hoạch mentor. Đăng ký ở một phiên, đối chiếu ảnh từ phiên khác, kiểm tra đúng chuẩn crop, thứ tự kênh, normalization và cosine. | Bộ cặp cùng/khác người, đường ROC/DET và ngưỡng chọn được giải thích. Lưu model card ghi nguồn weights, giấy phép, giới hạn. |
-| E3 – Tối ưu | Profile từng đoạn camera → gửi → inference → trả kết quả. Chọn một giả thuyết như tải model một lần khi service khởi động hoặc thu nhỏ payload trong giới hạn chất lượng. | Benchmark A/B cùng thiết bị/tập dữ liệu, so latency và sai số. Có quyết định giữ hoặc bỏ thay đổi. |
-| E4 – Phục vụ và giám sát | Ghi phiên bản pipeline cùng verdict phía dịch vụ, phân biệt thiếu bằng chứng với từ chối danh tính. Theo dõi theo thiết bị, model, tỷ lệ thử lại và lỗi. | Bản release gắn digest, dashboard trên số liệu tổng hợp, diễn tập quay lui và kết quả kiểm thử A02. |
+---
 
-## Giao thức đánh giá dùng cho A01
+## Vấn đề baseline đã phát hiện thực nghiệm
 
-1. **Lập danh mục.** Dùng mã người tham gia ngẫu nhiên, mã phiên, mã thiết bị và nhãn. Lưu ảnh thô ở kho riêng có hạn lưu, tách thông tin đồng ý khỏi tập phân tích. Git chỉ lưu schema, manifest đã khử định danh phù hợp, checksum và kết quả tổng hợp. Ghi quy trình rút đồng ý/xóa mẫu. Dữ liệu giả dùng để test plumbing. Phép đo sinh trắc cần dữ liệu có nhãn và quyền sử dụng phù hợp.
-2. **Chia dữ liệu trước thí nghiệm.** Tách theo người giữa tập phát triển, hiệu chỉnh và test. Giữ mọi frame của cùng lượt trong một tập. Trong mỗi tập, ảnh tham chiếu và ảnh cần xác minh đến từ các phiên khác nhau. Ghi seed, danh sách mã split và cách tạo cặp. Đếm số người và phiên độc lập để tránh hàng nghìn frame của một người tạo cảm giác tập test lớn.
-3. **Chốt giả thuyết và ngưỡng trên tập hiệu chỉnh.** Ví dụ, thời gian nhận frame sau flash trên Safari liên quan đến tỷ lệ từ chối nhầm. Thu timestamp lúc trình bày màu, lúc lấy frame mới và thời gian inference. So theo thiết bị/điều kiện sáng, giữ bản chuẩn để đối chiếu. Khóa cấu hình trước khi chạy test độc lập.
-4. **Đánh giá từng tầng.** PAD: APCER là tỷ lệ mẫu trình diễn bị chấp nhận trong từng loại đã thử; BPCER là tỷ lệ lượt người thật bị phân loại sai. Đối sánh: FMR là tỷ lệ cặp khác người được chấp nhận; FNMR là tỷ lệ cặp cùng người bị từ chối. Báo FNMR tại FMR mục tiêu đã chọn, kèm số tử/mẫu. Đếm riêng trường hợp không thu được mặt, không hoàn tất hoặc lỗi mạng. Với sản phẩm, báo tỷ lệ thành công trên **tất cả lượt bắt đầu**, thời gian đến kết quả p50/p95, số lần thử lại. [NIST FRTE 1:1](https://pages.nist.gov/frvt/html/frvt11.html)
-5. **Đặt điều kiện phát hành trước khi đo.** Chủ dự án ghi ngân sách FMR, thời gian p95 và mức từ chối người thật chấp nhận được theo mục đích demo/pilot. So bản ứng viên với baseline trên cùng split, gồm iPhone thật. Với tập nhỏ, công bố độ bất định (ví dụ bootstrap theo người), trường hợp chưa đủ mẫu và lỗi đáng kể. Giữ baseline nếu cải thiện tốc độ đi kèm lỗi sai danh tính vượt ngân sách.
-6. **Tái lập.** Mỗi run ghi ID, Git SHA, checksum model, manifest/split, cấu hình tiền xử lý, ngưỡng, môi trường, số mẫu bỏ qua và lý do. Lưu bảng kết quả dạng CSV/JSON + giải thích ngắn. Có thể dùng MLflow khi đã có nhiều run cần tìm kiếm. Khởi đầu bằng artifact nhỏ trong CI và kho riêng cho dữ liệu hạn chế quyền.
+Thử nghiệm đối sánh thực tế trên `ai/pipeline.py` (baseline `mobilefacenet-192d-v1`, cắt bounding box không alignment) cho thấy:
+- Ảnh người dùng Việt Nam đối sánh với ảnh chân dung Donald Trump vẫn cho **raw cosine = `0.69`** (từ chối đúng ở ngưỡng `0.75`, nhưng biên an toàn chỉ còn `0.06` — rất nguy hiểm cho Kiosk 1:N).
+- **4 nguyên nhân gốc:** (1) thiếu 5-point Umeyama Face Alignment dù đã có 478 landmarks MediaPipe, (2) anisotropy của `mobile_face_net.tflite` 192-D, (3) hiển thị raw `cosine * 100%` chưa calibrate, (4) `DEFAULT_PAD_THRESHOLD = 0.108` chưa có benchmark ISO/IEC 30107-3 và global `threading.Lock()` khóa tuần tự inference.
 
-### Chọn việc có giá trị cho CV
+---
 
-| Vai trò muốn chứng minh | Bằng chứng nên có | Câu mô tả chỉ điền sau khi đo |
-|---|---|---|
-| AI Engineer | Benchmark tái lập và phân tích lỗi iPhone/laptop | “Thiết kế đánh giá PAD trên [N phiên, K thiết bị], xác định [nguyên nhân], thay đổi BPCER từ [A] xuống [B] tại [điều kiện và APCER].” |
-| Applied ML / inference | Model card, kiểm thử sai khác preprocessing, profiler và bảng A/B | “Giảm p95 suy luận từ [A] còn [B] ms trên [phần cứng] với [FNMR tại FMR đã chọn].” |
-| Full-stack AI | Test một phiên xác minh được dùng một lần và kết quả được ghi đúng buổi học | “Tích hợp suy luận vào giao dịch điểm danh Java/PostgreSQL, kiểm chứng bằng [ca đồng thời, mất mạng, thử lại].” |
-| DevOps / MLOps | Release manifest, log triển khai staging và diễn tập rollback | “Triển khai phiên bản ứng dụng–model theo digest, đo thời gian phục hồi [T] bằng diễn tập [tình huống].” |
+## Lộ trình 4 Chặng phát triển AI & CS
 
-Chỉ ghi đóng góp cá nhân thực hiện được, ghi nhận model và module kế thừa. Thí nghiệm huấn luyện/fine-tune chỉ đáng làm khi phân tích baseline chỉ ra lỗi có hệ thống và có đủ dữ liệu được phép dùng. Ưu tiên một bộ đánh giá tin cậy và một cải thiện đo được cho bản portfolio đầu.
+### Chặng AI-1 — Độ chính xác cốt lõi & Sửa dứt điểm lỗi Impostor Overlap (`69%`)
+- **Phạm vi:**
+  1. Cài đặt **5-Point Umeyama Face Alignment** (`ai/alignment.py`) dùng trực tiếp 5 mốc từ MediaPipe 478 landmarks → warp chuẩn `112×112`.
+  2. Nâng cấp encoder sang **ArcFace 512-D ONNX** (`w600k_mbf` hoặc `w600k_r50` trên `onnxruntime`, giữ migration DB `V14` hỗ trợ `model_version` mới và hướng dẫn re-enroll).
+  3. Thêm **Face Quality Gate** (`ai/quality.py`): lọc ảnh mờ (`Laplacian variance`), lệch góc đầu (`solvePnP` yaw/pitch/roll), ánh sáng quá tối/cháy, khoảng cách đồng tử quá nhỏ.
+  4. Thêm **Score Calibration** (`Platt/Logistic calibration`) trả về cả `raw_cosine` (cho audit/nghiên cứu) và `calibrated_confidence` (cho UI hiển thị).
+- **Tiêu chí nghiệm thu:**
+  - Test thực tế mặt người dùng vs Donald Trump: raw cosine tụt từ `0.69` xuống `< 0.20`, margin Genuine–Impostor tăng rõ rệt.
+  - Pytest unit + integration kiểm tra alignment, quality gate (ảnh mờ / quay nghiêng bị từ chối rõ lý do) và xác minh 1:1 / 1:N đầu cuối.
+
+### Chặng AI-2 — Biometric Evaluation & Benchmark chuẩn Khoa học (Bằng chứng CV)
+- **Phạm vi:**
+  1. Xây bộ công cụ đánh giá tái lập `ai/eval/` (chạy độc lập, ghi rõ Git SHA, model SHA-256, seed, split tách theo người).
+  2. **Verification (1:1):** tính phân phối Genuine vs Impostor, vẽ **ROC & DET curve**, xuất **EER**, **TAR @ FAR = $10^{-3}$ / $10^{-4}$** kèm bootstrap confidence interval.
+  3. **Identification (1:N):** mô phỏng mở rộng $N$, tính **Rank-1**, **FNIR @ FPIR = $10^{-2}$** và công thức chọn ngưỡng động theo kích thước lớp.
+  4. **PAD (ISO/IEC 30107-3):** đo **APCER** (tách theo print / screen replay), **BPCER**, **ACER** trên tập dữ liệu có đồng ý (gồm laptop + Safari iPhone thật).
+- **Tiêu chí nghiệm thu:**
+  - Xuất báo cáo tự động (`docs/engineering/eval-report.md` + biểu đồ + JSON/CSV) so sánh **Baseline (`mobilefacenet-192d`) vs Upgraded (`arcface-512d + alignment`)** trên cùng một split.
+
+### Chặng AI-3 — Chống giả mạo đa tầng (Multi-scale PAD + Cryptographic Challenge)
+- **Phạm vi:**
+  1. Chuyển `MiniFASNetV2 (2.7)` sang ONNX và ghép **Multi-scale Ensemble** với `MiniFASNetV1SE (4.0)` → loại bỏ hoàn toàn PyTorch khỏi runtime Docker AI (giảm dung lượng image & RAM).
+  2. Bổ sung **Server-Issued Challenge Nonce** (TTL 30 giây, dùng 1 lần) liên kết Active Liveness (chớp mắt / quay đầu / flash) phía trình duyệt với phiên verify phía Java backend để chống replay attack.
+  3. Hỗ trợ **Multi-sample Enrollment** (trung bình $L_2$-normalized của 3 ảnh góc thẳng/trái/phải) để giảm FRR thực tế.
+- **Tiêu chí nghiệm thu:**
+  - Giảm `ACER` đo được trên cùng tập test PAD của Chặng AI-2; test backend chứng minh không thể phát lại payload challenge cũ hoặc hết hạn.
+
+### Chặng AI-4 — Computer Science & ML Systems (Vector Search + Concurrency + Quantization)
+- **Phạm vi:**
+  1. Nâng cấp PostgreSQL sang **`pgvector`** + chỉ mục **HNSW** cho tìm kiếm 1:N trong `BiometricVerification.java`; benchmark độ trễ truy vấn ở $N = 10^2, 10^4, 10^5$ so với linear scan $O(N\cdot d)$.
+  2. Gỡ global lock `self._tflite_lock`, tối ưu `onnxruntime.InferenceSession` concurrent execution + thử nghiệm **INT8 Quantization**.
+  3. Chạy load test (Locust / k6 / Python async) đo **P50 / P95 / P99 latency**, **RPS**, **RAM** và độ lệch accuracy sau quantization.
+- **Tiêu chí nghiệm thu:**
+  - Báo cáo benchmark A/B đầy đủ (FP32 vs INT8, Linear Scan vs HNSW, Serial Lock vs Concurrent ORT) lưu trong `docs/engineering/systems-benchmark.md`.
+
+---
+
+## Giao thức đánh giá & Quy tắc minh bạch cho CV
+
+1. **Tách dữ liệu theo người (subject-disjoint split):** Không bao giờ để ảnh của cùng 1 người xuất hiện ở cả tập calibrate ngưỡng và tập test cuối.
+2. **Báo cáo đầy đủ điều kiện đo:** Luôn ghi kèm số người, số phiên, thiết bị (webcam / iPhone Safari), phần cứng CPU, Git SHA và SHA-256 của weights.
+3. **Minh bạch phần kế thừa vs tự xây:** Ghi rõ model pretrained/mã gốc kế thừa và phần tự thiết kế, đo đạc, tối ưu hóa. Chỉ đưa số liệu đã thực sự chạy và tái lập được vào CV.

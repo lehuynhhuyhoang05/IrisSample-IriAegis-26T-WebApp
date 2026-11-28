@@ -1,10 +1,14 @@
 # Bàn giao giữa người phát triển và coding agent
 
-## Trạng thái ngày 27/11/2026
+## Trạng thái ngày 28/11/2026
 
-- Repo phát triển là `lehuynhhuyhoang05/IrisSample-IriAegis-26T-WebApp`, remote `origin`, nhánh tích hợp `HuyHoang`. Mốc frontend trước thay đổi nền tảng là `a2e9698`. Roadmap ban đầu ở `9bfacc0`, bản refactor frontend ở `d5c3d67`. Bộ kế hoạch được soạn trên `docs/engineering-plan` kế thừa ba mốc này. Kiểm tra lịch sử thực tế trước khi tạo nhánh mới.
-- Web Demo, Web Server theo fixture, camera và client liveness đã có. Baseline refactor ghi nhận 70 unit, 150 Playwright Chromium và 75 WebKit qua. Đây là kết quả của lần refactor. Thử Safari iPhone vật lý và đo tỷ lệ lỗi camera vẫn cần có phiên thử riêng.
-- Nhánh triển khai local là `feat/java-foundation`. Backend Java và PostgreSQL chạy qua [hướng dẫn backend](../../backend/README.md). Workflow Java và quality có trong repo (chưa mở PR / chưa có run trên GitHub hoặc bản staging).
+- Repo phát triển là `lehuynhhuyhoang05/IrisSample-IriAegis-26T-WebApp`, remote `origin`, nhánh làm việc hiện tại `feat/java-foundation` (tích hợp sau vào `HuyHoang`).
+- **Đồ thị tri thức Graphify đã bật (`graphify-out/`):** Mọi AI agent (Antigravity, Claude Code, Cursor, Codex, Copilot...) có thể đọc [graphify-out/wiki/index.md](../../graphify-out/wiki/index.md) và [graphify-out/GRAPH_REPORT.md](../../graphify-out/GRAPH_REPORT.md) hoặc truy vấn `graphify-out/graph.json` để nắm kiến trúc toàn hệ thống trước khi đọc code thô.
+- **Phần Full-Stack Dev & UI/UX cơ bản hoàn chỉnh (`f97d093`):**
+  - Backend Java 25 + Spring Boot 4 + PostgreSQL 17 (V1–V13 migrations) đã audit logic nghiệp vụ (advisory lock chống đăng ký trùng mặt/điểm danh hộ, rate limit QR, phân quyền chặt, reset mật khẩu SV, đóng phiên khi xóa môn): **27/27 Java tests PASS**.
+  - Frontend React 19 + Vite (Teacher/Admin Portal + Student Portal + Public QR + Kiosk 1:N), bảng màu nhận diện gốc IriAegis/IriTech, Phosphor duotone/fill icons, font tự đóng gói `Be Vietnam Pro`, bố cục Điểm danh 2 cột desktop, tự động thu gọn/chuẩn hóa ảnh chân dung > 5 MB/WebP client-side (`src/shared/prepare-photo.js`): **75/75 JS unit**, **12/12 Playwright UI (Desktop+Mobile)**, **4/4 Docker E2E (Chromium+WebKit)** PASS.
+  - Docker Compose 5 service (`db`, `ai`, `backend`, `web`, `tunnel`) chạy healthy.
+- **Trọng tâm giai đoạn tiếp theo — AI Engineering & Computer Science:** Xem lộ trình 4 chặng (**AI-1 → AI-4**) tại [ai-engineering.md](ai-engineering.md) và tài liệu tự học nền tảng tại [ai-cs-study-guide.md](ai-cs-study-guide.md). Bắt đầu ở **Chặng AI-1** (5-point Umeyama Alignment + ArcFace 512-D ONNX + Face Quality Gate + Score Calibration để khắc phục impostor overlap 69% trên baseline 192-D).
 
 ## Khởi động một phiên trên bất kỳ nền tảng nào
 
