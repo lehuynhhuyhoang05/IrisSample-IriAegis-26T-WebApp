@@ -42,58 +42,78 @@ export function ServerDetailPage({ entity, id, params }) {
       <ResourceState resource={resource}>
         {data => {
           const row = unwrap(data, config.detail)
+          const courseSummary =
+            entity === 'courses'
+              ? [
+                  id,
+                  row.time_slot,
+                  row.semester_start_date && row.semester_end_date
+                    ? `${row.semester_start_date} – ${row.semester_end_date}`
+                    : null,
+                  actor.role === 'SUPER_ADMIN' && row.instructor_id
+                    ? `GV: ${row.instructor_id}`
+                    : null,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')
+              : id
           return (
             <>
               <PageHeader
                 title={row[config.name] || id}
-                description={id}
+                description={courseSummary}
                 actions={
-                  entity !== 'admins' && (
+                  entity === 'courses' ? (
+                    <>
+                      <Button variant="secondary" onClick={() => setEditing(true)}>
+                        Sửa thông tin
+                      </Button>
+                      <a
+                        className="ui-button ui-button--primary"
+                        href={`#/app/attendance?course=${encodeURIComponent(id)}`}
+                      >
+                        Mở điểm danh →
+                      </a>
+                    </>
+                  ) : entity !== 'admins' ? (
                     <Button variant="secondary" onClick={() => setEditing(true)}>
                       Sửa thông tin
                     </Button>
-                  )
+                  ) : null
                 }
               />
-              <section className="server-card">
-                <dl className="server-details">
-                  {(entity === 'courses'
-                    ? [
-                        ['time_slot', 'Lịch học'],
-                        ['subject_status', 'Trạng thái'],
-                        ['instructor_id', 'Giảng viên'],
-                        ['semester_start_date', 'Bắt đầu học kỳ'],
-                        ['semester_end_date', 'Kết thúc học kỳ'],
-                      ]
-                    : [
-                        ['email', 'Email'],
-                        ['phone', 'Điện thoại'],
-                        ...(entity === 'admins'
-                          ? [
-                              ['admin_code', 'Mã giảng viên'],
-                              ['role', 'Vai trò'],
-                              ['date_of_birth', 'Ngày sinh'],
-                              ['gender', 'Giới tính'],
-                              ['description', 'Mô tả'],
-                            ]
-                          : []),
-                      ]
-                  ).map(([key, label]) => {
-                    let display = row[key] || 'Chưa cập nhật'
-                    if (key === 'subject_status' && row[key] === 'ASSIGNED') {
-                      display = 'Đang phụ trách'
-                    } else if (key === 'role') {
-                      display = row[key] === 'SUPER_ADMIN' ? 'Super Admin' : 'Giảng viên'
-                    }
-                    return (
-                      <div key={key}>
-                        <dt>{label}</dt>
-                        <dd>{display}</dd>
-                      </div>
-                    )
-                  })}
-                </dl>
-              </section>
+              {entity !== 'courses' && (
+                <section className="server-card">
+                  <dl className="server-details">
+                    {[
+                      ['email', 'Email'],
+                      ['phone', 'Điện thoại'],
+                      ...(entity === 'admins'
+                        ? [
+                            ['admin_code', 'Mã giảng viên'],
+                            ['role', 'Vai trò'],
+                            ['date_of_birth', 'Ngày sinh'],
+                            ['gender', 'Giới tính'],
+                            ['description', 'Mô tả'],
+                          ]
+                        : []),
+                    ].map(([key, label]) => {
+                      const display =
+                        key === 'role'
+                          ? row[key] === 'SUPER_ADMIN'
+                            ? 'Super Admin'
+                            : 'Giảng viên'
+                          : row[key] || 'Chưa cập nhật'
+                      return (
+                        <div key={key}>
+                          <dt>{label}</dt>
+                          <dd>{display}</dd>
+                        </div>
+                      )
+                    })}
+                  </dl>
+                </section>
+              )}
               {entity === 'courses' && <SubjectStudents id={id} />}
               {entity === 'students' && (
                 <section className="server-card">
@@ -196,37 +216,32 @@ function SubjectStudents({ id }) {
       path + queryString({ limit: 25, offset, q: search, sort: sortValue(sort) })
     )
   return (
-    <section className="server-section">
+    <section className="server-section" style={{ marginTop: 12, paddingTop: 16 }}>
       <div className="portal-section-heading">
-        <h2>Sinh viên trong môn</h2>
-        <Button
-          onClick={() => {
-            task.setError('')
-            setEnrolling(true)
-          }}
-        >
-          Ghi danh sinh viên
-        </Button>
+        <h2>
+          Sinh viên trong môn
+          {typeof resource.data?.total === 'number' ? ` (${resource.data.total})` : ''}
+        </h2>
+        <div className="ui-actions">
+          <Button
+            variant="secondary"
+            onClick={() => {
+              task.setError('')
+              setEnrolling(true)
+            }}
+          >
+            Ghi danh sinh viên
+          </Button>
+          <Button variant="secondary" onClick={() => setAdding(true)}>
+            Tạo sinh viên mới
+          </Button>
+        </div>
       </div>
-      <div className="ui-actions server-context-actions">
-        <a
-          className="ui-button ui-button--primary"
-          href={`#/app/attendance?course=${encodeURIComponent(id)}`}
-        >
-          Mở điểm danh →
-        </a>
-        <a
-          className="ui-button ui-button--secondary"
-          href={`#/app/reports?course=${encodeURIComponent(id)}`}
-        >
-          Lịch sử điểm danh
-        </a>
-        <Button variant="secondary" onClick={() => setAdding(true)}>
-          Tạo sinh viên mới
-        </Button>
+      <div className="ui-actions server-context-actions" style={{ marginTop: 8 }}>
         <Button variant="quiet" onClick={() => setImporting(true)}>
           Nhập CSV vào môn
         </Button>
+        <a href={`#/app/reports?course=${encodeURIComponent(id)}`}>Lịch sử điểm danh</a>
       </div>
       <form
         className="server-search"
@@ -267,7 +282,7 @@ function SubjectStudents({ id }) {
         {data => (
           <>
             <DataTable
-              variant="server-card-table"
+              variant="server-card-table server-roster-table"
               caption="Sinh viên trong môn"
               rowKey="student_id"
               rows={data.items || []}
@@ -283,30 +298,28 @@ function SubjectStudents({ id }) {
                       >
                         {row.full_name}
                       </a>
-                      <small className="portal-block-muted">{row.student_id}</small>
+                      <small className="portal-block-muted">
+                        {row.student_id}
+                        {typeof row.has_face_template === 'boolean' && (
+                          <>
+                            {' · '}
+                            <span
+                              className={
+                                row.has_face_template ? 'server-face-ok' : 'server-face-missing'
+                              }
+                            >
+                              {row.has_face_template ? 'Đã có khuôn mặt' : 'Chưa có khuôn mặt'}
+                            </span>
+                          </>
+                        )}
+                      </small>
                     </span>
                   ),
                 },
                 {
-                  key: 'has_face_template',
-                  label: 'Khuôn mặt',
-                  render: row =>
-                    row.has_face_template ? (
-                      <Badge tone="success">Đã đăng ký</Badge>
-                    ) : (
-                      <Badge>Chưa có</Badge>
-                    ),
-                },
-                {
                   key: 'enrollment_status',
-                  label: 'Trạng thái ghi danh',
-                  render: row => (
-                    <Badge tone="success">
-                      {row.enrollment_status === 'Enrolled'
-                        ? 'Đang học (Enrolled)'
-                        : row.enrollment_status}
-                    </Badge>
-                  ),
+                  label: 'Ghi danh',
+                  render: row => row.enrollment_status || 'Enrolled',
                 },
                 {
                   key: 'actions',

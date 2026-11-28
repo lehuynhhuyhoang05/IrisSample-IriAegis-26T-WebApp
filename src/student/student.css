@@ -1,4 +1,7 @@
 /* Override .aegis-ui 2-column sidebar grid so Student Portal & QR Check-in render full-width. */
+.aegis-ui.student-shell .ui-badge > span {
+  display: none;
+}
 .aegis-ui.student-shell {
   display: flex;
   flex-direction: column;

@@ -8,7 +8,7 @@ import {
   PageHeader,
   SearchField,
 } from '../../ui/index.js'
-import { Edit2, Plus, Trash2 } from '../../ui/icons.js'
+import { Camera, Edit2, Plus, Trash2 } from '../../ui/icons.js'
 import { useServer } from '../auth/ServerSessionProvider.jsx'
 import { queryString } from '../api/api-client.js'
 import { useServerResource } from '../api/use-server-resource.js'
@@ -17,6 +17,7 @@ import { CsvImportDialog } from '../jobs/CsvImportDialog.jsx'
 import { sortValue } from '../api/api-contract.js'
 import { entities } from './catalog-entities.js'
 import { ServerEntityForm } from './ServerEntityForm.jsx'
+import { StudentPhotoDialog } from './StudentPhotoDialog.jsx'
 
 export function ServerCatalogPage({ entity, params }) {
   const config = entities[entity],
@@ -30,6 +31,8 @@ export function ServerCatalogPage({ entity, params }) {
     [role, setRole] = useState(params.get('role') || '')
   const [form, setForm] = useState(null),
     [removing, setRemoving] = useState(null),
+    [photoId, setPhotoId] = useState(null),
+    [faceFilter, setFaceFilter] = useState('all'),
     [importing, setImporting] = useState(false),
     [message, setMessage] = useState('')
   const filters = {
@@ -162,105 +165,201 @@ export function ServerCatalogPage({ entity, params }) {
         </div>
       </details>
       <ResourceState resource={resource}>
-        {data => (
-          <>
-            <DataTable
-              variant="server-directory"
-              caption={config.label}
-              rowKey={config.key}
-              rows={data.items || []}
-              columns={[
-                {
-                  key: config.name,
-                  label: entity === 'courses' ? 'Môn học' : 'Họ tên',
-                  render: row => (
-                    <span>
-                      <a
-                        href={`#/app/${entity}/${encodeURIComponent(row[config.key])}?return=${encodeURIComponent(returnPath)}`}
-                      >
-                        {row[config.name] || row[config.key]}
-                      </a>
-                      <small className="portal-block-muted">{row[config.key]}</small>
-                    </span>
-                  ),
-                },
-                {
-                  key: entity === 'courses' ? 'time_slot' : 'email',
-                  label: entity === 'courses' ? 'Lịch học' : 'Email',
-                },
-                ...(entity === 'students'
-                  ? [
-                      {
-                        key: 'has_face_template',
-                        label: 'Khuôn mặt',
-                        render: row =>
-                          row.has_face_template ? (
-                            <Badge tone="success">
-                              {row.face_locked ? 'Đã đăng ký · Khóa' : 'Đã đăng ký'}
+        {data => {
+          const allItems = data.items || []
+          const missingFaceCount =
+            entity === 'students' ? allItems.filter(r => r.has_face_template === false).length : 0
+          const enrolledFaceCount =
+            entity === 'students' ? allItems.filter(r => r.has_face_template === true).length : 0
+          const visibleRows =
+            entity === 'students' && faceFilter === 'missing'
+              ? allItems.filter(r => r.has_face_template === false)
+              : entity === 'students' && faceFilter === 'enrolled'
+                ? allItems.filter(r => r.has_face_template === true)
+                : allItems
+          return (
+            <>
+              {entity === 'students' && allItems.length > 0 && (
+                <div className="server-chip-bar" role="group" aria-label="Lọc trạng thái khuôn mặt">
+                  <button
+                    type="button"
+                    className="server-chip"
+                    aria-pressed={faceFilter === 'all'}
+                    onClick={() => setFaceFilter('all')}
+                  >
+                    Tất cả ({allItems.length})
+                  </button>
+                  <button
+                    type="button"
+                    className="server-chip"
+                    aria-pressed={faceFilter === 'missing'}
+                    onClick={() => setFaceFilter('missing')}
+                  >
+                    Chưa có khuôn mặt ({missingFaceCount})
+                  </button>
+                  <button
+                    type="button"
+                    className="server-chip"
+                    aria-pressed={faceFilter === 'enrolled'}
+                    onClick={() => setFaceFilter('enrolled')}
+                  >
+                    Đã có khuôn mặt ({enrolledFaceCount})
+                  </button>
+                </div>
+              )}
+              <DataTable
+                variant="server-directory"
+                caption={config.label}
+                rowKey={config.key}
+                rows={visibleRows}
+                columns={[
+                  {
+                    key: config.name,
+                    label: entity === 'courses' ? 'Môn học' : 'Họ tên',
+                    render: row => (
+                      <span>
+                        <a
+                          href={`#/app/${entity}/${encodeURIComponent(row[config.key])}?return=${encodeURIComponent(returnPath)}`}
+                        >
+                          {row[config.name] || row[config.key]}
+                        </a>
+                        <small className="portal-block-muted">
+                          {row[config.key]}
+                          {entity === 'students' && typeof row.has_face_template === 'boolean' && (
+                            <>
+                              {' · '}
+                              <span
+                                className={
+                                  row.has_face_template ? 'server-face-ok' : 'server-face-missing'
+                                }
+                              >
+                                {row.has_face_template
+                                  ? row.face_locked
+                                    ? 'Đã khóa khuôn mặt'
+                                    : 'Đã có khuôn mặt'
+                                  : 'Chưa có khuôn mặt'}
+                              </span>
+                            </>
+                          )}
+                        </small>
+                      </span>
+                    ),
+                  },
+                  {
+                    key: entity === 'courses' ? 'time_slot' : 'email',
+                    label: entity === 'courses' ? 'Lịch học' : 'Email',
+                  },
+                  ...(entity === 'students'
+                    ? [
+                        {
+                          key: 'has_face_template',
+                          label: 'Khuôn mặt',
+                          render: row =>
+                            row.has_face_template ? (
+                              <span className="server-face-ok">
+                                {row.face_locked ? 'Đã khóa' : 'Đã đăng ký'}
+                              </span>
+                            ) : (
+                              <span className="server-face-missing">Chưa đăng ký</span>
+                            ),
+                        },
+                      ]
+                    : []),
+                  ...(entity === 'admins'
+                    ? [
+                        {
+                          key: 'role',
+                          label: 'Vai trò',
+                          render: row => (
+                            <Badge>
+                              {row.role === 'SUPER_ADMIN' ? 'Super Admin' : 'Giảng viên'}
                             </Badge>
-                          ) : (
-                            <Badge>Chưa có</Badge>
                           ),
-                      },
-                    ]
-                  : []),
-                ...(entity === 'admins'
-                  ? [
-                      {
-                        key: 'role',
-                        label: 'Vai trò',
-                        render: row => (
-                          <Badge>{row.role === 'SUPER_ADMIN' ? 'Super Admin' : 'Giảng viên'}</Badge>
-                        ),
-                      },
-                    ]
-                  : [
-                      {
-                        key: 'actions',
-                        label: 'Thao tác',
-                        render: row => (
-                          <div className="ui-actions">
-                            <Button
-                              variant="quiet"
-                              icon={Edit2}
-                              aria-label={`Sửa ${row[config.key]}`}
-                              onClick={() => setForm(row)}
-                            >
-                              Sửa
-                            </Button>
-                            <Button
-                              variant="quiet"
-                              icon={Trash2}
-                              aria-label={`Xóa ${row[config.key]}`}
-                              onClick={() => setRemoving(row)}
-                            >
-                              Xóa
-                            </Button>
-                          </div>
-                        ),
-                      },
-                    ]),
-              ]}
-              empty={
-                <EmptyState
-                  title={search ? 'Không tìm thấy kết quả' : `Chưa có ${config.single}`}
-                  action={
-                    (mayCreate || search) && (
-                      <Button
-                        variant="secondary"
-                        onClick={() => (search ? (setQuery(''), remember('', 0)) : setForm({}))}
-                      >
-                        {search ? 'Xóa tìm kiếm' : `Thêm ${config.single}`}
-                      </Button>
-                    )
-                  }
-                />
-              }
-            />
-            <Pager total={data.total} offset={offset} onChange={value => remember(search, value)} />
-          </>
-        )}
+                        },
+                      ]
+                    : [
+                        {
+                          key: 'actions',
+                          label: 'Thao tác',
+                          render: row => (
+                            <div className="ui-actions">
+                              {entity === 'students' && (
+                                <Button
+                                  variant="quiet"
+                                  icon={Camera}
+                                  aria-label={`Ảnh khuôn mặt ${row[config.key]}`}
+                                  onClick={() => setPhotoId(row.student_id)}
+                                >
+                                  Ảnh
+                                </Button>
+                              )}
+                              <Button
+                                variant="quiet"
+                                icon={Edit2}
+                                aria-label={`Sửa ${row[config.key]}`}
+                                onClick={() => setForm(row)}
+                              >
+                                Sửa
+                              </Button>
+                              <Button
+                                variant="quiet"
+                                icon={Trash2}
+                                aria-label={`Xóa ${row[config.key]}`}
+                                onClick={() => setRemoving(row)}
+                              >
+                                Xóa
+                              </Button>
+                            </div>
+                          ),
+                        },
+                      ]),
+                ]}
+                empty={
+                  <EmptyState
+                    title={
+                      faceFilter !== 'all'
+                        ? 'Không có sinh viên nào trong mục lọc này'
+                        : search
+                          ? 'Không tìm thấy kết quả'
+                          : `Chưa có ${config.single}`
+                    }
+                    action={
+                      faceFilter !== 'all' ? (
+                        <Button variant="secondary" onClick={() => setFaceFilter('all')}>
+                          Xem tất cả
+                        </Button>
+                      ) : (
+                        (mayCreate || search) && (
+                          <Button
+                            variant="secondary"
+                            onClick={() => (search ? (setQuery(''), remember('', 0)) : setForm({}))}
+                          >
+                            {search ? 'Xóa tìm kiếm' : `Thêm ${config.single}`}
+                          </Button>
+                        )
+                      )
+                    }
+                  />
+                }
+              />
+              <Pager
+                total={data.total}
+                offset={offset}
+                onChange={value => remember(search, value)}
+              />
+            </>
+          )
+        }}
       </ResourceState>
+      {photoId && (
+        <StudentPhotoDialog
+          id={photoId}
+          onClose={() => {
+            setPhotoId(null)
+            resource.reload()
+          }}
+        />
+      )}
       {form && (
         <ServerEntityForm
           entity={entity}
