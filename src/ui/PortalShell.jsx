@@ -56,6 +56,13 @@ export default function PortalShell({ items, activeId, actor, onLogout, children
         </div>
       ) : null
     })
+  const nameParts = String(actor?.name || 'IA')
+    .trim()
+    .split(/\s+/)
+  const initials =
+    nameParts.length === 1
+      ? nameParts[0].slice(0, 2).toUpperCase()
+      : (nameParts[0][0] + nameParts[nameParts.length - 1][0]).toUpperCase()
   const links = (list, inDrawer = false) =>
     list.map(({ id, href, label, icon: Icon }) => (
       <a
@@ -64,7 +71,7 @@ export default function PortalShell({ items, activeId, actor, onLogout, children
         aria-current={activeId === id ? 'page' : undefined}
         onClick={inDrawer ? navigateFromDrawer : undefined}
       >
-        <Icon size={17} weight={activeId === id ? 'fill' : 'regular'} aria-hidden="true" />
+        <Icon size={18} weight={activeId === id ? 'fill' : 'duotone'} aria-hidden="true" />
         <span>
           {id === 'reports' ? 'Báo cáo' : id === 'home' && mode === 'server' ? 'Lớp học' : label}
         </span>
@@ -78,14 +85,24 @@ export default function PortalShell({ items, activeId, actor, onLogout, children
       <aside className="portal-rail">
         <a className="portal-logo" href="#/app/home">
           <img src={logo} alt="" />
-          <span>IriAegis</span>
+          <span className="portal-logo-text">
+            <span>IriAegis</span>
+            <small>by IriTech</small>
+          </span>
         </a>
         <nav aria-label="Điều hướng chính">{groupedLinks(items)}</nav>
         <div className="portal-rail-account">
-          <span>{actor.name}</span>
-          <small>{actor.role === 'SUPER_ADMIN' ? 'Super Admin' : 'Giảng viên'}</small>
+          <div className="portal-rail-actor">
+            <span className="portal-rail-avatar" aria-hidden="true">
+              {initials}
+            </span>
+            <div>
+              <span>{actor.name}</span>
+              <small>{actor.role === 'SUPER_ADMIN' ? 'Super Admin' : 'Giảng viên'}</small>
+            </div>
+          </div>
           <button type="button" onClick={onLogout}>
-            <LogOut size={17} />
+            <LogOut size={16} />
             Đăng xuất
           </button>
         </div>

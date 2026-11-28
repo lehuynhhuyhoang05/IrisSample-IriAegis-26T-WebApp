@@ -23,15 +23,15 @@ export function ServerHomePage() {
                 {data.items.map(row => (
                   <article className="server-course-row" key={row.subject_id}>
                     <div className="server-course-row-info">
-                      <h2>
-                        <a href={`#/app/courses/${encodeURIComponent(row.subject_id)}`}>
-                          {row.subject_name}
-                        </a>
-                      </h2>
-                      <p>
-                        {row.subject_id}
-                        {row.time_slot ? ` · ${row.time_slot}` : ''}
-                      </p>
+                      <div className="server-course-title-row">
+                        <span className="server-course-code">{row.subject_id}</span>
+                        <h2>
+                          <a href={`#/app/courses/${encodeURIComponent(row.subject_id)}`}>
+                            {row.subject_name}
+                          </a>
+                        </h2>
+                      </div>
+                      {row.time_slot && <p>{row.time_slot}</p>}
                     </div>
                     <div className="ui-actions">
                       <a

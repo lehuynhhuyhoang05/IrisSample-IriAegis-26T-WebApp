@@ -32,6 +32,14 @@ function methodLabel(method) {
   return 'Thủ công'
 }
 
+function personInitials(name, fallback) {
+  const parts = String(name || fallback || '?')
+    .trim()
+    .split(/\s+/)
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+}
+
 export function ServerAttendancePage({ params }) {
   const [course, setCourse] = useState(params.get('course') || ''),
     [date, setDate] = useState(today()),
@@ -138,142 +146,157 @@ export function ServerAttendancePage({ params }) {
           />
         </SessionContext>
         {course ? (
-          <>
-            <ClassroomSessionPanel
-              course={course}
-              onCheckinRecorded={() => {
-                receipts.reload()
-                students.reload()
-              }}
-            />
-            <form
-              className="server-search"
-              onSubmit={e => {
-                e.preventDefault()
-                setSearch(query)
-                setOffset(0)
-              }}
-            >
-              <SearchField
-                placeholder="Tìm sinh viên trong môn…"
-                value={query}
-                onChange={e => setQuery(e.target.value)}
-              />
-              <Button type="submit" variant="secondary">
-                Tìm kiếm
-              </Button>
-            </form>
-            <RequestError error={receipts.error} />
-            {receipts.error && (
-              <Button variant="quiet" onClick={receipts.reload}>
-                Tải lại lượt đã ghi nhận
-              </Button>
-            )}
-            <ResourceState resource={students}>
-              {data => {
-                const total = data.total ?? data.items?.length ?? 0
-                const pct = total > 0 ? Math.min(100, Math.round((checked.size / total) * 100)) : 0
-                return (
-                  <>
-                    <div className="attendance-progress-wrap">
-                      <p className="attendance-count" style={{ margin: 0 }}>
-                        {total} sinh viên trong môn
-                        {receipts.loading
-                          ? ' · Đang tải lượt đã ghi nhận…'
-                          : receipts.data
-                            ? ` · ${checked.size} đã ghi nhận (${pct}%)`
-                            : ''}
-                      </p>
-                      {receipts.data && total > 0 && (
-                        <div className="attendance-progress-bar" aria-hidden="true">
-                          <div style={{ width: `${pct}%` }} />
+          <div className="attendance-grid">
+            <div className="attendance-roster-col">
+              <form
+                className="server-search"
+                onSubmit={e => {
+                  e.preventDefault()
+                  setSearch(query)
+                  setOffset(0)
+                }}
+              >
+                <SearchField
+                  placeholder="Tìm sinh viên trong môn…"
+                  value={query}
+                  onChange={e => setQuery(e.target.value)}
+                />
+                <Button type="submit" variant="secondary">
+                  Tìm kiếm
+                </Button>
+              </form>
+              <RequestError error={receipts.error} />
+              {receipts.error && (
+                <Button variant="quiet" onClick={receipts.reload}>
+                  Tải lại lượt đã ghi nhận
+                </Button>
+              )}
+              <ResourceState resource={students}>
+                {data => {
+                  const total = data.total ?? data.items?.length ?? 0
+                  const pct =
+                    total > 0 ? Math.min(100, Math.round((checked.size / total) * 100)) : 0
+                  return (
+                    <>
+                      <div className="attendance-progress-wrap">
+                        <div className="attendance-progress-head">
+                          <p className="attendance-count" style={{ margin: 0 }}>
+                            {total} sinh viên trong môn
+                            {receipts.loading
+                              ? ' · Đang tải lượt đã ghi nhận…'
+                              : receipts.data
+                                ? ` · ${checked.size} đã ghi nhận`
+                                : ''}
+                          </p>
+                          {receipts.data && total > 0 && (
+                            <span className="attendance-pct">{pct}%</span>
+                          )}
                         </div>
-                      )}
-                    </div>
-                    <DataTable
-                      rowKey="student_id"
-                      caption="Danh sách điểm danh"
-                      variant="attendance-list attendance-roster"
-                      rows={data.items || []}
-                      columns={[
-                        {
-                          key: 'full_name',
-                          label: 'Sinh viên',
-                          render: row => (
-                            <span>
-                              <strong>{row.full_name || row.student_id}</strong>
-                              <small className="portal-block-muted">
-                                {row.student_id}
-                                {row.has_face_template === true
-                                  ? ' · Đã có mặt'
-                                  : row.has_face_template === false
-                                    ? ' · Chưa có mặt'
-                                    : ''}
-                              </small>
-                            </span>
-                          ),
-                        },
-                        {
-                          key: 'actions',
-                          label: 'Thao tác',
-                          render: row =>
-                            checked.has(row.student_id) ? (
-                              <span
-                                className={
-                                  'attendance-receipt' +
-                                  (checked.get(row.student_id).attendance_status === 'LATE'
-                                    ? ' is-late'
-                                    : '')
-                                }
-                              >
+                        {receipts.data && total > 0 && (
+                          <div className="attendance-progress-bar" aria-hidden="true">
+                            <div style={{ width: `${pct}%` }} />
+                          </div>
+                        )}
+                      </div>
+                      <DataTable
+                        rowKey="student_id"
+                        caption="Danh sách điểm danh"
+                        variant="attendance-list attendance-roster"
+                        rows={data.items || []}
+                        columns={[
+                          {
+                            key: 'full_name',
+                            label: 'Sinh viên',
+                            render: row => (
+                              <span className="attendance-person">
+                                <span className="attendance-avatar" aria-hidden="true">
+                                  {personInitials(row.full_name, row.student_id)}
+                                </span>
                                 <span>
-                                  {checked.get(row.student_id).attendance_status === 'LATE'
-                                    ? 'Đi muộn'
-                                    : 'Đã ghi nhận'}
-                                  <time>
-                                    {checked.get(row.student_id).checkin_time || '—'} ·{' '}
-                                    {methodLabel(checked.get(row.student_id).verification_method)}
-                                  </time>
+                                  <strong>{row.full_name || row.student_id}</strong>
+                                  <small className="portal-block-muted">
+                                    {row.student_id}
+                                    {row.has_face_template === true
+                                      ? ' · Đã có mặt'
+                                      : row.has_face_template === false
+                                        ? ' · Chưa có mặt'
+                                        : ''}
+                                  </small>
                                 </span>
                               </span>
-                            ) : (
-                              <div className="ui-actions">
-                                {row.has_face_template === false && (
-                                  <Button
-                                    variant="quiet"
-                                    onClick={() => setEnrollingId(row.student_id)}
-                                  >
-                                    Đăng ký mặt
-                                  </Button>
-                                )}
-                                <Button
-                                  variant="secondary"
-                                  disabled={!date || receipts.loading || !!receipts.error}
-                                  onClick={event => choose(row, event)}
-                                >
-                                  Điểm danh
-                                </Button>
-                              </div>
                             ),
-                        },
-                      ]}
-                      empty={
-                        <EmptyState
-                          title="Chưa có sinh viên phù hợp"
-                          action={
-                            <a href={`#/app/courses/${encodeURIComponent(course)}`}>
-                              Mở danh sách ghi danh
-                            </a>
-                          }
-                        />
-                      }
-                    />
-                    <Pager total={data.total} offset={offset} onChange={setOffset} />
-                  </>
-                )
-              }}
-            </ResourceState>
-          </>
+                          },
+                          {
+                            key: 'actions',
+                            label: 'Trạng thái',
+                            render: row =>
+                              checked.has(row.student_id) ? (
+                                <span
+                                  className={
+                                    'attendance-receipt' +
+                                    (checked.get(row.student_id).attendance_status === 'LATE'
+                                      ? ' is-late'
+                                      : '')
+                                  }
+                                >
+                                  <span>
+                                    {checked.get(row.student_id).attendance_status === 'LATE'
+                                      ? 'Đi muộn'
+                                      : 'Đã ghi nhận'}
+                                    <time>
+                                      {checked.get(row.student_id).checkin_time || '—'} ·{' '}
+                                      {methodLabel(checked.get(row.student_id).verification_method)}
+                                    </time>
+                                  </span>
+                                </span>
+                              ) : (
+                                <div className="ui-actions">
+                                  {row.has_face_template === false && (
+                                    <Button
+                                      variant="quiet"
+                                      onClick={() => setEnrollingId(row.student_id)}
+                                    >
+                                      Đăng ký mặt
+                                    </Button>
+                                  )}
+                                  <Button
+                                    variant="secondary"
+                                    disabled={!date || receipts.loading || !!receipts.error}
+                                    onClick={event => choose(row, event)}
+                                  >
+                                    Điểm danh
+                                  </Button>
+                                </div>
+                              ),
+                          },
+                        ]}
+                        empty={
+                          <EmptyState
+                            title="Chưa có sinh viên phù hợp"
+                            action={
+                              <a href={`#/app/courses/${encodeURIComponent(course)}`}>
+                                Mở danh sách ghi danh
+                              </a>
+                            }
+                          />
+                        }
+                      />
+                      <Pager total={data.total} offset={offset} onChange={setOffset} />
+                    </>
+                  )
+                }}
+              </ResourceState>
+            </div>
+            <aside className="attendance-session-col">
+              <ClassroomSessionPanel
+                course={course}
+                onCheckinRecorded={() => {
+                  receipts.reload()
+                  students.reload()
+                }}
+              />
+            </aside>
+          </div>
         ) : (
           <section className="server-card">
             <h2>Chọn môn học để bắt đầu điểm danh</h2>

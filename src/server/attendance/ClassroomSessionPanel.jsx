@@ -67,16 +67,15 @@ export function ClassroomSessionPanel({ course, onCheckinRecorded }) {
       <RequestError error={task.error} />
       {!session ? (
         <div className="classroom-session-idle">
-          <div>
-            <strong>Phiên điểm danh buổi học (Kiosk 1:N &amp; QR động)</strong>
+          <div className="classroom-session-intro">
+            <strong>Phiên buổi học</strong>
             <p className="ui-hint">
-              Mở phiên để tự động tính Đúng giờ / Đi muộn, bật Kiosk nhận diện 1:N hoặc chiếu mã QR
-              xoay mỗi 20 giây cho sinh viên tự điểm danh.
+              Mở phiên để tính đi muộn tự động, bật Kiosk 1:N hoặc chiếu mã QR xoay mỗi 20 giây.
             </p>
           </div>
           <div className="classroom-session-controls">
             <Field
-              label="Tính đi muộn sau (phút)"
+              label="Đi muộn sau (phút)"
               type="number"
               min="1"
               max="240"
