@@ -1,34 +1,39 @@
 # Community 16
 
-> 22 nodes
+> 30 nodes
 
 ## Key Concepts
 
-- **Sổ tay Kiến thức AI Engineer & Computer Science — Dự án IriAegis** (8 connections) — `docs/engineering/ai-cs-study-guide.md`
-- **2. Deep Metric Learning & Vì sao Mặt bạn vs Donald Trump lại ra "69%"?** (5 connections) — `docs/engineering/ai-cs-study-guide.md`
-- **1. Face Alignment & Hình học Thị giác máy tính (Computer Vision)** (4 connections) — `docs/engineering/ai-cs-study-guide.md`
-- **3. Đánh giá Hệ thống Sinh trắc học chuẩn Quốc tế (NIST FRTE & ISO/IEC 30107-3)** (4 connections) — `docs/engineering/ai-cs-study-guide.md`
-- **4. Cấu trúc dữ liệu & Tìm kiếm Vector (Computer Science — Algorithms)** (3 connections) — `docs/engineering/ai-cs-study-guide.md`
-- **5. Tối ưu Suy luận & Hệ thống ML (ML Systems / OS / Concurrency)** (3 connections) — `docs/engineering/ai-cs-study-guide.md`
-- **3.1. Xác minh 1:1 (Verification — `POST /attendance/verify`)** (1 connections) — `docs/engineering/ai-cs-study-guide.md`
-- **3.2. Nhận diện 1:N (Identification — Kiosk `POST /attendance/identify`)** (1 connections) — `docs/engineering/ai-cs-study-guide.md`
-- **3.3. Chống giả mạo — PAD (Chuẩn ISO/IEC 30107-3)** (1 connections) — `docs/engineering/ai-cs-study-guide.md`
-- **6. Bảo mật Sinh trắc học & Tính nhất quán Hệ thống (CS Security & Distributed Systems)** (1 connections) — `docs/engineering/ai-cs-study-guide.md`
-- **7. Bộ câu hỏi phỏng vấn mẫu để bạn tự ôn** (1 connections) — `docs/engineering/ai-cs-study-guide.md`
-- **ArcFace — Additive Angular Margin Loss** (1 connections) — `docs/engineering/ai-cs-study-guide.md`
-- **Bản chất toán học của Face Embedding** (1 connections) — `docs/engineering/ai-cs-study-guide.md`
-- **Face Quality Assessment (FQA — Cổng lọc chất lượng ảnh)** (1 connections) — `docs/engineering/ai-cs-study-guide.md`
-- **Giải pháp chuẩn: 5-Point Similarity Transform (Thuật toán Umeyama)** (1 connections) — `docs/engineering/ai-cs-study-guide.md`
-- **Giải pháp chuẩn CS: `pgvector` + HNSW (Hierarchical Navigable Small World)** (1 connections) — `docs/engineering/ai-cs-study-guide.md`
-- **Hướng tối ưu chuẩn AI Systems Engineer** (1 connections) — `docs/engineering/ai-cs-study-guide.md`
-- **Nút cổ chai hiện tại** (1 connections) — `docs/engineering/ai-cs-study-guide.md`
-- **Nút cổ chai hiện tại trong `ai/pipeline.py`** (1 connections) — `docs/engineering/ai-cs-study-guide.md`
-- **Score Calibration (Hiệu chỉnh điểm sang xác suất thật)** (1 connections) — `docs/engineering/ai-cs-study-guide.md`
-- **Tại sao `mobile_face_net.tflite` (192-D) cho ra `0.69` giữa 2 người hoàn toàn khác nhau?** (1 connections) — `docs/engineering/ai-cs-study-guide.md`
-- **Vấn đề thực tế trong IriAegis** (1 connections) — `docs/engineering/ai-cs-study-guide.md`
+- **Giáo trình Chuyên sâu AI Engineer & Computer Science cho Full-Stack Developer — Dự án IriAegis** (9 connections) — `docs/engineering/ai-cs-study-guide.md`
+- **Chương 2. Deep Metric Learning — Giải mã triệt để con số "69% giống Donald Trump"** (5 connections) — `docs/engineering/ai-cs-study-guide.md`
+- **Chương 3. Thống kê Sinh trắc học & Đánh giá Khoa học (NIST FRTE & ISO/IEC 30107-3)** (5 connections) — `docs/engineering/ai-cs-study-guide.md`
+- **Chương 5. ML Systems, Concurrency & Tối ưu Suy luận (ONNX Runtime + Quantization)** (5 connections) — `docs/engineering/ai-cs-study-guide.md`
+- **Chương 1. Computer Vision Geometry — Face Alignment & Face Quality Assessment** (4 connections) — `docs/engineering/ai-cs-study-guide.md`
+- **Chương 4. Computer Science: Vector Search & Thuật toán HNSW (`pgvector`)** (4 connections) — `docs/engineering/ai-cs-study-guide.md`
+- **Chương 7. Lộ trình tự học thực chiến (4–6 tuần) & Câu hỏi Phỏng vấn kèm Đáp án mẫu** (3 connections) — `docs/engineering/ai-cs-study-guide.md`
+- **5.4. Tại sao `ai/benchmark.py` hiện tại chưa đạt chuẩn & Cách đo đúng** (2 connections) — `docs/engineering/ai-cs-study-guide.md`
+- **Chương 6. Bảo mật Sinh trắc học & Tính nhất quán Hệ thống** (2 connections) — `docs/engineering/ai-cs-study-guide.md`
+- **1.1. Tại sao cắt bounding box (`ai/pipeline.py` hiện tại) phá hỏng độ chính xác?** (1 connections) — `docs/engineering/ai-cs-study-guide.md`
+- **1.2. Toán học của 5-Point Similarity Transform (Thuật toán Umeyama 1991)** (1 connections) — `docs/engineering/ai-cs-study-guide.md`
+- **1.3. Face Quality Assessment (FQA) — Cổng lọc đầu vào trước khi chạy AI** (1 connections) — `docs/engineering/ai-cs-study-guide.md`
+- **2.1. Từ Classification truyền thống đến Open-Set Metric Learning** (1 connections) — `docs/engineering/ai-cs-study-guide.md`
+- **2.2. ArcFace Loss (Deng et al., CVPR 2019) hoạt động như thế nào?** (1 connections) — `docs/engineering/ai-cs-study-guide.md`
+- **2.3. Giải phẫu vụ "Mặt bạn vs Donald Trump = 69%" và lỗi nghiệp vụ ẩn sau nó** (1 connections) — `docs/engineering/ai-cs-study-guide.md`
+- **2.4. Score Calibration — Biến Cosine thành Xác suất có ý nghĩa thật** (1 connections) — `docs/engineering/ai-cs-study-guide.md`
+- **3.1. Xác minh 1:1 (Verification) — Các chỉ số bắt buộc phải thuộc lòng** (1 connections) — `docs/engineering/ai-cs-study-guide.md`
+- **3.2. Nhận diện 1:N (Kiosk) — Bẫy xác suất Union Bound mà 90% Dev bị dính** (1 connections) — `docs/engineering/ai-cs-study-guide.md`
+- **3.3. Chống giả mạo (PAD — Chuẩn ISO/IEC 30107-3)** (1 connections) — `docs/engineering/ai-cs-study-guide.md`
+- **3.4. Lỗi chí mạng nhất khi đánh giá AI: Data Leakage theo người** (1 connections) — `docs/engineering/ai-cs-study-guide.md`
+- **4.1. Phân tích chi phí hệ thống của code hiện tại** (1 connections) — `docs/engineering/ai-cs-study-guide.md`
+- **4.2. Đẳng thức hình học trên siêu cầu đơn vị (Câu hỏi phỏng vấn CS cực hay)** (1 connections) — `docs/engineering/ai-cs-study-guide.md`
+- **4.3. Giải phẫu nội bộ thuật toán HNSW (Malkov & Yashunin, IEEE TPAMI 2018)** (1 connections) — `docs/engineering/ai-cs-study-guide.md`
+- **5.1. Hai nút cổ chai hệ thống trong `ai/pipeline.py` hiện tại** (1 connections) — `docs/engineering/ai-cs-study-guide.md`
+- **5.2. Thống nhất sang ONNX Runtime (ORT) & Threading** (1 connections) — `docs/engineering/ai-cs-study-guide.md`
+- *... and 5 more nodes in this community*
 
 ## Relationships
 
+- [Community 43](Community_43.md) (1 shared connections)
 - [Community 27](Community_27.md) (1 shared connections)
 
 ## Source Files
@@ -37,8 +42,8 @@
 
 ## Audit Trail
 
-- EXTRACTED: 22 (100%)
-- INFERRED: 0 (0%)
+- EXTRACTED: 30 (97%)
+- INFERRED: 1 (3%)
 - AMBIGUOUS: 0 (0%)
 
 ---

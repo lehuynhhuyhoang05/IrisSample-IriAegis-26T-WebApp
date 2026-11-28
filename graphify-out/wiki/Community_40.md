@@ -1,6 +1,6 @@
 # Community 40
 
-> 17 nodes
+> 19 nodes
 
 ## Key Concepts
 
@@ -8,6 +8,8 @@
 - **flash-challenge.js** (12 connections) — `src/liveness/flash-challenge.js`
 - **FlashSampler** (10 connections) — `src/liveness/flash-challenge.js`
 - **evaluateFlash()** (6 connections) — `src/liveness/flash-challenge.js`
+- **lockCamera()** (5 connections) — `src/liveness/flash-challenge.js`
+- **sampleFaceCore()** (4 connections) — `src/liveness/flash-challenge.js`
 - **checkFlashMetrics()** (3 connections) — `src/liveness/flash-challenge.js`
 - **FLASH_LIMITS** (3 connections) — `src/liveness/flash-challenge.js`
 - **.add()** (2 connections) — `src/liveness/flash-challenge.js`
@@ -24,13 +26,13 @@
 
 ## Relationships
 
-- [Community 42](Community_42.md) (6 shared connections)
-- [Community 35](Community_35.md) (5 shared connections)
-- [Community 32](Community_32.md) (2 shared connections)
+- [Community 35](Community_35.md) (9 shared connections)
+- [Community 70](Community_70.md) (5 shared connections)
+- [Community 42](Community_42.md) (2 shared connections)
 - [Community 52](Community_52.md) (2 shared connections)
+- [Community 83](Community_83.md) (2 shared connections)
 - [Community 53](Community_53.md) (2 shared connections)
-- [Community 70](Community_70.md) (2 shared connections)
-- [Community 0](Community_0.md) (2 shared connections)
+- [Community 9](Community_9.md) (2 shared connections)
 
 ## Source Files
 
@@ -40,7 +42,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 43 (96%)
+- EXTRACTED: 49 (96%)
 - INFERRED: 2 (4%)
 - AMBIGUOUS: 0 (0%)
 

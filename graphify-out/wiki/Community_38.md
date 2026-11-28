@@ -1,51 +1,44 @@
 # Community 38
 
-> 17 nodes
+> 15 nodes
 
 ## Key Concepts
 
-- **ApiError** (99 connections) — `backend/src/main/java/vn/iriaegis/web/ApiError.java`
-- **Attendance** (30 connections) — `backend/src/main/java/vn/iriaegis/attendance/Attendance.java`
-- **.record()** (13 connections) — `backend/src/main/java/vn/iriaegis/attendance/Attendance.java`
-- **Receipt** (11 connections) — `backend/src/main/java/vn/iriaegis/attendance/Attendance.java`
-- **.recordBiometric()** (8 connections) — `backend/src/main/java/vn/iriaegis/attendance/Attendance.java`
-- **WriteResult** (6 connections) — `backend/src/main/java/vn/iriaegis/attendance/Attendance.java`
-- **.recordClassroomBiometric()** (6 connections) — `backend/src/main/java/vn/iriaegis/attendance/Attendance.java`
-- **.replay()** (6 connections) — `backend/src/main/java/vn/iriaegis/attendance/Attendance.java`
-- **Input** (4 connections) — `backend/src/main/java/vn/iriaegis/attendance/Attendance.java`
-- **.findActiveSessionForDate()** (4 connections) — `backend/src/main/java/vn/iriaegis/attendance/Attendance.java`
-- **.missing()** (3 connections) — `backend/src/main/java/vn/iriaegis/attendance/Attendance.java`
-- **.read()** (3 connections) — `backend/src/main/java/vn/iriaegis/attendance/Attendance.java`
-- **.byUuid()** (3 connections) — `backend/src/main/java/vn/iriaegis/attendance/Attendance.java`
-- **.blank()** (3 connections) — `backend/src/main/java/vn/iriaegis/attendance/Attendance.java`
-- **.ApiError()** (3 connections) — `backend/src/main/java/vn/iriaegis/web/ApiError.java`
-- **.code()** (1 connections) — `backend/src/main/java/vn/iriaegis/web/ApiError.java`
-- **.status()** (1 connections) — `backend/src/main/java/vn/iriaegis/web/ApiError.java`
+- **openapi-contract.mjs** (18 connections) — `scripts/openapi-contract.mjs`
+- **audit-api.mjs** (8 connections) — `scripts/audit-api.mjs`
+- **server-contract.spec.js** (8 connections) — `tests/ui/server-contract.spec.js`
+- **responseErrors()** (7 connections) — `scripts/openapi-contract.mjs`
+- **validate()** (4 connections) — `scripts/openapi-contract.mjs`
+- **audit()** (3 connections) — `scripts/audit-api.mjs`
+- **dereference()** (3 connections) — `scripts/openapi-contract.mjs`
+- **duplicates** (2 connections) — `scripts/openapi-contract.mjs`
+- **operations** (2 connections) — `scripts/openapi-contract.mjs`
+- **png** (2 connections) — `tests/ui/server-fixture.js`
+- **coverage** (1 connections) — `scripts/audit-api.mjs`
+- **ajv** (1 connections) — `scripts/openapi-contract.mjs`
+- **document** (1 connections) — `scripts/openapi-contract.mjs`
+- **spec** (1 connections) — `scripts/openapi-contract.mjs`
+- **validators** (1 connections) — `scripts/openapi-contract.mjs`
 
 ## Relationships
 
-- [Community 3](Community_3.md) (29 shared connections)
-- [Community 5](Community_5.md) (18 shared connections)
-- [Community 7](Community_7.md) (17 shared connections)
-- [Community 6](Community_6.md) (8 shared connections)
-- [Community 8](Community_8.md) (7 shared connections)
-- [Community 1](Community_1.md) (7 shared connections)
-- [Community 15](Community_15.md) (6 shared connections)
-- [Community 28](Community_28.md) (5 shared connections)
-- [Community 29](Community_29.md) (5 shared connections)
-- [Community 18](Community_18.md) (5 shared connections)
-- [Community 10](Community_10.md) (5 shared connections)
-- [Community 11](Community_11.md) (4 shared connections)
+- [Community 24](Community_24.md) (12 shared connections)
+- [Community 9](Community_9.md) (4 shared connections)
+- [Community 17](Community_17.md) (3 shared connections)
+- [Community 47](Community_47.md) (2 shared connections)
+- [Community 46](Community_46.md) (1 shared connections)
 
 ## Source Files
 
-- `backend/src/main/java/vn/iriaegis/attendance/Attendance.java`
-- `backend/src/main/java/vn/iriaegis/web/ApiError.java`
+- `scripts/audit-api.mjs`
+- `scripts/openapi-contract.mjs`
+- `tests/ui/server-contract.spec.js`
+- `tests/ui/server-fixture.js`
 
 ## Audit Trail
 
-- EXTRACTED: 163 (96%)
-- INFERRED: 6 (4%)
+- EXTRACTED: 41 (98%)
+- INFERRED: 1 (2%)
 - AMBIGUOUS: 0 (0%)
 
 ---

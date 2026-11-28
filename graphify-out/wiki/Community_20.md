@@ -1,62 +1,64 @@
 # Community 20
 
-> 28 nodes
+> 27 nodes
 
 ## Key Concepts
 
-- **DemoReportsPage.jsx** (38 connections) — `src/demo/reports/DemoReportsPage.jsx`
-- **DemoReportsPage()** (27 connections) — `src/demo/reports/DemoReportsPage.jsx`
-- **download()** (20 connections) — `src/shared/csv.js`
-- **RecipientImportDialog.jsx** (18 connections) — `src/server/email/RecipientImportDialog.jsx`
-- **roster()** (14 connections) — `src/demo/data/demo-domain.js`
-- **RecipientImportDialog()** (14 connections) — `src/server/email/RecipientImportDialog.jsx`
-- **csvText()** (14 connections) — `src/shared/csv.js`
-- **report-data.js** (14 connections) — `src/demo/reports/report-data.js`
-- **csv.js** (14 connections) — `src/shared/csv.js`
-- **demo-domain.test.js** (14 connections) — `tests/unit/demo-domain.test.js`
-- **classifyAttendance()** (12 connections) — `src/demo/data/demo-domain.js`
-- **fold()** (10 connections) — `src/demo/data/demo-domain.js`
-- **parseCSV()** (10 connections) — `src/shared/csv.js`
-- **semesterReport()** (9 connections) — `src/demo/data/demo-domain.js`
-- **StudentStats()** (9 connections) — `src/demo/reports/DemoReportsPage.jsx`
-- **reportCSV()** (9 connections) — `src/demo/reports/report-data.js`
-- **reportRows()** (9 connections) — `src/demo/reports/report-data.js`
-- **recipientRows()** (6 connections) — `src/server/email/parse-recipient-import.js`
-- **statusLabel** (5 connections) — `src/demo/data/demo-domain.js`
-- **parse-recipient-import.js** (5 connections) — `src/server/email/parse-recipient-import.js`
-- **prepare()** (4 connections) — `src/demo/components/DemoControls.jsx`
-- **statusTone** (4 connections) — `src/demo/data/demo-domain.js`
-- **exportAttachment()** (3 connections) — `src/demo/reports/DemoEmailPage.jsx`
-- **exportRows()** (3 connections) — `src/demo/reports/DemoReportsPage.jsx`
-- **ReportSummary()** (3 connections) — `src/demo/reports/DemoReportsPage.jsx`
-- *... and 3 more nodes in this community*
+- **ServerAttendancePage.jsx** (47 connections) — `src/server/attendance/ServerAttendancePage.jsx`
+- **ServerAttendancePage()** (27 connections) — `src/server/attendance/ServerAttendancePage.jsx`
+- **ClassroomSessionPanel.jsx** (24 connections) — `src/server/attendance/ClassroomSessionPanel.jsx`
+- **AttendanceStep()** (15 connections) — `src/server/attendance/ServerAttendancePage.jsx`
+- **ClassroomSessionPanel()** (14 connections) — `src/server/attendance/ClassroomSessionPanel.jsx`
+- **unwrap()** (11 connections) — `src/server/api/api-client.js`
+- **SessionContext.jsx** (9 connections) — `src/ui/SessionContext.jsx`
+- **SessionContext()** (8 connections) — `src/ui/SessionContext.jsx`
+- **today()** (7 connections) — `src/server/api/dates.js`
+- **attendanceBody()** (6 connections) — `src/server/api/api-contract.js`
+- **QrProjectorDialog()** (6 connections) — `src/server/attendance/ClassroomSessionPanel.jsx`
+- **useAllServerPages()** (5 connections) — `src/server/api/use-all-server-pages.js`
+- **useStepFocus()** (5 connections) — `src/ui/use-step-focus.js`
+- **dates.js** (5 connections) — `src/server/api/dates.js`
+- **sessionFlagKey()** (4 connections) — `src/server/attendance/ClassroomSessionPanel.jsx`
+- **setStoredSessionFlag()** (4 connections) — `src/server/attendance/ClassroomSessionPanel.jsx`
+- **use-step-focus.js** (4 connections) — `src/ui/use-step-focus.js`
+- **hasStoredSessionFlag()** (3 connections) — `src/server/attendance/ClassroomSessionPanel.jsx`
+- **record()** (3 connections) — `src/server/attendance/ServerAttendancePage.jsx`
+- **verifyBiometric()** (3 connections) — `src/server/attendance/ServerAttendancePage.jsx`
+- **refresh()** (2 connections) — `src/server/attendance/ClassroomSessionPanel.jsx`
+- **methodLabel()** (2 connections) — `src/server/attendance/ServerAttendancePage.jsx`
+- **personInitials()** (2 connections) — `src/server/attendance/ServerAttendancePage.jsx`
+- **leave()** (2 connections) — `src/server/attendance/ServerAttendancePage.jsx`
+- **restoreList()** (2 connections) — `src/server/attendance/ServerAttendancePage.jsx`
+- *... and 2 more nodes in this community*
 
 ## Relationships
 
-- [Community 13](Community_13.md) (54 shared connections)
-- [Community 9](Community_9.md) (36 shared connections)
-- [Community 0](Community_0.md) (28 shared connections)
-- [Community 2](Community_2.md) (13 shared connections)
-- [Community 47](Community_47.md) (9 shared connections)
-- [Community 69](Community_69.md) (6 shared connections)
-- [Community 36](Community_36.md) (4 shared connections)
+- [Community 0](Community_0.md) (32 shared connections)
+- [Community 2](Community_2.md) (24 shared connections)
+- [Community 13](Community_13.md) (23 shared connections)
+- [Community 9](Community_9.md) (12 shared connections)
+- [Community 15](Community_15.md) (12 shared connections)
+- [Community 21](Community_21.md) (5 shared connections)
+- [Community 35](Community_35.md) (3 shared connections)
+- [Community 36](Community_36.md) (2 shared connections)
+- [Community 45](Community_45.md) (1 shared connections)
 
 ## Source Files
 
-- `src/demo/components/DemoControls.jsx`
-- `src/demo/data/demo-domain.js`
-- `src/demo/reports/DemoEmailPage.jsx`
-- `src/demo/reports/DemoReportsPage.jsx`
-- `src/demo/reports/report-data.js`
-- `src/server/email/RecipientImportDialog.jsx`
-- `src/server/email/parse-recipient-import.js`
-- `src/shared/csv.js`
-- `tests/unit/demo-domain.test.js`
+- `qrcode`
+- `src/server/api/api-client.js`
+- `src/server/api/api-contract.js`
+- `src/server/api/dates.js`
+- `src/server/api/use-all-server-pages.js`
+- `src/server/attendance/ClassroomSessionPanel.jsx`
+- `src/server/attendance/ServerAttendancePage.jsx`
+- `src/ui/SessionContext.jsx`
+- `src/ui/use-step-focus.js`
 
 ## Audit Trail
 
-- EXTRACTED: 221 (100%)
-- INFERRED: 0 (0%)
+- EXTRACTED: 167 (99%)
+- INFERRED: 1 (1%)
 - AMBIGUOUS: 0 (0%)
 
 ---

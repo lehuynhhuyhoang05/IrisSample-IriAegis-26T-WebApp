@@ -1,65 +1,60 @@
 # Community 15
 
-> 33 nodes
+> 29 nodes
 
 ## Key Concepts
 
-- **BiometricApiTest.java** (16 connections) — `backend/src/test/java/vn/iriaegis/BiometricApiTest.java`
-- **assertthat** (15 connections)
-- **EmailReportApiTest.java** (14 connections) — `backend/src/test/java/vn/iriaegis/EmailReportApiTest.java`
-- **PhotoNormalizer.java** (11 connections) — `backend/src/main/java/vn/iriaegis/enrollment/PhotoNormalizer.java`
-- **AuthApiTest.java** (11 connections) — `backend/src/test/java/vn/iriaegis/AuthApiTest.java`
-- **EnrollmentApiTest.java** (11 connections) — `backend/src/test/java/vn/iriaegis/EnrollmentApiTest.java`
-- **StudentCsvAndPayloadTest.java** (10 connections) — `backend/src/test/java/vn/iriaegis/enrollment/StudentCsvAndPayloadTest.java`
-- **BiometricMathTest.java** (7 connections) — `backend/src/test/java/vn/iriaegis/biometrics/BiometricMathTest.java`
-- **jsonnode** (7 connections)
-- **PhotoNormalizer** (6 connections) — `backend/src/main/java/vn/iriaegis/enrollment/PhotoNormalizer.java`
-- **SubjectApiTest.java** (6 connections) — `backend/src/test/java/vn/iriaegis/SubjectApiTest.java`
-- **QueryParamsTest.java** (5 connections) — `backend/src/test/java/vn/iriaegis/web/QueryParamsTest.java`
-- **assertthatthrownby** (5 connections)
-- **bytearrayoutputstream** (5 connections)
-- **NormalizedImage** (4 connections) — `backend/src/main/java/vn/iriaegis/enrollment/PhotoNormalizer.java`
-- **.invalidImage()** (4 connections) — `backend/src/main/java/vn/iriaegis/enrollment/PhotoNormalizer.java`
-- **BiometricMath.java** (4 connections) — `backend/src/main/java/vn/iriaegis/biometrics/BiometricMath.java`
-- **bufferedimage** (4 connections)
-- **generalsecurityexception** (4 connections)
-- **imageio** (4 connections)
-- **StudentCsvAndPayloadTest** (3 connections) — `backend/src/test/java/vn/iriaegis/enrollment/StudentCsvAndPayloadTest.java`
-- **when** (3 connections)
-- **argumentcaptor** (2 connections)
-- **locale** (2 connections)
-- **timeout** (2 connections)
-- *... and 8 more nodes in this community*
+- **Dialog()** (50 connections) — `src/ui/components.jsx`
+- **ServerDetailPage.jsx** (37 connections) — `src/server/catalog/ServerDetailPage.jsx`
+- **ServerEntityForm.jsx** (25 connections) — `src/server/catalog/ServerEntityForm.jsx`
+- **api-contract.js** (21 connections) — `src/server/api/api-contract.js`
+- **StudentPhotoDialog.jsx** (20 connections) — `src/server/catalog/StudentPhotoDialog.jsx`
+- **ServerEntityForm()** (17 connections) — `src/server/catalog/ServerEntityForm.jsx`
+- **StudentPhotoDialog()** (17 connections) — `src/server/catalog/StudentPhotoDialog.jsx`
+- **prepareFacePhoto()** (12 connections) — `src/shared/prepare-photo.js`
+- **prepare-photo.js** (12 connections) — `src/shared/prepare-photo.js`
+- **prepare-photo.test.js** (8 connections) — `tests/unit/prepare-photo.test.js`
+- **entityBody()** (7 connections) — `src/server/api/api-contract.js`
+- **formatOptimizationNote()** (6 connections) — `src/shared/prepare-photo.js`
+- **reportBody()** (5 connections) — `src/server/api/api-contract.js`
+- **formatBytes()** (4 connections) — `src/shared/prepare-photo.js`
+- **catalog-entities.js** (4 connections) — `src/server/catalog/catalog-entities.js`
+- **entities** (4 connections) — `src/server/catalog/catalog-entities.js`
+- **nonempty()** (3 connections) — `src/server/api/api-contract.js`
+- **pick()** (3 connections) — `src/server/api/api-contract.js`
+- **computeScaledSize()** (3 connections) — `src/shared/prepare-photo.js`
+- **detectMagicMime()** (3 connections) — `src/shared/prepare-photo.js`
+- **isSupportedImageFile()** (3 connections) — `src/shared/prepare-photo.js`
+- **save()** (2 connections) — `src/server/catalog/ServerEntityForm.jsx`
+- **canvasToBlob()** (2 connections) — `src/shared/prepare-photo.js`
+- **decodeImage()** (2 connections) — `src/shared/prepare-photo.js`
+- **legacySource** (2 connections) — `src/server/api/api-contract.js`
+- *... and 4 more nodes in this community*
 
 ## Relationships
 
-- [Community 1](Community_1.md) (26 shared connections)
-- [Community 7](Community_7.md) (24 shared connections)
-- [Community 5](Community_5.md) (6 shared connections)
-- [Community 38](Community_38.md) (6 shared connections)
-- [Community 8](Community_8.md) (6 shared connections)
-- [Community 3](Community_3.md) (4 shared connections)
-- [Community 4](Community_4.md) (3 shared connections)
-- [Community 48](Community_48.md) (3 shared connections)
-- [Community 29](Community_29.md) (1 shared connections)
-- [Community 76](Community_76.md) (1 shared connections)
+- [Community 0](Community_0.md) (54 shared connections)
+- [Community 13](Community_13.md) (30 shared connections)
+- [Community 2](Community_2.md) (28 shared connections)
+- [Community 9](Community_9.md) (13 shared connections)
+- [Community 20](Community_20.md) (12 shared connections)
+- [Community 36](Community_36.md) (4 shared connections)
+- [Community 21](Community_21.md) (3 shared connections)
 
 ## Source Files
 
-- `backend/src/main/java/vn/iriaegis/biometrics/BiometricMath.java`
-- `backend/src/main/java/vn/iriaegis/enrollment/PhotoNormalizer.java`
-- `backend/src/test/java/vn/iriaegis/AuthApiTest.java`
-- `backend/src/test/java/vn/iriaegis/BiometricApiTest.java`
-- `backend/src/test/java/vn/iriaegis/EmailReportApiTest.java`
-- `backend/src/test/java/vn/iriaegis/EnrollmentApiTest.java`
-- `backend/src/test/java/vn/iriaegis/SubjectApiTest.java`
-- `backend/src/test/java/vn/iriaegis/biometrics/BiometricMathTest.java`
-- `backend/src/test/java/vn/iriaegis/enrollment/StudentCsvAndPayloadTest.java`
-- `backend/src/test/java/vn/iriaegis/web/QueryParamsTest.java`
+- `src/server/api/api-contract.js`
+- `src/server/catalog/ServerDetailPage.jsx`
+- `src/server/catalog/ServerEntityForm.jsx`
+- `src/server/catalog/StudentPhotoDialog.jsx`
+- `src/server/catalog/catalog-entities.js`
+- `src/shared/prepare-photo.js`
+- `src/ui/components.jsx`
+- `tests/unit/prepare-photo.test.js`
 
 ## Audit Trail
 
-- EXTRACTED: 127 (100%)
+- EXTRACTED: 210 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

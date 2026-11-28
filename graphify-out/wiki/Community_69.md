@@ -1,39 +1,26 @@
 # Community 69
 
-> 10 nodes
+> 5 nodes
 
 ## Key Concepts
 
-- **DemoBackupPage.jsx** (32 connections) — `src/demo/settings/DemoBackupPage.jsx`
-- **demo-completion.test.js** (12 connections) — `tests/unit/demo-completion.test.js`
-- **encryptBackup()** (7 connections) — `src/demo/settings/backup-crypto.js`
-- **backup-crypto.js** (7 connections) — `src/demo/settings/backup-crypto.js`
-- **decryptBackup()** (6 connections) — `src/demo/settings/backup-crypto.js`
-- **keyFor()** (3 connections) — `src/demo/settings/backup-crypto.js`
-- **exportBackup()** (3 connections) — `src/demo/settings/DemoBackupPage.jsx`
-- **decode()** (2 connections) — `src/demo/settings/backup-crypto.js`
-- **encode()** (2 connections) — `src/demo/settings/backup-crypto.js`
-- **Save** (2 connections) — `src/ui/icons.js`
+- **on** (4 connections) — `.github/workflows/docker-smoke.yml`
+- **push** (2 connections) — `.github/workflows/docker-smoke.yml`
+- **pull_request** (1 connections) — `.github/workflows/docker-smoke.yml`
+- **workflow_dispatch** (1 connections) — `.github/workflows/docker-smoke.yml`
+- **paths** (1 connections) — `.github/workflows/docker-smoke.yml`
 
 ## Relationships
 
-- [Community 13](Community_13.md) (15 shared connections)
-- [Community 9](Community_9.md) (7 shared connections)
-- [Community 2](Community_2.md) (7 shared connections)
-- [Community 20](Community_20.md) (6 shared connections)
-- [Community 0](Community_0.md) (5 shared connections)
-- [Community 47](Community_47.md) (2 shared connections)
+- [Community 66](Community_66.md) (1 shared connections)
 
 ## Source Files
 
-- `src/demo/settings/DemoBackupPage.jsx`
-- `src/demo/settings/backup-crypto.js`
-- `src/ui/icons.js`
-- `tests/unit/demo-completion.test.js`
+- `.github/workflows/docker-smoke.yml`
 
 ## Audit Trail
 
-- EXTRACTED: 59 (100%)
+- EXTRACTED: 5 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

@@ -1,67 +1,59 @@
 # Community 13
 
-> 36 nodes
+> 20 nodes
 
 ## Key Concepts
 
 - **Button()** (93 connections) — `src/ui/components.jsx`
-- **Field()** (66 connections) — `src/ui/components.jsx`
-- **DemoCatalogPage.jsx** (53 connections) — `src/demo/catalog/DemoCatalogPage.jsx`
-- **PageHeader()** (48 connections) — `src/ui/components.jsx`
-- **DataTable()** (39 connections) — `src/ui/components.jsx`
-- **EmptyState()** (36 connections) — `src/ui/components.jsx`
-- **DemoEmailPage.jsx** (36 connections) — `src/demo/reports/DemoEmailPage.jsx`
-- **useDemo()** (32 connections) — `src/demo/data/DemoProvider.jsx`
-- **CourseDetail()** (27 connections) — `src/demo/catalog/DemoCatalogPage.jsx`
-- **DemoCheckinTool.jsx** (27 connections) — `src/demo/attendance/DemoCheckinTool.jsx`
-- **DemoEmailPage()** (26 connections) — `src/demo/reports/DemoEmailPage.jsx`
-- **DemoCatalogPage()** (25 connections) — `src/demo/catalog/DemoCatalogPage.jsx`
-- **Content()** (23 connections) — `src/demo/DemoPortal.jsx`
-- **DemoBackupPage()** (23 connections) — `src/demo/settings/DemoBackupPage.jsx`
-- **DemoCheckinTool()** (21 connections) — `src/demo/attendance/DemoCheckinTool.jsx`
-- **Confirm()** (20 connections) — `src/demo/components/DemoControls.jsx`
-- **ImportDialog()** (20 connections) — `src/demo/components/DemoControls.jsx`
-- **EntityForm()** (19 connections) — `src/demo/catalog/DemoCatalogPage.jsx`
-- **ErrorNotice()** (19 connections) — `src/demo/components/DemoControls.jsx`
-- **DemoSettingsPage.jsx** (17 connections) — `src/demo/settings/DemoSettingsPage.jsx`
-- **PersonDetail()** (15 connections) — `src/demo/catalog/DemoCatalogPage.jsx`
-- **isSuper()** (15 connections) — `src/demo/data/demo-domain.js`
-- **IconButton()** (15 connections) — `src/ui/components.jsx`
-- **coursesFor()** (14 connections) — `src/demo/data/demo-domain.js`
-- **dateLabel()** (13 connections) — `src/demo/data/demo-domain.js`
-- *... and 11 more nodes in this community*
+- **ServerReportsPage.jsx** (39 connections) — `src/server/reports/ServerReportsPage.jsx`
+- **ServerCatalogPage.jsx** (36 connections) — `src/server/catalog/ServerCatalogPage.jsx`
+- **ServerReportsPage()** (26 connections) — `src/server/reports/ServerReportsPage.jsx`
+- **useServerResource()** (23 connections) — `src/server/api/use-server-resource.js`
+- **ResourceState()** (21 connections) — `src/server/components/ServerResourceControls.jsx`
+- **ServerCatalogPage()** (20 connections) — `src/server/catalog/ServerCatalogPage.jsx`
+- **SubjectStudents()** (18 connections) — `src/server/catalog/ServerDetailPage.jsx`
+- **SubjectPicker.jsx** (16 connections) — `src/server/catalog/SubjectPicker.jsx`
+- **queryString()** (15 connections) — `src/server/api/api-client.js`
+- **SubjectPicker()** (14 connections) — `src/server/catalog/SubjectPicker.jsx`
+- **Pager()** (13 connections) — `src/server/components/ServerResourceControls.jsx`
+- **ServerConfirm()** (13 connections) — `src/server/components/ServerResourceControls.jsx`
+- **StudentReport()** (13 connections) — `src/server/reports/ServerReportsPage.jsx`
+- **ServerHomePage.jsx** (12 connections) — `src/server/catalog/ServerHomePage.jsx`
+- **sortValue()** (9 connections) — `src/server/api/api-contract.js`
+- **ServerHomePage()** (8 connections) — `src/server/catalog/ServerHomePage.jsx`
+- **displayDate()** (4 connections) — `src/server/api/dates.js`
+- **reportCSV()** (3 connections) — `src/server/reports/ServerReportsPage.jsx`
+- **verificationLabel()** (2 connections) — `src/server/reports/ServerReportsPage.jsx`
 
 ## Relationships
 
-- [Community 0](Community_0.md) (131 shared connections)
-- [Community 2](Community_2.md) (103 shared connections)
-- [Community 9](Community_9.md) (71 shared connections)
-- [Community 20](Community_20.md) (54 shared connections)
-- [Community 47](Community_47.md) (48 shared connections)
-- [Community 69](Community_69.md) (15 shared connections)
-- [Community 36](Community_36.md) (12 shared connections)
-- [Community 21](Community_21.md) (11 shared connections)
-- [Community 88](Community_88.md) (1 shared connections)
+- [Community 2](Community_2.md) (84 shared connections)
+- [Community 0](Community_0.md) (81 shared connections)
+- [Community 15](Community_15.md) (30 shared connections)
+- [Community 20](Community_20.md) (23 shared connections)
+- [Community 9](Community_9.md) (19 shared connections)
+- [Community 21](Community_21.md) (6 shared connections)
+- [Community 27](Community_27.md) (2 shared connections)
+- [Community 53](Community_53.md) (1 shared connections)
 
 ## Source Files
 
-- `src/demo/DemoPortal.jsx`
-- `src/demo/attendance/DemoCheckinTool.jsx`
-- `src/demo/attendance/DemoHomePage.jsx`
-- `src/demo/catalog/DemoCatalogPage.jsx`
-- `src/demo/components/DemoControls.jsx`
-- `src/demo/data/DemoProvider.jsx`
-- `src/demo/data/demo-domain.js`
-- `src/demo/reports/DemoEmailPage.jsx`
-- `src/demo/settings/DemoBackupPage.jsx`
-- `src/demo/settings/DemoSettingsPage.jsx`
+- `src/server/api/api-client.js`
+- `src/server/api/api-contract.js`
+- `src/server/api/dates.js`
+- `src/server/api/use-server-resource.js`
+- `src/server/catalog/ServerCatalogPage.jsx`
+- `src/server/catalog/ServerDetailPage.jsx`
+- `src/server/catalog/ServerHomePage.jsx`
+- `src/server/catalog/SubjectPicker.jsx`
+- `src/server/components/ServerResourceControls.jsx`
+- `src/server/reports/ServerReportsPage.jsx`
 - `src/ui/components.jsx`
-- `src/ui/icons.js`
 
 ## Audit Trail
 
-- EXTRACTED: 633 (100%)
-- INFERRED: 0 (0%)
+- EXTRACTED: 321 (100%)
+- INFERRED: 1 (0%)
 - AMBIGUOUS: 0 (0%)
 
 ---

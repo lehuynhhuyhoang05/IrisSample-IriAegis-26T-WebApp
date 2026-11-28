@@ -1,29 +1,45 @@
 # Community 46
 
-> 8 nodes
+> 13 nodes
 
 ## Key Concepts
 
-- **Lộ trình 4 Chặng phát triển AI & CS** (5 connections) — `docs/engineering/ai-engineering.md`
-- **Kế hoạch AI Engineering, Computer Science & Bằng chứng Portfolio** (4 connections) — `docs/engineering/ai-engineering.md`
-- **Chặng AI-1 — Độ chính xác cốt lõi & Sửa dứt điểm lỗi Impostor Overlap (`69%`)** (1 connections) — `docs/engineering/ai-engineering.md`
-- **Chặng AI-2 — Biometric Evaluation & Benchmark chuẩn Khoa học (Bằng chứng CV)** (1 connections) — `docs/engineering/ai-engineering.md`
-- **Chặng AI-3 — Chống giả mạo đa tầng (Multi-scale PAD + Cryptographic Challenge)** (1 connections) — `docs/engineering/ai-engineering.md`
-- **Chặng AI-4 — Computer Science & ML Systems (Vector Search + Concurrency + Quantization)** (1 connections) — `docs/engineering/ai-engineering.md`
-- **Giao thức đánh giá & Quy tắc minh bạch cho CV** (1 connections) — `docs/engineering/ai-engineering.md`
-- **Vấn đề baseline đã phát hiện thực nghiệm** (1 connections) — `docs/engineering/ai-engineering.md`
+- **@playwright/test** (20 connections) — `package.json`
+- **java-server.spec.js** (4 connections) — `tests/integration/java-server.spec.js`
+- **motion.spec.js** (3 connections) — `tests/ui/motion.spec.js`
+- **portal.spec.js** (3 connections) — `tests/ui/portal.spec.js`
+- **playwright.config.js** (2 connections) — `playwright.config.js`
+- **playwright.webkit.config.js** (2 connections) — `playwright.webkit.config.js`
+- **login()** (1 connections) — `tests/integration/java-server.spec.js`
+- **menuButton()** (1 connections) — `tests/ui/motion.spec.js`
+- **prepare()** (1 connections) — `tests/ui/motion.spec.js`
+- **login()** (1 connections) — `tests/ui/portal.spec.js`
+- **playwright.integration.config.js** (1 connections) — `playwright.integration.config.js`
+- **foundation.spec.js** (1 connections) — `tests/ui/foundation.spec.js`
+- **ref_node_crypto** (1 connections)
 
 ## Relationships
 
-- [Community 27](Community_27.md) (1 shared connections)
+- [Community 24](Community_24.md) (6 shared connections)
+- [Community 47](Community_47.md) (4 shared connections)
+- [Community 17](Community_17.md) (2 shared connections)
+- [Community 2](Community_2.md) (2 shared connections)
+- [Community 38](Community_38.md) (1 shared connections)
 
 ## Source Files
 
-- `docs/engineering/ai-engineering.md`
+- `package.json`
+- `playwright.config.js`
+- `playwright.integration.config.js`
+- `playwright.webkit.config.js`
+- `tests/integration/java-server.spec.js`
+- `tests/ui/foundation.spec.js`
+- `tests/ui/motion.spec.js`
+- `tests/ui/portal.spec.js`
 
 ## Audit Trail
 
-- EXTRACTED: 8 (100%)
+- EXTRACTED: 28 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

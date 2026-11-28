@@ -1,11 +1,10 @@
 # Community 86
 
-> 5 nodes
+> 4 nodes
 
 ## Key Concepts
 
 - **Môi trường và đường phát hành** (4 connections) — `docs/engineering/operations.md`
-- **Kế hoạch kiểm thử, CI/CD và vận hành** (2 connections) — `docs/engineering/operations.md`
 - **Khi release lỗi** (1 connections) — `docs/engineering/operations.md`
 - **Pipeline theo sự kiện** (1 connections) — `docs/engineering/operations.md`
 - **Quan sát và quản trị dữ liệu** (1 connections) — `docs/engineering/operations.md`
@@ -20,7 +19,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 5 (100%)
+- EXTRACTED: 4 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

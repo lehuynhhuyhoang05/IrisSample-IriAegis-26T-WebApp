@@ -2,7 +2,7 @@
 
 > God node · 75 connections · `backend/src/main/java/vn/iriaegis/auth/Account.java`
 
-**Community:** [Community 3](Community_3.md)
+**Community:** [Community 39](Community_39.md)
 
 ## Connections by Relation
 

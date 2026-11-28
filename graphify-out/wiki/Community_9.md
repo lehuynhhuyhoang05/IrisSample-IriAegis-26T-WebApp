@@ -1,65 +1,69 @@
 # Community 9
 
-> 42 nodes
+> 33 nodes
 
 ## Key Concepts
 
-- **demo-domain.js** (48 connections) — `src/demo/data/demo-domain.js`
-- **DemoAttendancePage.jsx** (40 connections) — `src/demo/attendance/DemoAttendancePage.jsx`
-- **DemoAttendancePage()** (33 connections) — `src/demo/attendance/DemoAttendancePage.jsx`
-- **command()** (27 connections) — `src/demo/data/demo-domain.js`
-- **today()** (25 connections) — `src/demo/data/demo-domain.js`
-- **DemoProvider.jsx** (23 connections) — `src/demo/data/DemoProvider.jsx`
-- **scheduledOn()** (15 connections) — `src/demo/data/demo-domain.js`
-- **AttendanceFilters.jsx** (14 connections) — `src/demo/attendance/AttendanceFilters.jsx`
-- **validateBackup()** (13 connections) — `src/demo/data/demo-domain.js`
-- **validateEntity()** (12 connections) — `src/demo/data/demo-domain.js`
-- **useCourseFilter()** (10 connections) — `src/demo/attendance/AttendanceFilters.jsx`
-- **seedData()** (10 connections) — `src/demo/data/demo-domain.js`
-- **DemoProvider()** (10 connections) — `src/demo/data/DemoProvider.jsx`
-- **requireThat()** (9 connections) — `src/demo/data/demo-domain.js`
-- **write()** (9 connections) — `src/demo/data/DemoProvider.jsx`
-- **localDate()** (8 connections) — `src/demo/data/demo-domain.js`
-- **persist()** (8 connections) — `src/demo/data/DemoProvider.jsx`
-- **demo-continuity.spec.js** (7 connections) — `tests/ui/demo-continuity.spec.js`
-- **Filters()** (6 connections) — `src/demo/attendance/AttendanceFilters.jsx`
-- **validDate()** (6 connections) — `src/demo/data/demo-domain.js`
-- **email()** (5 connections) — `src/demo/data/demo-domain.js`
-- **nonempty()** (5 connections) — `src/demo/data/demo-domain.js`
-- **password()** (5 connections) — `src/demo/data/demo-domain.js`
-- **android-completion.spec.js** (5 connections) — `tests/ui/android-completion.spec.js`
-- **save()** (4 connections) — `src/demo/catalog/DemoCatalogPage.jsx`
-- *... and 17 more nodes in this community*
+- **ServerSessionProvider.jsx** (29 connections) — `src/server/auth/ServerSessionProvider.jsx`
+- **api-client.js** (17 connections) — `src/server/api/api-client.js`
+- **use-server-resource.js** (15 connections) — `src/server/api/use-server-resource.js`
+- **api-contract.test.js** (15 connections) — `tests/unit/api-contract.test.js`
+- **ServerSessionProvider()** (14 connections) — `src/server/auth/ServerSessionProvider.jsx`
+- **ref_node_assert** (12 connections)
+- **ref_node_test** (12 connections)
+- **server-client.test.js** (11 connections) — `tests/unit/server-client.test.js`
+- **ApiError** (10 connections) — `src/server/api/api-client.js`
+- **createApiClient()** (8 connections) — `src/server/api/api-client.js`
+- **normalizeBaseURL()** (8 connections) — `src/server/api/api-client.js`
+- **readAllPages()** (8 connections) — `src/server/api/pagination.js`
+- **listResult()** (7 connections) — `src/server/api/api-client.js`
+- **pagination.js** (7 connections) — `src/server/api/pagination.js`
+- **use-all-server-pages.js** (7 connections) — `src/server/api/use-all-server-pages.js`
+- **readBaseURL()** (6 connections) — `src/server/api/api-config.js`
+- **api-config.js** (6 connections) — `src/server/api/api-config.js`
+- **server-ui.test.js** (6 connections) — `tests/unit/server-ui.test.js`
+- **loginBody()** (5 connections) — `src/server/api/api-contract.js`
+- **clearSession()** (5 connections) — `src/server/auth/ServerSessionProvider.jsx`
+- **refresh()** (4 connections) — `src/server/api/api-client.js`
+- **send()** (4 connections) — `src/server/api/api-client.js`
+- **login()** (4 connections) — `src/server/auth/ServerSessionProvider.jsx`
+- **camera-crop.test.js** (4 connections) — `tests/unit/camera-crop.test.js`
+- **request()** (3 connections) — `src/server/api/api-client.js`
+- *... and 8 more nodes in this community*
 
 ## Relationships
 
-- [Community 13](Community_13.md) (71 shared connections)
-- [Community 20](Community_20.md) (36 shared connections)
-- [Community 47](Community_47.md) (22 shared connections)
-- [Community 2](Community_2.md) (14 shared connections)
-- [Community 0](Community_0.md) (11 shared connections)
-- [Community 69](Community_69.md) (7 shared connections)
-- [Community 36](Community_36.md) (3 shared connections)
-- [Community 24](Community_24.md) (3 shared connections)
-- [Community 53](Community_53.md) (2 shared connections)
-- [Community 88](Community_88.md) (1 shared connections)
+- [Community 0](Community_0.md) (20 shared connections)
+- [Community 13](Community_13.md) (19 shared connections)
+- [Community 15](Community_15.md) (13 shared connections)
+- [Community 20](Community_20.md) (12 shared connections)
+- [Community 21](Community_21.md) (4 shared connections)
+- [Community 38](Community_38.md) (4 shared connections)
+- [Community 83](Community_83.md) (4 shared connections)
+- [Community 2](Community_2.md) (4 shared connections)
+- [Community 35](Community_35.md) (2 shared connections)
+- [Community 40](Community_40.md) (2 shared connections)
+- [Community 42](Community_42.md) (2 shared connections)
+- [Community 32](Community_32.md) (2 shared connections)
 
 ## Source Files
 
-- `src/demo/attendance/AttendanceFilters.jsx`
-- `src/demo/attendance/DemoAttendancePage.jsx`
-- `src/demo/attendance/DemoCheckinTool.jsx`
-- `src/demo/catalog/DemoCatalogPage.jsx`
-- `src/demo/data/DemoProvider.jsx`
-- `src/demo/data/demo-domain.js`
-- `src/ui/icons.js`
-- `tests/ui/android-completion.spec.js`
-- `tests/ui/demo-continuity.spec.js`
+- `src/server/api/api-client.js`
+- `src/server/api/api-config.js`
+- `src/server/api/api-contract.js`
+- `src/server/api/pagination.js`
+- `src/server/api/use-all-server-pages.js`
+- `src/server/api/use-server-resource.js`
+- `src/server/auth/ServerSessionProvider.jsx`
+- `tests/unit/api-contract.test.js`
+- `tests/unit/camera-crop.test.js`
+- `tests/unit/server-client.test.js`
+- `tests/unit/server-ui.test.js`
 
 ## Audit Trail
 
-- EXTRACTED: 273 (97%)
-- INFERRED: 9 (3%)
+- EXTRACTED: 159 (96%)
+- INFERRED: 7 (4%)
 - AMBIGUOUS: 0 (0%)
 
 ---

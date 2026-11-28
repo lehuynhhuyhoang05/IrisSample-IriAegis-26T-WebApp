@@ -7,7 +7,7 @@
 - **benchmark.py** (11 connections) — `ai/benchmark.py`
 - **BiometricPipeline** (10 connections) — `ai/pipeline.py`
 - **run_benchmark()** (10 connections) — `ai/benchmark.py`
-- **.detect_single_face()** (7 connections) — `ai/pipeline.py`
+- **.detect_single_face()** (8 connections) — `ai/pipeline.py`
 - **.verify_liveness_and_embed()** (7 connections) — `ai/pipeline.py`
 - **ndarray** (7 connections)
 - **.extract_embedding_crop()** (6 connections) — `ai/pipeline.py`
@@ -26,6 +26,7 @@
 - [Community 37](Community_37.md) (7 shared connections)
 - [Community 22](Community_22.md) (5 shared connections)
 - [Community 33](Community_33.md) (5 shared connections)
+- [Community 16](Community_16.md) (1 shared connections)
 
 ## Source Files
 
@@ -34,8 +35,8 @@
 
 ## Audit Trail
 
-- EXTRACTED: 44 (88%)
-- INFERRED: 6 (12%)
+- EXTRACTED: 44 (86%)
+- INFERRED: 7 (14%)
 - AMBIGUOUS: 0 (0%)
 
 ---

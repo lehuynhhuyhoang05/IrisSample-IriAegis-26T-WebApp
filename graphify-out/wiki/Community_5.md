@@ -1,6 +1,6 @@
 # Community 5
 
-> 52 nodes
+> 54 nodes
 
 ## Key Concepts
 
@@ -26,28 +26,29 @@
 - **.cosineSimilarity()** (7 connections) — `backend/src/main/java/vn/iriaegis/biometrics/BiometricMath.java`
 - **.toPostgresRealArray()** (7 connections) — `backend/src/main/java/vn/iriaegis/biometrics/BiometricMath.java`
 - **.assertNoSessionProxyCheckin()** (7 connections) — `backend/src/main/java/vn/iriaegis/biometrics/BiometricVerification.java`
+- **PhotoNormalizer** (6 connections) — `backend/src/main/java/vn/iriaegis/enrollment/PhotoNormalizer.java`
 - **IdentifiedCheckin** (6 connections) — `backend/src/main/java/vn/iriaegis/biometrics/BiometricVerification.java`
 - **BiometricMath** (6 connections) — `backend/src/main/java/vn/iriaegis/biometrics/BiometricMath.java`
-- **.claimSession()** (6 connections) — `backend/src/main/java/vn/iriaegis/biometrics/BiometricVerification.java`
-- *... and 27 more nodes in this community*
+- *... and 29 more nodes in this community*
 
 ## Relationships
 
-- [Community 3](Community_3.md) (27 shared connections)
-- [Community 38](Community_38.md) (18 shared connections)
-- [Community 1](Community_1.md) (13 shared connections)
-- [Community 29](Community_29.md) (12 shared connections)
-- [Community 28](Community_28.md) (11 shared connections)
+- [Community 3](Community_3.md) (28 shared connections)
+- [Community 29](Community_29.md) (17 shared connections)
+- [Community 1](Community_1.md) (16 shared connections)
+- [Community 28](Community_28.md) (14 shared connections)
+- [Community 25](Community_25.md) (12 shared connections)
 - [Community 18](Community_18.md) (10 shared connections)
-- [Community 7](Community_7.md) (7 shared connections)
-- [Community 6](Community_6.md) (7 shared connections)
-- [Community 15](Community_15.md) (6 shared connections)
-- [Community 89](Community_89.md) (3 shared connections)
+- [Community 39](Community_39.md) (9 shared connections)
+- [Community 7](Community_7.md) (5 shared connections)
+- [Community 11](Community_11.md) (5 shared connections)
+- [Community 6](Community_6.md) (3 shared connections)
 - [Community 4](Community_4.md) (2 shared connections)
 - [Community 51](Community_51.md) (2 shared connections)
 
 ## Source Files
 
+- `backend/src/main/java/vn/iriaegis/attendance/ClassSessionController.java`
 - `backend/src/main/java/vn/iriaegis/attendance/ClassSessions.java`
 - `backend/src/main/java/vn/iriaegis/attendance/QrTotp.java`
 - `backend/src/main/java/vn/iriaegis/biometrics/BiometricMath.java`
@@ -59,8 +60,8 @@
 
 ## Audit Trail
 
-- EXTRACTED: 208 (86%)
-- INFERRED: 34 (14%)
+- EXTRACTED: 215 (86%)
+- INFERRED: 35 (14%)
 - AMBIGUOUS: 0 (0%)
 
 ---
