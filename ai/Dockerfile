@@ -4,7 +4,7 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         libgl1 libglib2.0-0 libgomp1 libsm6 libxcb1 libxext6 libxrender1 \
     && rm -rf /var/lib/apt/lists/* \
-    && useradd --system --no-create-home iriaegis
+    && useradd --system --create-home iriaegis
 WORKDIR /app
 COPY ai/requirements.txt ai/requirements.txt
 RUN pip install --no-cache-dir -r ai/requirements.txt
