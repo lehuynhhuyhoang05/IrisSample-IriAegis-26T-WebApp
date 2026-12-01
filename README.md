@@ -85,7 +85,7 @@ npm.cmd run test:integration # Playwright E2E (Chromium + WebKit) với Java + P
 | `ai/` | FastAPI inference service (`FaceLandmarker` + `MiniFASNetV2` + `MobileFaceNet`), `benchmark.py` và `tests/`. |
 | `infra/` | `compose.yaml`, `nginx.conf`, `web.Dockerfile`, script sao lưu/khôi phục PostgreSQL (`scripts/backup-db.*`, `scripts/restore-db.*`). |
 | `docs/decisions/` | ADR ghi lại quyết định kiến trúc (vertical slice JDBC, Postgres jobs/idempotent check-in, pipeline sinh trắc 1:1). |
-| `docs/engineering/` | Tài liệu kỹ thuật, [LIVENESS.md](docs/engineering/LIVENESS.md), kế hoạch giao hàng và [handoff.md](docs/engineering/handoff.md). |
+| `docs/engineering/` | Tài liệu kỹ thuật, **[ai-upgrade-guide.md](docs/engineering/ai-upgrade-guide.md) (Sổ tay giải thích AI-1→AI-4 & từ điển thuật ngữ)**, [ai-engineering.md](docs/engineering/ai-engineering.md), [eval-report.md](docs/engineering/eval-report.md), [systems-benchmark.md](docs/engineering/systems-benchmark.md), [LIVENESS.md](docs/engineering/LIVENESS.md) và [handoff.md](docs/engineering/handoff.md). |
 | `docs/design/` | Quy chuẩn giao diện Android mint/teal ([DESIGN.md](docs/design/DESIGN.md), [DESIGN-TOKENS.md](docs/design/DESIGN-TOKENS.md), [UI-GUIDELINES.md](docs/design/UI-GUIDELINES.md)). |
 | `docs/archive/` | Tài liệu bàn giao và đối chiếu lịch sử từ giai đoạn trước. |
 

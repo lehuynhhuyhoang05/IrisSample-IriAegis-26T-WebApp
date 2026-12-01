@@ -1,6 +1,6 @@
 # Kế hoạch Kỹ thuật Chi tiết — Nâng cấp AI Engineering & Computer Science (IriAegis)
 
-> **Tài liệu song hành:** Đọc [Sổ tay kiến thức AI & CS](ai-cs-study-guide.md) để nắm sâu nền tảng toán học, thuật toán và câu hỏi phỏng vấn cho từng hạng mục dưới đây.
+> **Tài liệu song hành:** Đọc [Sổ tay giải thích nâng cấp AI-1 → AI-4 & Từ điển thuật ngữ](ai-upgrade-guide.md) (viết dễ hiểu cho Full-Stack Dev) và [Sổ tay kiến thức AI & CS](ai-cs-study-guide.md) (đào sâu toán học, thuật toán và phỏng vấn).
 
 ---
 
