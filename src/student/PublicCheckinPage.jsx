@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Badge, Button, Field, Notice } from '../ui/index.js'
 import CameraCapture from '../camera/CameraCapture.jsx'
+import { appendLivenessChallenge } from '../liveness/liveness-api.js'
 import logo from '../assets/android/ic_app_logo.png'
 import { useTask } from '../shared/use-task.js'
 import { readStudentSession, studentRequest } from './student-api.js'
@@ -80,7 +81,7 @@ export default function PublicCheckinPage({ path }) {
     }
   }, [sessionId])
 
-  async function submitFrame(imageDataUrl) {
+  async function submitFrame(imageDataUrl, evidence) {
     task.run(async signal => {
       const blob = await (await fetch(imageDataUrl)).blob()
       const form = new FormData()
@@ -88,6 +89,7 @@ export default function PublicCheckinPage({ path }) {
       form.set('qr_code', qrCode.trim())
       if (!useSavedAccount && studentId.trim()) form.set('student_id', studentId.trim())
       form.set('file', blob, blob.type === 'image/png' ? 'qr.png' : 'qr.jpg')
+      appendLivenessChallenge(form, evidence?.web_liveness?.challenge)
 
       const result = await studentRequest('/checkin/qr', {
         method: 'POST',
@@ -183,7 +185,11 @@ export default function PublicCheckinPage({ path }) {
             <p className="ui-hint">
               Giữ thẳng mặt trong khung hình để xác minh người thật và đối chiếu hồ sơ.
             </p>
-            <CameraCapture embedded livenessRequired onCapture={image => submitFrame(image)} />
+            <CameraCapture
+              embedded
+              livenessRequired
+              onCapture={(image, evidence) => submitFrame(image, evidence)}
+            />
             <div className="ui-actions">
               <Button variant="quiet" disabled={task.busy} onClick={() => setStep('form')}>
                 ← Quay lại

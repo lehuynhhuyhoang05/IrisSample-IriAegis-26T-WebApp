@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Badge, Button, Dialog, Field } from '../../ui/index.js'
 import CameraCapture from '../../camera/CameraCapture.jsx'
+import { appendLivenessChallenge } from '../../liveness/liveness-api.js'
 import { useTask } from '../../shared/use-task.js'
 import { useServer } from '../auth/ServerSessionProvider.jsx'
 import { RequestError } from '../components/ServerResourceControls.jsx'
@@ -183,7 +184,7 @@ function KioskDialog({ course, session, onClose, onRecorded }) {
   const [lastResult, setLastResult] = useState(null)
   const [cameraKey, setCameraKey] = useState(0)
 
-  async function handleCapture(imageDataUrl) {
+  async function handleCapture(imageDataUrl, evidence) {
     task.run(async signal => {
       setLastResult(null)
       const blob = await (await fetch(imageDataUrl)).blob()
@@ -191,6 +192,7 @@ function KioskDialog({ course, session, onClose, onRecorded }) {
       form.set('subject_id', course)
       if (session?.session_id) form.set('class_session_id', session.session_id)
       form.set('file', blob, blob.type === 'image/png' ? 'kiosk.png' : 'kiosk.jpg')
+      appendLivenessChallenge(form, evidence?.web_liveness?.challenge)
       const result = await api.request('/attendance/identify', {
         method: 'POST',
         body: form,
@@ -253,7 +255,7 @@ function KioskDialog({ course, session, onClose, onRecorded }) {
             key={cameraKey}
             embedded
             livenessRequired
-            onCapture={image => handleCapture(image)}
+            onCapture={(image, evidence) => handleCapture(image, evidence)}
           />
         </div>
       </div>

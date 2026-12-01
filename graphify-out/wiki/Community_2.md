@@ -1,6 +1,6 @@
 # Community 2
 
-> 55 nodes
+> 63 nodes
 
 ## Key Concepts
 
@@ -11,14 +11,12 @@
 - **command()** (27 connections) — `src/demo/data/demo-domain.js`
 - **DemoReportsPage()** (27 connections) — `src/demo/reports/DemoReportsPage.jsx`
 - **today()** (25 connections) — `src/demo/data/demo-domain.js`
-- **DemoProvider.jsx** (23 connections) — `src/demo/data/DemoProvider.jsx`
-- **SearchField()** (18 connections) — `src/ui/components.jsx`
-- **DemoHomePage.jsx** (17 connections) — `src/demo/attendance/DemoHomePage.jsx`
-- **FaceFlow()** (15 connections) — `src/demo/components/DemoControls.jsx`
 - **scheduledOn()** (15 connections) — `src/demo/data/demo-domain.js`
 - **roster()** (14 connections) — `src/demo/data/demo-domain.js`
+- **csvText()** (14 connections) — `src/shared/csv.js`
 - **AttendanceFilters.jsx** (14 connections) — `src/demo/attendance/AttendanceFilters.jsx`
 - **report-data.js** (14 connections) — `src/demo/reports/report-data.js`
+- **csv.js** (14 connections) — `src/shared/csv.js`
 - **demo-domain.test.js** (14 connections) — `tests/unit/demo-domain.test.js`
 - **dateLabel()** (13 connections) — `src/demo/data/demo-domain.js`
 - **validateBackup()** (13 connections) — `src/demo/data/demo-domain.js`
@@ -27,37 +25,39 @@
 - **demo-completion.test.js** (12 connections) — `tests/unit/demo-completion.test.js`
 - **useCourseFilter()** (10 connections) — `src/demo/attendance/AttendanceFilters.jsx`
 - **fold()** (10 connections) — `src/demo/data/demo-domain.js`
-- **seedData()** (10 connections) — `src/demo/data/demo-domain.js`
+- **parseCSV()** (10 connections) — `src/shared/csv.js`
 - **requireThat()** (9 connections) — `src/demo/data/demo-domain.js`
-- *... and 30 more nodes in this community*
+- **semesterReport()** (9 connections) — `src/demo/data/demo-domain.js`
+- **StudentStats()** (9 connections) — `src/demo/reports/DemoReportsPage.jsx`
+- *... and 38 more nodes in this community*
 
 ## Relationships
 
-- [Community 22](Community_22.md) (121 shared connections)
-- [Community 36](Community_36.md) (38 shared connections)
-- [Community 69](Community_69.md) (21 shared connections)
-- [Community 77](Community_77.md) (11 shared connections)
-- [Community 0](Community_0.md) (9 shared connections)
-- [Community 39](Community_39.md) (5 shared connections)
-- [Community 13](Community_13.md) (5 shared connections)
-- [Community 37](Community_37.md) (4 shared connections)
-- [Community 32](Community_32.md) (4 shared connections)
-- [Community 114](Community_114.md) (3 shared connections)
+- [Community 22](Community_22.md) (150 shared connections)
+- [Community 0](Community_0.md) (36 shared connections)
+- [Community 13](Community_13.md) (13 shared connections)
+- [Community 36](Community_36.md) (12 shared connections)
+- [Community 42](Community_42.md) (4 shared connections)
+- [Community 39](Community_39.md) (3 shared connections)
 - [Community 53](Community_53.md) (2 shared connections)
 - [Community 46](Community_46.md) (2 shared connections)
+- [Community 15](Community_15.md) (1 shared connections)
+- [Community 47](Community_47.md) (1 shared connections)
 
 ## Source Files
 
 - `src/demo/attendance/AttendanceFilters.jsx`
 - `src/demo/attendance/DemoAttendancePage.jsx`
-- `src/demo/attendance/DemoHomePage.jsx`
-- `src/demo/components/DemoControls.jsx`
-- `src/demo/data/DemoProvider.jsx`
 - `src/demo/data/demo-domain.js`
 - `src/demo/reports/DemoReportsPage.jsx`
 - `src/demo/reports/report-data.js`
-- `src/ui/components.jsx`
+- `src/demo/settings/backup-crypto.js`
+- `src/server/email/RecipientImportDialog.jsx`
+- `src/server/email/parse-recipient-import.js`
+- `src/server/jobs/CsvImportDialog.jsx`
+- `src/shared/csv.js`
 - `src/ui/icons.js`
+- `src/ui/use-step-focus.js`
 - `tests/ui/android-completion.spec.js`
 - `tests/ui/demo-continuity.spec.js`
 - `tests/unit/demo-completion.test.js`
@@ -65,8 +65,8 @@
 
 ## Audit Trail
 
-- EXTRACTED: 415 (99%)
-- INFERRED: 6 (1%)
+- EXTRACTED: 416 (99%)
+- INFERRED: 3 (1%)
 - AMBIGUOUS: 0 (0%)
 
 ---

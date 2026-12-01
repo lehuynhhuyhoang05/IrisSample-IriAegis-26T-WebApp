@@ -1,6 +1,7 @@
 package vn.iriaegis.studentportal;
 
 import java.util.Map;
+import java.util.UUID;
 
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.MediaType;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import vn.iriaegis.biometrics.BiometricVerification;
+import vn.iriaegis.biometrics.LivenessChallengeService;
 import vn.iriaegis.web.ApiError;
 
 @RestController
@@ -22,11 +24,14 @@ class StudentPortalController {
     private final StudentAuth auth;
     private final StudentPortalService portal;
     private final BiometricVerification biometrics;
+    private final LivenessChallengeService challenges;
 
-    StudentPortalController(StudentAuth auth, StudentPortalService portal, BiometricVerification biometrics) {
+    StudentPortalController(StudentAuth auth, StudentPortalService portal,
+                            BiometricVerification biometrics, LivenessChallengeService challenges) {
         this.auth = auth;
         this.portal = portal;
         this.biometrics = biometrics;
+        this.challenges = challenges;
     }
 
     record LoginRequest(String studentId, String email, String id, String password) {
@@ -61,10 +66,16 @@ class StudentPortalController {
     }
 
     @PostMapping(value = "/face", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    Map<String, Object> enrollFace(@AuthenticationPrincipal Jwt token,
-                                   @RequestParam(name = "file", required = false) MultipartFile file) {
+    Map<String, Object> enrollFace(
+            @AuthenticationPrincipal Jwt token,
+            @RequestParam(name = "file", required = false) MultipartFile file,
+            @RequestParam(name = "liveness_challenge_id", required = false) UUID challengeId,
+            @RequestParam(name = "liveness_flash_order", required = false) String flashOrder,
+            @RequestParam(name = "liveness_signature", required = false) String signature,
+            @RequestParam(name = "liveness_observed_order", required = false) String observedOrder) {
         if (file == null) throw new ApiError(400, "MISSING_FILE", "Gửi kèm ảnh khuôn mặt chụp trực tiếp.");
         String studentId = auth.requireStudentId(token);
+        challenges.verifyAndConsume(challengeId, flashOrder, signature, observedOrder);
         var result = biometrics.enrollSelfFace(studentId, file);
         return Map.of(
                 "message", "Đã đăng ký và khóa dữ liệu khuôn mặt thành công.",

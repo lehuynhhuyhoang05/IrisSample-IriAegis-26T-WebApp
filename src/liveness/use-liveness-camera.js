@@ -3,7 +3,7 @@ import { FaceLandmarker, FilesetResolver } from '@mediapipe/tasks-vision'
 import { detectionRegion } from '../camera/visible-face-detection.js'
 import { getCoverCrop } from '../camera/preview-crop.js'
 import { getLivenessCrop } from './liveness-crop.js'
-import { predictLiveness } from './liveness-api.js'
+import { predictLiveness, requestLivenessChallenge } from './liveness-api.js'
 import { LivenessStateMachine } from './liveness-state-machine.js'
 import { EyeCalibration, LANDMARK_MODEL, readLandmarks } from './landmark-input.js'
 import { FlashSampler, lockCamera, sampleFaceCore } from './flash-challenge.js'
@@ -81,6 +81,7 @@ export function useLivenessCamera() {
     rt.model = null
     rt.logic = null
     rt.flash = null
+    rt.serverChallenge = null
     rt.busyFlash = false
     if (videoRef.current) videoRef.current.srcObject = null
     setFlashColor('off')
@@ -194,6 +195,14 @@ export function useLivenessCamera() {
       upload
         .getContext('2d')
         .drawImage(video, crop.x, crop.y, crop.width, crop.height, 0, 0, crop.width, crop.height)
+      const challengePayload = rt.serverChallenge
+        ? {
+            challenge_id: rt.serverChallenge.challenge_id,
+            flash_order: rt.serverChallenge.flash_order,
+            signature: rt.serverChallenge.signature,
+            observed_order: rt.flashReport?.observedOrder || rt.serverChallenge.flash_order,
+          }
+        : null
       const evidence = {
         source: 'group4-android-web-port',
         active: true,
@@ -202,7 +211,10 @@ export function useLivenessCamera() {
           exposure: !!rt.lockReport?.exposure,
           whiteBalance: !!rt.lockReport?.whiteBalance,
         },
-        serverBound: false,
+        serverBound: Boolean(
+          challengePayload && rt.flashReport?.observedOrder === challengePayload.flash_order
+        ),
+        challenge: challengePayload,
       }
       const image = preview.toDataURL('image/jpeg', 0.92)
       const blob = await blobFromCanvas(upload)
@@ -355,16 +367,22 @@ export function useLivenessCamera() {
       const beginFlash = async () => {
         const challengeId = rt.challengeId
         rt.busyFlash = true
+        const challenge = await requestLivenessChallenge({ signal: rt.controller?.signal }).catch(
+          () => null
+        )
         const lock = await lockCamera(track)
         if (epoch !== rt.epoch || challengeId !== rt.challengeId) {
           lock.release()
           return
         }
+        rt.serverChallenge = challenge
         rt.lock = lock
         rt.lockReport = { exposure: lock.exposure, whiteBalance: lock.whiteBalance }
         rt.cameraInfo = cameraMeasurementContext(track)
         setCameraLock(rt.lockReport)
-        rt.flash = new FlashSampler(performance.now())
+        rt.flash = new FlashSampler(performance.now(), {
+          flashOrder: challenge?.flash_order || 'RB',
+        })
         rt.color = 'off'
       }
       const processFrame = (_callbackTime, metadata) => {

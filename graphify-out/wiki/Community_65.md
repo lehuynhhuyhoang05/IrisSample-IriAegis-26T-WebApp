@@ -1,10 +1,11 @@
 # Community 65
 
-> 9 nodes
+> 10 nodes
 
 ## Key Concepts
 
 - **Rà soát UX và bản Web kết nối server** (9 connections) — `docs/archive/DANH-GIA-UX-VA-TICH-HOP-SERVER.md`
+- **DANH-GIA-UX-VA-TICH-HOP-SERVER.md** (2 connections) — `docs/archive/DANH-GIA-UX-VA-TICH-HOP-SERVER.md`
 - **1. Kết luận về trải nghiệm trước khi sửa** (1 connections) — `docs/archive/DANH-GIA-UX-VA-TICH-HOP-SERVER.md`
 - **2. Rà soát theo nhóm tác vụ** (1 connections) — `docs/archive/DANH-GIA-UX-VA-TICH-HOP-SERVER.md`
 - **3. Hai chế độ dữ liệu** (1 connections) — `docs/archive/DANH-GIA-UX-VA-TICH-HOP-SERVER.md`
@@ -24,7 +25,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 9 (100%)
+- EXTRACTED: 10 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

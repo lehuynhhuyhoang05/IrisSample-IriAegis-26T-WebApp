@@ -17,6 +17,7 @@ import org.springframework.web.multipart.MultipartFile;
 import vn.iriaegis.attendance.ClassSessions;
 import vn.iriaegis.auth.AuthRateLimiter;
 import vn.iriaegis.biometrics.BiometricVerification;
+import vn.iriaegis.biometrics.LivenessChallengeService;
 import vn.iriaegis.web.ApiError;
 
 /**
@@ -28,13 +29,16 @@ import vn.iriaegis.web.ApiError;
 class PublicCheckinController {
     private final ClassSessions classSessions;
     private final BiometricVerification biometrics;
+    private final LivenessChallengeService challenges;
     private final StudentAuth studentAuth;
     private final AuthRateLimiter rateLimiter;
 
     PublicCheckinController(ClassSessions classSessions, BiometricVerification biometrics,
+                            LivenessChallengeService challenges,
                             StudentAuth studentAuth, AuthRateLimiter rateLimiter) {
         this.classSessions = classSessions;
         this.biometrics = biometrics;
+        this.challenges = challenges;
         this.studentAuth = studentAuth;
         this.rateLimiter = rateLimiter;
     }
@@ -51,11 +55,16 @@ class PublicCheckinController {
             @RequestParam("qr_code") String qrCode,
             @RequestParam(name = "student_id", required = false) String studentId,
             @RequestParam(name = "file", required = false) MultipartFile file,
+            @RequestParam(name = "liveness_challenge_id", required = false) UUID challengeId,
+            @RequestParam(name = "liveness_flash_order", required = false) String flashOrder,
+            @RequestParam(name = "liveness_signature", required = false) String signature,
+            @RequestParam(name = "liveness_observed_order", required = false) String observedOrder,
             @RequestHeader(name = HttpHeaders.AUTHORIZATION, required = false) String authorization,
             HttpServletRequest httpRequest) {
         rateLimiter.check("qr-checkin", httpRequest.getRemoteAddr(), sessionId.toString());
         if (file == null) throw new ApiError(400, "MISSING_FILE", "Gửi kèm ảnh khuôn mặt trực tiếp để điểm danh.");
         String resolvedStudent = studentAuth.tryDecodeStudentId(authorization).orElse(studentId);
+        challenges.verifyAndConsume(challengeId, flashOrder, signature, observedOrder);
         var result = biometrics.verifyQrCheckin(sessionId, qrCode, resolvedStudent, file);
         return ResponseEntity.status(result.created() ? 201 : 200).body(result);
     }

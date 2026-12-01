@@ -1,6 +1,6 @@
 # Sessions
 
-> God node · 52 connections · `backend/src/main/java/vn/iriaegis/auth/Sessions.java`
+> God node · 49 connections · `backend/src/main/java/vn/iriaegis/auth/Sessions.java`
 
 **Community:** [Community 11](Community_11.md)
 
@@ -13,7 +13,6 @@
 
 ### imports
 - AttendanceController.java `EXTRACTED`
-- BiometricAttendanceController.java `EXTRACTED`
 - StudentController.java `EXTRACTED`
 - SubjectController.java `EXTRACTED`
 - ClassSessionController.java `EXTRACTED`
@@ -44,7 +43,6 @@
 - AttendanceController `EXTRACTED`
 - SubjectController `EXTRACTED`
 - ClassSessionController `EXTRACTED`
-- BiometricAttendanceController `EXTRACTED`
 - PasswordChange `EXTRACTED`
 - StudentPhotoController `EXTRACTED`
 - AdminController `EXTRACTED`
@@ -55,7 +53,8 @@
 - .apiSecurity() `EXTRACTED`
 - .AuthController() `EXTRACTED`
 - .PasswordChange() `EXTRACTED`
-- *…and 10 more `references` connection(s) not listed (lowest-degree first to go)*
+- .EmailReportController() `EXTRACTED`
+- *…and 8 more `references` connection(s) not listed (lowest-degree first to go)*
 
 ---
 

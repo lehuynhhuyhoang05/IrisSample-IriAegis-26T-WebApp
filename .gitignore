@@ -20,6 +20,8 @@ backups/
 
 infra/.env
 ai/models/*.onnx
+!ai/models/minifasnetv2_2.7_80x80.onnx
+!ai/models/minifasnetv1se_4.0_80x80.onnx
 ai/models/w600k_mbf.onnx
 ai/eval/data/
 ai/eval/.cache/

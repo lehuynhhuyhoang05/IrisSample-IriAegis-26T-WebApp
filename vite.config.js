@@ -22,7 +22,14 @@ export default defineConfig(({ mode }) => {
   }
   return {
     plugins: [react(), tailwindcss()],
-    server: { allowedHosts: ['.trycloudflare.com'], proxy },
+    optimizeDeps: { entries: ['index.html'] },
+    server: {
+      allowedHosts: ['.trycloudflare.com'],
+      proxy,
+      watch: {
+        ignored: ['**/ai/**', '**/backend/**', '**/graphify-out/**', '**/backups/**', '**/test-results/**'],
+      },
+    },
     preview: { allowedHosts: ['.trycloudflare.com'], proxy },
   }
 })

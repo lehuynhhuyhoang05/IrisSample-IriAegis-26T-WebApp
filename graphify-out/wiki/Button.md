@@ -1,8 +1,8 @@
 # Button()
 
-> God node · 84 connections · `src/ui/components.jsx`
+> God node · 80 connections · `src/ui/components.jsx`
 
-**Community:** [Community 22](Community_22.md)
+**Community:** [Community 0](Community_0.md)
 
 ## Connections by Relation
 
@@ -27,7 +27,7 @@
 - ServerEntityForm() `EXTRACTED`
 - StudentPhotoDialog() `EXTRACTED`
 - CsvImportDialog() `EXTRACTED`
-- *…and 31 more `calls` connection(s) not listed (lowest-degree first to go)*
+- *…and 28 more `calls` connection(s) not listed (lowest-degree first to go)*
 
 ### contains
 - components.jsx `EXTRACTED`
@@ -51,9 +51,9 @@
 - ServerEntityForm.jsx `EXTRACTED`
 - StudentsExample.jsx `EXTRACTED`
 - CsvImportDialog.jsx `EXTRACTED`
-- StudentPortal.jsx `EXTRACTED`
 - ServerAuthPage.jsx `EXTRACTED`
-- *…and 11 more `imports` connection(s) not listed (lowest-degree first to go)*
+- StudentPhotoDialog.jsx `EXTRACTED`
+- *…and 10 more `imports` connection(s) not listed (lowest-degree first to go)*
 
 ### re_exports
 - index.js `EXTRACTED`

@@ -32,7 +32,7 @@
 - ServerEmailPage.jsx `EXTRACTED`
 - DemoCheckinTool.jsx `EXTRACTED`
 - DemoAuthPage.jsx `EXTRACTED`
-- ServerEntityForm.jsx `EXTRACTED`
+- ClassroomSessionPanel.jsx `EXTRACTED`
 - *…and 28 more `imports_from` connection(s) not listed (lowest-degree first to go)*
 
 ---

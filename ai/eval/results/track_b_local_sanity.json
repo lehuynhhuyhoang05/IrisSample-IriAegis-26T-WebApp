@@ -1,5 +1,6 @@
 {
-  "pad_model": "2.7_80x80_MiniFASNetV2.pth",
+  "pad_version": "minifasnet-onnx-ensemble-2.7-4.0",
+  "pad_model": "minifasnetv2_2.7_80x80.onnx",
   "n_samples_total": 3,
   "n_samples_valid": 2,
   "fta_count": 1,
@@ -12,9 +13,9 @@
     "webcam_live": 1
   },
   "latency_ms": {
-    "p50": 32.06,
-    "p95": 36.72,
-    "mean": 32.06
+    "p50": 16.45,
+    "p95": 18.45,
+    "mean": 16.45
   },
   "fta_samples": [
     {
@@ -28,9 +29,9 @@
     "n_bonafide_valid": 2,
     "threshold": 0.108,
     "bpcer": 0.0,
-    "real_score_min": 0.1572,
-    "real_score_mean": 0.2513,
-    "real_score_max": 0.3455,
+    "real_score_min": 0.3854,
+    "real_score_mean": 0.4209,
+    "real_score_max": 0.4563,
     "note": "Bonafide-only sanity pass: collect attack samples (print / screen_replay) via track_b_manifest schema to compute APCER and ACER."
   }
 }

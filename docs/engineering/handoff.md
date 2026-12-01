@@ -68,3 +68,15 @@ Khi thay đổi trạng thái, ghi mã issue/PR, nhánh/SHA, file chính, quyế
   - **Calibration (`DevTrain` n=2.194 -> held-out `DevTest` n=1.000):** `calibration.json` cập nhật Platt `a = 27.8417`, `b_deploy = -11.1367` (`tau = 0.40`, `FAR_test = 0.0%`, `TAR_test = 96.4%`), **ECE `0.1974 → 0.0060`**, **Brier `0.0815 → 0.0057`**.
   - **1:N Open-Set (`N=500` + 500 non-mated):** Baseline Raw `Rank-1 = 28.8%` / `FNIR@1% = 95.6%` → ArcFace 512-D **`Rank-1 = 99.5%` / `FNIR@1% = 1.2%`** (`margin p50 = 0.388`).
 - **Track B (`eval_pad.py`) & Báo cáo:** Hoàn thiện `docs/engineering/eval-report.md` + 5 biểu đồ tại `docs/engineering/figures/`; chạy `--local-sanity` trên mẫu cục bộ (`p50 = 32.06 ms`, `BPCER = 0.0`, FTA `1/3`). Cần thu thêm tập đa chủ thể có `print`/`screen_replay` thực tế trước khi chốt số `APCER/ACER` ở Chặng AI-3.
+
+### Điểm dừng AI-3 (2026-12-01 — Multi-Scale ONNX PAD + Bỏ PyTorch + Signed Flash-Order Challenge)
+
+- **Nhánh:** `feat/java-foundation`
+- **Đồng bộ Calibration Java↔Python:** Cập nhật `BiometricMath.ARCFACE_512D` trong `BiometricMath.java` khớp `ai/models/calibration.json` (`plattA = 27.8417`, `plattB = -11.1367`).
+- **AI-3.1 — Multi-Scale ONNX PAD Ensemble (`minifasnet-onnx-ensemble-2.7-4.0`):**
+  - Export `MiniFASNetV2 (2.7x)` -> `ai/models/minifasnetv2_2.7_80x80.onnx` (`1,743,534` bytes, `max_prob_abs_diff = 5.96e-8`) và `MiniFASNetV1SE (4.0x)` -> `ai/models/minifasnetv1se_4.0_80x80.onnx` (`1,742,702` bytes, `max_prob_abs_diff = 4.17e-7`) qua `ai/scripts/export_pad_onnx.py`.
+  - Gỡ hoàn toàn `torch` khỏi `ai/requirements-runtime.txt`, `ai/requirements.txt`, `ai/pipeline.py` (`ai/pad.py` thuần ONNX Runtime). Image `iriaegis-ai:latest` giảm từ **`2.57 GB` → `1.63 GB`** (`-0.94 GB` / `-36.6%`). Sanity `eval_pad --local-sanity`: `p50` giảm `32.06 ms → 16.45 ms`, `real_score` tăng `0.1572–0.3455` → `0.3854–0.4563`.
+- **AI-3.2 — Server-Issued Signed Flash-Order Challenge (`RB` / `BR`):**
+  - Flyway `V15__liveness_flash_challenges.sql` + `LivenessChallengeService` + `LivenessChallengeController` (`POST /api/v1/liveness/challenge`) phát nonce ký HMAC-SHA256 (`RB`/`BR`, TTL 90s, dùng 1 lần qua atomic `UPDATE ... WHERE consumed_at IS NULL`) gắn vào `/attendance/verify`, `/attendance/identify`, `/student/face` và `/checkin/qr`.
+  - `src/liveness/flash-challenge.js`, `liveness-api.js`, `use-liveness-camera.js` và 4 màn hình upload giữ nguyên state machine nhóm 4 (`FlashSampler` mặc định `'RB'`), gửi chứng cứ khi có challenge từ server (`serverBound = true` khi khớp `observedOrder`).
+- **Hạ tầng Vite & Kiểm chứng:** Phạm vi hóa `vite.config.js` (`optimizeDeps.entries: ['index.html']` + `server.watch.ignored`) để bỏ qua 13K+ ảnh LFW trong `ai/eval/data`; đạt **`24/24` pytest**, **`28/28` Maven JUnit (`V1..V15`)**, **`77/77` frontend unit test + `vite build`**, **`4/4` Playwright E2E** (28.8s) và Docker Compose `5/5` Healthy. Chặng tiếp theo là **AI-4 (`pgvector` HNSW + ONNX INT8 Quantization + Concurrent Load Benchmark)**.

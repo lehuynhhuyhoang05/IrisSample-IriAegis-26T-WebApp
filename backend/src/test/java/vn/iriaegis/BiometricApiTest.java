@@ -114,4 +114,84 @@ class BiometricApiTest extends AbstractApiTest {
             send("POST", "/auth/logout", Map.of(), other, 200);
         }
     }
+
+    @Test
+    void signedFlashOrderChallengeBlocksTamperingMismatchAndReplay() throws Exception {
+        String password = demoPassword();
+        String teacher = login("DEMO-01", password);
+        String student = "IT-CHL-" + UUID.randomUUID();
+        var img = new BufferedImage(4, 4, BufferedImage.TYPE_INT_RGB);
+        var png = new ByteArrayOutputStream();
+        ImageIO.write(img, "png", png);
+        byte[] pngBytes = png.toByteArray();
+
+        float[] vec = basisVector(2, 0.0f);
+        UUID challengeId = null;
+        try {
+            send("POST", "/students", Map.of("student_id", student, "full_name", "SV Challenge", "subject_id", "WEB301"), teacher, 201);
+            when(ai.embed(any(), any())).thenReturn(new AiClient.EmbedResult("arcface-w600k-mbf-512d", vec));
+            assertThat(upload("/students/" + student + "/photo", "image/png", pngBytes, teacher).statusCode()).isEqualTo(200);
+
+            JsonNode challenge = send("POST", "/liveness/challenge", Map.of(), null, 201);
+            challengeId = UUID.fromString(challenge.get("challenge_id").asString());
+            String flashOrder = challenge.get("flash_order").asString();
+            String signature = challenge.get("signature").asString();
+            assertThat(flashOrder).isIn("RB", "BR");
+            assertThat(signature).isNotBlank();
+            String wrongOrder = "RB".equals(flashOrder) ? "BR" : "RB";
+
+            UUID session1 = UUID.fromString(send("POST", "/attendance/verify-session",
+                    Map.of("student_id", student, "subject_id", "WEB301", "checkin_date", "2026-11-28"), teacher, 201)
+                    .get("session_id").asString());
+
+            // 1. Mismatched observed_order -> 422 LIVENESS_CHALLENGE_MISMATCH
+            var mismatch = uploadWithFields("/attendance/verify?session_id=" + session1, "image/png", pngBytes, teacher, Map.of(
+                    "liveness_challenge_id", challengeId.toString(),
+                    "liveness_flash_order", flashOrder,
+                    "liveness_signature", signature,
+                    "liveness_observed_order", wrongOrder));
+            assertThat(mismatch.statusCode()).isEqualTo(422);
+            assertThat(json.readTree(mismatch.body()).get("error").get("code").asString())
+                    .isEqualTo("LIVENESS_CHALLENGE_MISMATCH");
+
+            // 2. Tampered signature -> 422 LIVENESS_CHALLENGE_INVALID
+            var tampered = uploadWithFields("/attendance/verify?session_id=" + session1, "image/png", pngBytes, teacher, Map.of(
+                    "liveness_challenge_id", challengeId.toString(),
+                    "liveness_flash_order", flashOrder,
+                    "liveness_signature", "tampered-sig",
+                    "liveness_observed_order", flashOrder));
+            assertThat(tampered.statusCode()).isEqualTo(422);
+            assertThat(json.readTree(tampered.body()).get("error").get("code").asString())
+                    .isEqualTo("LIVENESS_CHALLENGE_INVALID");
+
+            // 3. Valid proof consumes challenge & completes verification -> 201 Created
+            when(ai.verifyLivenessAndEmbed(any(), any())).thenReturn(
+                    new AiClient.VerifyProbe(true, 0.99, 0.01, "arcface-w600k-mbf-512d", vec));
+            var valid = uploadWithFields("/attendance/verify?session_id=" + session1, "image/png", pngBytes, teacher, Map.of(
+                    "liveness_challenge_id", challengeId.toString(),
+                    "liveness_flash_order", flashOrder,
+                    "liveness_signature", signature,
+                    "liveness_observed_order", flashOrder));
+            assertThat(valid.statusCode()).isEqualTo(201);
+
+            // 4. Replaying the same consumed challenge_id -> 409 LIVENESS_CHALLENGE_REPLAYED
+            var replay = uploadWithFields("/attendance/verify?session_id=" + session1, "image/png", pngBytes, teacher, Map.of(
+                    "liveness_challenge_id", challengeId.toString(),
+                    "liveness_flash_order", flashOrder,
+                    "liveness_signature", signature,
+                    "liveness_observed_order", flashOrder));
+            assertThat(replay.statusCode()).isEqualTo(409);
+            assertThat(json.readTree(replay.body()).get("error").get("code").asString())
+                    .isEqualTo("LIVENESS_CHALLENGE_REPLAYED");
+        } finally {
+            if (challengeId != null) {
+                db.sql("DELETE FROM liveness_flash_challenge WHERE challenge_id = :id").param("id", challengeId).update();
+            }
+            db.sql("DELETE FROM checkin_history WHERE student_id = :id").param("id", student).update();
+            db.sql("DELETE FROM attendance_verification_session WHERE student_id = :id").param("id", student).update();
+            db.sql("DELETE FROM enrollment WHERE student_id = :id").param("id", student).update();
+            db.sql("DELETE FROM student WHERE student_id = :id").param("id", student).update();
+            send("POST", "/auth/logout", Map.of(), teacher, 200);
+        }
+    }
 }

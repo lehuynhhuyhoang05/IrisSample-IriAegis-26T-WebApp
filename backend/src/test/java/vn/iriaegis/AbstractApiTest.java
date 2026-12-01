@@ -94,15 +94,27 @@ abstract class AbstractApiTest {
     }
 
     protected HttpResponse<String> upload(String path, String type, byte[] bytes, String token) throws Exception {
+        return uploadWithFields(path, type, bytes, token, Map.of());
+    }
+
+    protected HttpResponse<String> uploadWithFields(String path, String type, byte[] bytes, String token,
+                                                    Map<String, String> fields) throws Exception {
         String boundary = UUID.randomUUID().toString();
-        var prefix = HttpRequest.BodyPublishers.ofString("--" + boundary
+        var parts = new java.util.ArrayList<HttpRequest.BodyPublisher>();
+        for (var entry : fields.entrySet()) {
+            parts.add(HttpRequest.BodyPublishers.ofString("--" + boundary
+                    + "\r\nContent-Disposition: form-data; name=\"" + entry.getKey() + "\"\r\n\r\n"
+                    + entry.getValue() + "\r\n"));
+        }
+        parts.add(HttpRequest.BodyPublishers.ofString("--" + boundary
                 + "\r\nContent-Disposition: form-data; name=\"file\"; filename=\"test\"\r\n"
-                + "Content-Type: " + type + "\r\n\r\n");
-        var suffix = HttpRequest.BodyPublishers.ofString("\r\n--" + boundary + "--\r\n");
+                + "Content-Type: " + type + "\r\n\r\n"));
+        parts.add(HttpRequest.BodyPublishers.ofByteArray(bytes));
+        parts.add(HttpRequest.BodyPublishers.ofString("\r\n--" + boundary + "--\r\n"));
         return http.send(HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/api/v1" + path))
                 .header("Authorization", "Bearer " + token)
                 .header("Content-Type", "multipart/form-data; boundary=" + boundary)
-                .POST(HttpRequest.BodyPublishers.concat(prefix, HttpRequest.BodyPublishers.ofByteArray(bytes), suffix))
+                .POST(HttpRequest.BodyPublishers.concat(parts.toArray(HttpRequest.BodyPublisher[]::new)))
                 .build(), HttpResponse.BodyHandlers.ofString());
     }
 }

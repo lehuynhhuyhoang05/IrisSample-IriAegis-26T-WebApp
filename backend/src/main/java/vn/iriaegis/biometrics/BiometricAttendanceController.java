@@ -22,10 +22,14 @@ import vn.iriaegis.web.ApiError;
 @RequestMapping("/api/v1/attendance")
 class BiometricAttendanceController {
     private final BiometricVerification verification;
+    private final LivenessChallengeService challenges;
     private final Sessions sessions;
 
-    BiometricAttendanceController(BiometricVerification verification, Sessions sessions) {
+    BiometricAttendanceController(BiometricVerification verification,
+                                LivenessChallengeService challenges,
+                                Sessions sessions) {
         this.verification = verification;
+        this.challenges = challenges;
         this.sessions = sessions;
     }
 
@@ -40,21 +44,35 @@ class BiometricAttendanceController {
     }
 
     @PostMapping(value = "/verify", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    ResponseEntity<BiometricVerification.VerifiedCheckin> verify(@AuthenticationPrincipal Jwt token,
-                                                                 @RequestParam("session_id") UUID sessionId,
-                                                                 @RequestParam(name = "file", required = false) MultipartFile file) {
+    ResponseEntity<BiometricVerification.VerifiedCheckin> verify(
+            @AuthenticationPrincipal Jwt token,
+            @RequestParam("session_id") UUID sessionId,
+            @RequestParam(name = "file", required = false) MultipartFile file,
+            @RequestParam(name = "liveness_challenge_id", required = false) UUID challengeId,
+            @RequestParam(name = "liveness_flash_order", required = false) String flashOrder,
+            @RequestParam(name = "liveness_signature", required = false) String signature,
+            @RequestParam(name = "liveness_observed_order", required = false) String observedOrder) {
         if (file == null) throw new ApiError(400, "MISSING_FILE", "Gửi kèm ảnh khuôn mặt cần xác thực.");
-        var result = verification.verifyAndRecord(sessions.requireReadyAccount(token), sessionId, file);
+        var actor = sessions.requireReadyAccount(token);
+        challenges.verifyAndConsume(challengeId, flashOrder, signature, observedOrder);
+        var result = verification.verifyAndRecord(actor, sessionId, file);
         return ResponseEntity.status(result.created() ? 201 : 200).body(result);
     }
 
     @PostMapping(value = "/identify", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    ResponseEntity<BiometricVerification.IdentifiedCheckin> identify(@AuthenticationPrincipal Jwt token,
-                                                                     @RequestParam("subject_id") String subjectId,
-                                                                     @RequestParam(name = "class_session_id", required = false) UUID classSessionId,
-                                                                     @RequestParam(name = "file", required = false) MultipartFile file) {
+    ResponseEntity<BiometricVerification.IdentifiedCheckin> identify(
+            @AuthenticationPrincipal Jwt token,
+            @RequestParam("subject_id") String subjectId,
+            @RequestParam(name = "class_session_id", required = false) UUID classSessionId,
+            @RequestParam(name = "file", required = false) MultipartFile file,
+            @RequestParam(name = "liveness_challenge_id", required = false) UUID challengeId,
+            @RequestParam(name = "liveness_flash_order", required = false) String flashOrder,
+            @RequestParam(name = "liveness_signature", required = false) String signature,
+            @RequestParam(name = "liveness_observed_order", required = false) String observedOrder) {
         if (file == null) throw new ApiError(400, "MISSING_FILE", "Gửi kèm ảnh khuôn mặt để nhận diện.");
-        var result = verification.identifyAndRecord(sessions.requireReadyAccount(token), subjectId, classSessionId, file);
+        var actor = sessions.requireReadyAccount(token);
+        challenges.verifyAndConsume(challengeId, flashOrder, signature, observedOrder);
+        var result = verification.identifyAndRecord(actor, subjectId, classSessionId, file);
         return ResponseEntity.status(result.created() ? 201 : 200).body(result);
     }
 }

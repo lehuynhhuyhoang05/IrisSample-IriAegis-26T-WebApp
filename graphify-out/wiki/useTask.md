@@ -25,8 +25,8 @@
 - ServerDetailPage() `EXTRACTED`
 - DemoAuthPage() `EXTRACTED`
 - FaceFlow() `EXTRACTED`
-- StudentPortal() `EXTRACTED`
 - AttendanceStep() `EXTRACTED`
+- ServerAuthPage() `EXTRACTED`
 - *…and 11 more `calls` connection(s) not listed (lowest-degree first to go)*
 
 ### contains
@@ -46,10 +46,10 @@
 - ServerEmailPage.jsx `EXTRACTED`
 - DemoCheckinTool.jsx `EXTRACTED`
 - DemoAuthPage.jsx `EXTRACTED`
-- ServerEntityForm.jsx `EXTRACTED`
 - ClassroomSessionPanel.jsx `EXTRACTED`
-- CsvImportDialog.jsx `EXTRACTED`
+- ServerEntityForm.jsx `EXTRACTED`
 - StudentPortal.jsx `EXTRACTED`
+- CsvImportDialog.jsx `EXTRACTED`
 - ServerAuthPage.jsx `EXTRACTED`
 - StudentPhotoDialog.jsx `EXTRACTED`
 - PublicCheckinPage.jsx `EXTRACTED`

@@ -22,7 +22,7 @@ public final class BiometricMath {
             double plattB) {}
 
     private static final ModelProfile ARCFACE_512D =
-            new ModelProfile(512, 0.40, 0.42, 0.45, 0.08, 18.0, -7.2);
+            new ModelProfile(512, 0.40, 0.42, 0.45, 0.08, 27.8417, -11.1367);
     private static final ModelProfile LEGACY_192D =
             new ModelProfile(192, 0.75, 0.65, 0.72, 0.05, 18.0, -13.5);
 

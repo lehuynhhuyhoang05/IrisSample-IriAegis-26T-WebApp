@@ -22,13 +22,15 @@ This document records provenance, technical specifications, checksums, licenses,
 - **Output:** `192`-dimensional unit vector
 - **Known Limitations:** Exhibits strong representation anisotropy when paired with unaligned crops (observed cross-identity cosine up to `0.69` between unrelated individuals). Retained in the repository only for A/B ablation benchmarks and emergency `IRIAEGIS_EMBED_BACKEND=mobilefacenet-tflite` rollback.
 
-## 3. Passive Presentation Attack Detection (PAD): `2.7_80x80_MiniFASNetV2.pth`
+## 3. Passive Presentation Attack Detection (PAD): Multi-Scale ONNX Ensemble
 
-- **Model ID (`pad_version`):** `minifasnetv2-2.7-80x80`
-- **Source:** Silent-Face-Anti-Spoofing (MiniVision) inherited via Group 4 service
-- **Input:** `80 × 80` BGR crop scaled `2.7×` around the detected face box
-- **Output:** 3-class softmax probabilities; class index `1` represents `real_score`
-- **Runtime:** PyTorch CPU (`torch.no_grad()`, eval mode) — planned for ONNX Runtime export & multi-scale ensemble in Stage AI-3.
+- **Model ID (`pad_version`):** `minifasnet-onnx-ensemble-2.7-4.0`
+- **Source:** Silent-Face-Anti-Spoofing (MiniVision), exported from PyTorch checkpoints to pure ONNX Runtime (PyTorch removed from runtime dependencies in Stage AI-3).
+- **Models & Parity:**
+  - `minifasnetv2_2.7_80x80.onnx` (`2.7×` context crop, `1,743,534` bytes, SHA-256 `90c1b175fcc0aa905cca74a90c341139c7c43e25f0b3ce9c5651be756cb51596`, PyTorch-vs-ONNX `max_prob_abs_diff = 5.96e-8`)
+  - `minifasnetv1se_4.0_80x80.onnx` (`4.0×` context crop with Squeeze-and-Excitation, `1,742,702` bytes, SHA-256 `fa4a256f0ca09b88f36051e696d7fb1604fc1513daa8e597d056f57d98c331cd`, PyTorch-vs-ONNX `max_prob_abs_diff = 4.17e-7`)
+- **Output:** Averaged 3-class softmax probability across both context scales for `/api/v1/verify-liveness-and-embed`; single `2.7×` ONNX inference for legacy `/api/v1/predict-liveness`.
+- **Runtime:** ONNX Runtime (`CPUExecutionProvider`, `ORT_ENABLE_ALL`).
 
 ## 4. Face Landmark Detector: `public/models/face-landmarker/face_landmarker.task`
 

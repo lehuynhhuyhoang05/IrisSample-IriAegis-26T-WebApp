@@ -1,8 +1,8 @@
 # ApiError
 
-> God node · 73 connections · `backend/src/main/java/vn/iriaegis/web/ApiError.java`
+> God node · 66 connections · `backend/src/main/java/vn/iriaegis/web/ApiError.java`
 
-**Community:** [Community 105](Community_105.md)
+**Community:** [Community 3](Community_3.md)
 
 ## Connections by Relation
 
@@ -14,20 +14,20 @@
 - .login() `EXTRACTED`
 - .create() `EXTRACTED`
 - .lockForProfileChange() `EXTRACTED`
-- .enqueue() `EXTRACTED`
-- .qrCheckin() `EXTRACTED`
-- .close() `EXTRACTED`
 - .check() `EXTRACTED`
+- .enqueue() `EXTRACTED`
+- .close() `EXTRACTED`
 - .change() `EXTRACTED`
-- .identify() `EXTRACTED`
-- .verify() `EXTRACTED`
 - .requireSubject() `EXTRACTED`
 - .enqueue() `EXTRACTED`
 - .enqueue() `EXTRACTED`
 - .login() `EXTRACTED`
 - .start() `EXTRACTED`
 - .detail() `EXTRACTED`
-- *…and 15 more `calls` connection(s) not listed (lowest-degree first to go)*
+- Dashboard `EXTRACTED`
+- .publicInfo() `EXTRACTED`
+- .get() `EXTRACTED`
+- *…and 11 more `calls` connection(s) not listed (lowest-degree first to go)*
 
 ### contains
 - ApiError.java `EXTRACTED`
@@ -44,17 +44,17 @@
 - ClassSessions.java `EXTRACTED`
 - AuthController.java `EXTRACTED`
 - Sessions.java `EXTRACTED`
-- PublicCheckinController.java `EXTRACTED`
-- BiometricAttendanceController.java `EXTRACTED`
 - EmailRecipients.java `EXTRACTED`
-- StudentPortalController.java `EXTRACTED`
 - JobController.java `EXTRACTED`
 - StudentPortalService.java `EXTRACTED`
 - StudentCsvController.java `EXTRACTED`
 - SubjectInput.java `EXTRACTED`
 - PhotoNormalizer.java `EXTRACTED`
 - StudentCsv.java `EXTRACTED`
-- *…and 6 more `imports` connection(s) not listed (lowest-degree first to go)*
+- StudentPhotos.java `EXTRACTED`
+- AuthRateLimiter.java `EXTRACTED`
+- AuthRateLimiterTest.java `EXTRACTED`
+- *…and 3 more `imports` connection(s) not listed (lowest-degree first to go)*
 
 ### method
 - .invalid() `EXTRACTED`

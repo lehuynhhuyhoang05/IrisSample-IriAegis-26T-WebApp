@@ -1,8 +1,8 @@
 # Field()
 
-> God node · 60 connections · `src/ui/components.jsx`
+> God node · 57 connections · `src/ui/components.jsx`
 
-**Community:** [Community 22](Community_22.md)
+**Community:** [Community 0](Community_0.md)
 
 ## Connections by Relation
 
@@ -27,7 +27,7 @@
 - StudentsExample() `EXTRACTED`
 - DemoAuthPage() `EXTRACTED`
 - FaceFlow() `EXTRACTED`
-- *…and 13 more `calls` connection(s) not listed (lowest-degree first to go)*
+- *…and 11 more `calls` connection(s) not listed (lowest-degree first to go)*
 
 ### contains
 - components.jsx `EXTRACTED`
@@ -48,12 +48,12 @@
 - ServerEntityForm.jsx `EXTRACTED`
 - StudentsExample.jsx `EXTRACTED`
 - CsvImportDialog.jsx `EXTRACTED`
-- StudentPortal.jsx `EXTRACTED`
 - ServerAuthPage.jsx `EXTRACTED`
 - StudentPhotoDialog.jsx `EXTRACTED`
 - RecipientImportDialog.jsx `EXTRACTED`
 - ComponentsExample.jsx `EXTRACTED`
-- *…and 5 more `imports` connection(s) not listed (lowest-degree first to go)*
+- DemoSettingsPage.jsx `EXTRACTED`
+- *…and 4 more `imports` connection(s) not listed (lowest-degree first to go)*
 
 ### re_exports
 - index.js `EXTRACTED`

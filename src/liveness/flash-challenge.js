@@ -65,7 +65,8 @@ export function evaluateFlash(samples) {
 }
 
 export class FlashSampler {
-  constructor(now) {
+  constructor(now, { flashOrder = 'RB' } = {}) {
+    this.flashOrder = flashOrder === 'BR' ? 'BR' : 'RB'
     this.stage = 'baseline'
     this.requestedAt = now
     this.presentedAt = now
@@ -100,7 +101,11 @@ export class FlashSampler {
     }
     const hold = this.stage === 'baseline' ? FLASH_TIMING.baseline : FLASH_TIMING.color
     if (elapsed !== null && elapsed >= hold && this.samples[this.stage]?.count >= 3) {
-      this.stage = { baseline: 'red', red: 'blue', blue: 'off' }[this.stage]
+      const transitions =
+        this.flashOrder === 'BR'
+          ? { baseline: 'blue', blue: 'red', red: 'off' }
+          : { baseline: 'red', red: 'blue', blue: 'off' }
+      this.stage = transitions[this.stage]
       this.requestedAt = now
       this.presentedAt = null
       return { color: this.stage, sample: null, done: false }
@@ -159,8 +164,19 @@ export class FlashSampler {
     this.trace = this.trace.slice(-128)
   }
   result() {
+    const colorSeq = this.presentations
+      .map(item => item.color)
+      .filter(color => color === 'red' || color === 'blue')
+    const observedOrder =
+      colorSeq[0] === 'red' && colorSeq[1] === 'blue'
+        ? 'RB'
+        : colorSeq[0] === 'blue' && colorSeq[1] === 'red'
+          ? 'BR'
+          : null
     const report = {
       ...evaluateFlash(this.samples),
+      flashOrder: this.flashOrder,
+      observedOrder,
       trace: [...this.trace],
       presentations: [...this.presentations],
       skipped: { ...this.skipped },
@@ -173,6 +189,12 @@ export class FlashSampler {
         ...report,
         passed: false,
         reason: this.failure || 'Chưa hoàn thành các pha ánh sáng.',
+      }
+    if (observedOrder !== this.flashOrder)
+      return {
+        ...report,
+        passed: false,
+        reason: 'Thứ tự pha ánh sáng không khớp yêu cầu bảo mật từ server.',
       }
     return report
   }

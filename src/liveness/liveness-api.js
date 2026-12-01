@@ -2,6 +2,49 @@
 // No group 1 JWT, locally computed verdict, or client-selected threshold.
 export const LIVENESS_BASE_URL = import.meta.env?.VITE_LIVENESS_BASE_URL || '/liveness-api'
 
+export async function requestLivenessChallenge({
+  signal,
+  fetcher = globalThis.fetch,
+  baseURL = '/api/v1',
+  timeout = 5000,
+} = {}) {
+  const controller = new AbortController()
+  const abort = () => controller.abort(signal?.reason)
+  if (signal?.aborted) abort()
+  signal?.addEventListener('abort', abort, { once: true })
+  const timer = setTimeout(() => controller.abort(), timeout)
+  try {
+    const response = await fetcher(baseURL.replace(/\/$/, '') + '/liveness/challenge', {
+      method: 'POST',
+      headers: { Accept: 'application/json' },
+      signal: controller.signal,
+    })
+    if (!response.ok) throw new Error(`Challenge request failed (${response.status})`)
+    const data = await response.json()
+    if (
+      !data ||
+      typeof data.challenge_id !== 'string' ||
+      !['RB', 'BR'].includes(data.flash_order) ||
+      typeof data.signature !== 'string' ||
+      !data.signature
+    ) {
+      throw new Error('Dữ liệu thử thách ánh sáng từ server không hợp lệ.')
+    }
+    return data
+  } finally {
+    clearTimeout(timer)
+    signal?.removeEventListener('abort', abort)
+  }
+}
+
+export function appendLivenessChallenge(formData, challenge) {
+  if (!formData || !challenge?.challenge_id) return
+  formData.set('liveness_challenge_id', challenge.challenge_id)
+  if (challenge.flash_order) formData.set('liveness_flash_order', challenge.flash_order)
+  if (challenge.signature) formData.set('liveness_signature', challenge.signature)
+  if (challenge.observed_order) formData.set('liveness_observed_order', challenge.observed_order)
+}
+
 export function validateLivenessResult(data) {
   const score = value =>
     typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 1

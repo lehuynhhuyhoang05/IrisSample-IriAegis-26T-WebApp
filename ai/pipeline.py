@@ -12,21 +12,24 @@ import cv2
 import mediapipe as mp
 import numpy as np
 import onnxruntime as ort
-import torch
-import torch.nn.functional as F
 from ai_edge_litert.interpreter import Interpreter
 from mediapipe.tasks import python as mp_python
 from mediapipe.tasks.python import vision as mp_vision
 
 from ai.alignment import align_face_112, extract_5pts_from_mediapipe
 from ai.errors import BiometricError
-from ai.models.MiniFASNet import MiniFASNetV2
+from ai.pad import (
+    DEFAULT_PAD_THRESHOLD,
+    PAD_VERSION,
+    MultiScaleOnnxPad,
+    _DEFAULT_PAD_27_PATH,
+    _DEFAULT_PAD_40_PATH,
+    crop_for_scale,
+)
 from ai.quality import assess_face_quality
 
 MODEL_VERSION = "arcface-w600k-mbf-512d"
-PAD_VERSION = "minifasnetv2-2.7-80x80"
 EMBEDDING_DIM = 512
-DEFAULT_PAD_THRESHOLD = 0.108
 DEFAULT_MATCH_THRESHOLD = 0.40
 MIN_FACE_PIXELS = 48
 
@@ -35,7 +38,7 @@ LEGACY_EMBEDDING_DIM = 192
 LEGACY_MATCH_THRESHOLD = 0.75
 
 _AI_DIR = Path(__file__).resolve().parent
-_DEFAULT_PAD_PATH = _AI_DIR / "models" / "2.7_80x80_MiniFASNetV2.pth"
+_DEFAULT_PAD_PATH = _DEFAULT_PAD_27_PATH
 _DEFAULT_ONNX_EMBED_PATH = _AI_DIR / "models" / "w600k_mbf.onnx"
 _DEFAULT_TFLITE_EMBED_PATH = _AI_DIR / "models" / "mobile_face_net.tflite"
 _DEFAULT_LANDMARKER_PATH = _AI_DIR.parent / "public" / "models" / "face-landmarker" / "face_landmarker.task"
@@ -72,17 +75,9 @@ def decode_image_bgr(raw_bytes: bytes) -> np.ndarray:
     return image
 
 
-def liveness_crop_bounds(box: FaceBox, img_w: int, img_h: int) -> FaceBox:
-    scale = min((img_h - 1) / box.height, (img_w - 1) / box.width, 2.7)
-    cx = box.x + box.width / 2.0
-    cy = box.y + box.height / 2.0
-    x0 = max(0, math.floor(cx - box.width * scale / 2.0))
-    y0 = max(0, math.floor(cy - box.height * scale / 2.0))
-    x1 = min(img_w, math.floor(cx + box.width * scale / 2.0) + 1)
-    y1 = min(img_h, math.floor(cy + box.height * scale / 2.0) + 1)
-    if x1 <= x0 or y1 <= y0:
-        raise BiometricError(422, "FACE_OUT_OF_BOUNDS", "Khuôn mặt nằm ngoài vùng hợp lệ của ảnh.")
-    return FaceBox(x0, y0, x1 - x0, y1 - y0)
+def liveness_crop_bounds(box: FaceBox, img_w: int, img_h: int, scale: float = 2.7) -> FaceBox:
+    padded = crop_for_scale(box, img_w, img_h, scale=scale)
+    return FaceBox(padded.x, padded.y, padded.width, padded.height)
 
 
 def cosine_similarity(vec_a: list[float] | np.ndarray, vec_b: list[float] | np.ndarray) -> float:
@@ -100,11 +95,13 @@ class BiometricPipeline:
     def __init__(
         self,
         pad_path: Path | None = None,
+        pad_40_path: Path | None = None,
         embed_path: Path | None = None,
         landmarker_path: Path | None = None,
         embed_backend: str | None = None,
     ) -> None:
         self.pad_path = Path(os.getenv("IRIAEGIS_PAD_MODEL", pad_path or _DEFAULT_PAD_PATH))
+        self.pad_40_path = Path(os.getenv("IRIAEGIS_PAD_40_MODEL", pad_40_path or _DEFAULT_PAD_40_PATH))
         self.embed_backend = (embed_backend or os.getenv("IRIAEGIS_EMBED_BACKEND", "arcface-onnx")).strip().lower()
         self.landmarker_path = Path(os.getenv("IRIAEGIS_LANDMARKER_MODEL", landmarker_path or _DEFAULT_LANDMARKER_PATH))
 
@@ -123,16 +120,12 @@ class BiometricPipeline:
 
         self.hashes = {
             "pad_sha256": sha256_file(self.pad_path),
+            "pad_40_sha256": sha256_file(self.pad_40_path),
             "embed_sha256": sha256_file(self.embed_path),
             "landmarker_sha256": sha256_file(self.landmarker_path),
         }
 
-        self._device = torch.device("cpu")
-        self._pad_model = MiniFASNetV2(conv6_kernel=(5, 5)).to(self._device)
-        state_dict = torch.load(self.pad_path, map_location=self._device, weights_only=True)
-        cleaned = {k.removeprefix("module."): v for k, v in state_dict.items()}
-        self._pad_model.load_state_dict(cleaned)
-        self._pad_model.eval()
+        self._pad = MultiScaleOnnxPad(pad_27_path=self.pad_path, pad_40_path=self.pad_40_path)
 
         self._onnx_session: ort.InferenceSession | None = None
         self._onnx_input_name: str = ""
@@ -202,23 +195,15 @@ class BiometricPipeline:
         return box
 
     def predict_pad_crop(self, crop_bgr: np.ndarray, threshold: float = DEFAULT_PAD_THRESHOLD) -> dict[str, object]:
-        resized = cv2.resize(crop_bgr, (80, 80))
-        tensor = torch.from_numpy(resized).permute(2, 0, 1).unsqueeze(0).float().to(self._device)
-        with torch.no_grad():
-            outputs = self._pad_model(tensor)
-            probs = F.softmax(outputs, dim=1).cpu().numpy()[0]
-        real_score = float(probs[1])
-        spoof_score = float(max(probs[0], probs[2]))
-        is_real = real_score >= threshold
-        return {
-            "status": "success",
-            "result": "REAL" if is_real else "FAKE",
-            "is_real": is_real,
-            "real_score": round(real_score, 4),
-            "spoof_score": round(spoof_score, 4),
-            "threshold_used": threshold,
-            "message": "Xác thực người thật thành công" if is_real else "Cảnh báo: Phát hiện ảnh/video giả mạo!",
-        }
+        return self._pad.predict_single_crop(crop_bgr, threshold=threshold)
+
+    def predict_pad_multiscale(
+        self,
+        image_bgr: np.ndarray,
+        box: FaceBox,
+        threshold: float = DEFAULT_PAD_THRESHOLD,
+    ) -> dict[str, object]:
+        return self._pad.predict_multiscale(image_bgr, box, threshold=threshold)
 
     def extract_embedding_crop(self, face_bgr: np.ndarray) -> list[float]:
         face_rgb = cv2.cvtColor(face_bgr, cv2.COLOR_BGR2RGB)
@@ -264,10 +249,7 @@ class BiometricPipeline:
     ) -> dict[str, object]:
         started = time.perf_counter()
         box, landmarks, pts_5 = self.detect_single_face_with_landmarks(image_bgr)
-        img_h, img_w = image_bgr.shape[:2]
-        pad_box = liveness_crop_bounds(box, img_w, img_h)
-        pad_crop = image_bgr[pad_box.y : pad_box.y + pad_box.height, pad_box.x : pad_box.x + pad_box.width]
-        liveness = self.predict_pad_crop(pad_crop, threshold=pad_threshold)
+        liveness = self.predict_pad_multiscale(image_bgr, box, threshold=pad_threshold)
         aligned = align_face_112(image_bgr, pts_5)
         quality = assess_face_quality(image_bgr, aligned, landmarks, pts_5, mode=mode)
         embedding = self.extract_embedding_crop(aligned)

@@ -79,10 +79,12 @@ class SecurityConfig {
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers(HttpMethod.GET, "/api/v1/health").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/login", "/api/v1/auth/refresh",
-                                "/api/v1/auth/forgot-password", "/api/v1/auth/reset-password").permitAll()
+                                "/api/v1/auth/forgot-password", "/api/v1/auth/reset-password",
+                                "/api/v1/liveness/challenge").permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(resource -> resource
                         .bearerTokenResolver(request -> "/api/v1/auth/refresh".equals(request.getServletPath())
+                                || "/api/v1/liveness/challenge".equals(request.getServletPath())
                                 ? null : bearer.resolve(request))
                         .jwt(jwt -> jwt.decoder(sessions::decodeAccess))
                         .authenticationEntryPoint((request, response, error) -> unauthorized(response)))

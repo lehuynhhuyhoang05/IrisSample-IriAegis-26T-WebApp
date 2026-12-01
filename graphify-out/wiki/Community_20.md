@@ -1,42 +1,45 @@
 # Community 20
 
-> 13 nodes
+> 16 nodes
 
 ## Key Concepts
 
-- **ClassroomSessionPanel.jsx** (23 connections) — `src/server/attendance/ClassroomSessionPanel.jsx`
-- **ClassroomSessionPanel()** (11 connections) — `src/server/attendance/ClassroomSessionPanel.jsx`
-- **today()** (7 connections) — `src/server/api/dates.js`
-- **KioskDialog()** (7 connections) — `src/server/attendance/ClassroomSessionPanel.jsx`
-- **dates.js** (5 connections) — `src/server/api/dates.js`
-- **sessionFlagKey()** (4 connections) — `src/server/attendance/ClassroomSessionPanel.jsx`
-- **setStoredSessionFlag()** (4 connections) — `src/server/attendance/ClassroomSessionPanel.jsx`
-- **hasStoredSessionFlag()** (3 connections) — `src/server/attendance/ClassroomSessionPanel.jsx`
-- **QrProjectorDialog()** (3 connections) — `src/server/attendance/ClassroomSessionPanel.jsx`
-- **refresh()** (2 connections) — `src/server/attendance/ClassroomSessionPanel.jsx`
-- **handleCapture()** (1 connections) — `src/server/attendance/ClassroomSessionPanel.jsx`
-- **qrcode** (1 connections) — `qrcode`
-- **src_ui_index_dialog** (1 connections)
+- **test_pipeline.py** (18 connections) — `ai/tests/test_pipeline.py`
+- **pytest** (12 connections)
+- **FaceBox** (10 connections) — `ai/pipeline.py`
+- **cosine_similarity()** (8 connections) — `ai/pipeline.py`
+- **_encode_png()** (6 connections) — `ai/tests/test_pipeline.py`
+- **test_real_face_fixture_end_to_end_and_fqa_blur_guard()** (6 connections) — `ai/tests/test_pipeline.py`
+- **liveness_crop_bounds()** (5 connections) — `ai/pipeline.py`
+- **test_embedding_extraction_unit_norm_and_thread_safety()** (4 connections) — `ai/tests/test_pipeline.py`
+- **test_embed_and_verify_reject_blank_or_corrupt_images()** (3 connections) — `ai/tests/test_pipeline.py`
+- **test_liveness_crop_bounds_clamps_within_image()** (3 connections) — `ai/tests/test_pipeline.py`
+- **test_passive_liveness_backward_compatible()** (3 connections) — `ai/tests/test_pipeline.py`
+- **.as_dict()** (1 connections) — `ai/pipeline.py`
+- **test_health_exposes_models_and_hashes()** (1 connections) — `ai/tests/test_pipeline.py`
+- **ndarray** (1 connections)
+- **concurrent_futures** (1 connections)
+- **fastapi_testclient** (1 connections)
 
 ## Relationships
 
-- [Community 0](Community_0.md) (12 shared connections)
-- [Community 37](Community_37.md) (6 shared connections)
-- [Community 21](Community_21.md) (5 shared connections)
-- [Community 13](Community_13.md) (4 shared connections)
-- [Community 45](Community_45.md) (1 shared connections)
-- [Community 36](Community_36.md) (1 shared connections)
-- [Community 9](Community_9.md) (1 shared connections)
+- [Community 89](Community_89.md) (10 shared connections)
+- [Community 18](Community_18.md) (7 shared connections)
+- [Community 107](Community_107.md) (6 shared connections)
+- [Community 85](Community_85.md) (5 shared connections)
+- [Community 106](Community_106.md) (2 shared connections)
+- [Community 43](Community_43.md) (1 shared connections)
+- [Community 77](Community_77.md) (1 shared connections)
+- [Community 25](Community_25.md) (1 shared connections)
 
 ## Source Files
 
-- `qrcode`
-- `src/server/api/dates.js`
-- `src/server/attendance/ClassroomSessionPanel.jsx`
+- `ai/pipeline.py`
+- `ai/tests/test_pipeline.py`
 
 ## Audit Trail
 
-- EXTRACTED: 51 (100%)
+- EXTRACTED: 58 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

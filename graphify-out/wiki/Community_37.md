@@ -1,55 +1,50 @@
 # Community 37
 
-> 20 nodes
+> 16 nodes
 
 ## Key Concepts
 
-- **ServerAttendancePage.jsx** (45 connections) — `src/server/attendance/ServerAttendancePage.jsx`
-- **ServerAttendancePage()** (21 connections) — `src/server/attendance/ServerAttendancePage.jsx`
-- **AttendanceStep()** (13 connections) — `src/server/attendance/ServerAttendancePage.jsx`
-- **unwrap()** (11 connections) — `src/server/api/api-client.js`
-- **use-all-server-pages.js** (7 connections) — `src/server/api/use-all-server-pages.js`
-- **attendanceBody()** (6 connections) — `src/server/api/api-contract.js`
-- **useAllServerPages()** (5 connections) — `src/server/api/use-all-server-pages.js`
-- **useStepFocus()** (5 connections) — `src/ui/use-step-focus.js`
-- **use-step-focus.js** (4 connections) — `src/ui/use-step-focus.js`
-- **record()** (3 connections) — `src/server/attendance/ServerAttendancePage.jsx`
-- **verifyBiometric()** (3 connections) — `src/server/attendance/ServerAttendancePage.jsx`
-- **methodLabel()** (2 connections) — `src/server/attendance/ServerAttendancePage.jsx`
-- **personInitials()** (2 connections) — `src/server/attendance/ServerAttendancePage.jsx`
-- **leave()** (2 connections) — `src/server/attendance/ServerAttendancePage.jsx`
-- **restoreList()** (2 connections) — `src/server/attendance/ServerAttendancePage.jsx`
-- **choose()** (1 connections) — `src/server/attendance/ServerAttendancePage.jsx`
-- **src_ui_index_datatable** (1 connections)
-- **src_ui_index_emptystate** (1 connections)
-- **src_ui_index_pageheader** (1 connections)
-- **src_ui_index_searchfield** (1 connections)
+- **ApiError.java** (42 connections) — `backend/src/main/java/vn/iriaegis/web/ApiError.java`
+- **.malformed()** (10 connections) — `backend/src/main/java/vn/iriaegis/web/ApiError.java`
+- **.handle()** (6 connections) — `backend/src/main/java/vn/iriaegis/web/ApiError.java`
+- **org.springframework.web.bind.annotation.ExceptionHandler** (6 connections)
+- **Handler** (5 connections) — `backend/src/main/java/vn/iriaegis/web/ApiError.java`
+- **.unexpected()** (5 connections) — `backend/src/main/java/vn/iriaegis/web/ApiError.java`
+- **.invalidToken()** (4 connections) — `backend/src/main/java/vn/iriaegis/auth/AuthController.java`
+- **.ApiError()** (3 connections) — `backend/src/main/java/vn/iriaegis/web/ApiError.java`
+- **org.springframework.http.converter.HttpMessageNotReadableException** (2 connections)
+- **org.springframework.security.oauth2.jwt.JwtException** (2 connections)
+- **org.springframework.web.bind.annotation.RestControllerAdvice** (2 connections)
+- **org.springframework.web.bind.MissingServletRequestParameterException** (2 connections)
+- **org.springframework.web.method.annotation.MethodArgumentTypeMismatchException** (2 connections)
+- **org.springframework.web.multipart.MaxUploadSizeExceededException** (2 connections)
+- **org.springframework.web.multipart.support.MissingServletRequestPartException** (2 connections)
+- **errorresponse** (1 connections)
 
 ## Relationships
 
-- [Community 0](Community_0.md) (23 shared connections)
-- [Community 13](Community_13.md) (17 shared connections)
-- [Community 20](Community_20.md) (6 shared connections)
-- [Community 9](Community_9.md) (5 shared connections)
-- [Community 21](Community_21.md) (5 shared connections)
-- [Community 15](Community_15.md) (4 shared connections)
-- [Community 2](Community_2.md) (4 shared connections)
-- [Community 42](Community_42.md) (3 shared connections)
-- [Community 39](Community_39.md) (2 shared connections)
-- [Community 36](Community_36.md) (1 shared connections)
+- [Community 7](Community_7.md) (8 shared connections)
+- [Community 3](Community_3.md) (5 shared connections)
+- [Community 29](Community_29.md) (5 shared connections)
+- [Community 51](Community_51.md) (4 shared connections)
+- [Community 105](Community_105.md) (4 shared connections)
+- [Community 10](Community_10.md) (4 shared connections)
+- [Community 1](Community_1.md) (4 shared connections)
+- [Community 30](Community_30.md) (3 shared connections)
+- [Community 76](Community_76.md) (3 shared connections)
+- [Community 8](Community_8.md) (2 shared connections)
+- [Community 28](Community_28.md) (2 shared connections)
+- [Community 11](Community_11.md) (1 shared connections)
 
 ## Source Files
 
-- `src/server/api/api-client.js`
-- `src/server/api/api-contract.js`
-- `src/server/api/use-all-server-pages.js`
-- `src/server/attendance/ServerAttendancePage.jsx`
-- `src/ui/use-step-focus.js`
+- `backend/src/main/java/vn/iriaegis/auth/AuthController.java`
+- `backend/src/main/java/vn/iriaegis/web/ApiError.java`
 
 ## Audit Trail
 
-- EXTRACTED: 102 (99%)
-- INFERRED: 1 (1%)
+- EXTRACTED: 71 (100%)
+- INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 
 ---

@@ -1,40 +1,37 @@
 # Community 77
 
-> 10 nodes
+> 9 nodes
 
 ## Key Concepts
 
-- **DemoProvider()** (10 connections) — `src/demo/data/DemoProvider.jsx`
-- **write()** (9 connections) — `src/demo/data/DemoProvider.jsx`
-- **persist()** (8 connections) — `src/demo/data/DemoProvider.jsx`
-- **submit()** (7 connections) — `src/demo/auth/DemoAuthPage.jsx`
-- **DemoPortal()** (5 connections) — `src/demo/DemoPortal.jsx`
-- **save()** (4 connections) — `src/demo/catalog/DemoCatalogPage.jsx`
-- **save()** (3 connections) — `src/demo/attendance/DemoAttendancePage.jsx`
-- **perform()** (3 connections) — `src/demo/attendance/DemoCheckinTool.jsx`
-- **login()** (1 connections) — `src/demo/data/DemoProvider.jsx`
-- **logout()** (1 connections) — `src/demo/data/DemoProvider.jsx`
+- **pathlib** (16 connections)
+- **eval_identification.py** (14 connections) — `ai/eval/eval_identification.py`
+- **run_identification_benchmark()** (5 connections) — `ai/eval/eval_identification.py`
+- **typing** (4 connections)
+- **_plot_identification()** (3 connections) — `ai/eval/eval_identification.py`
+- **main()** (2 connections) — `ai/eval/eval_identification.py`
+- **Any** (2 connections)
+- **matplotlib** (2 connections)
+- **matplotlib_pyplot** (2 connections)
 
 ## Relationships
 
-- [Community 22](Community_22.md) (12 shared connections)
-- [Community 2](Community_2.md) (11 shared connections)
-- [Community 36](Community_36.md) (2 shared connections)
-- [Community 116](Community_116.md) (2 shared connections)
+- [Community 18](Community_18.md) (9 shared connections)
+- [Community 25](Community_25.md) (5 shared connections)
+- [Community 106](Community_106.md) (5 shared connections)
+- [Community 107](Community_107.md) (4 shared connections)
+- [Community 89](Community_89.md) (3 shared connections)
+- [Community 19](Community_19.md) (1 shared connections)
+- [Community 20](Community_20.md) (1 shared connections)
 
 ## Source Files
 
-- `src/demo/DemoPortal.jsx`
-- `src/demo/attendance/DemoAttendancePage.jsx`
-- `src/demo/attendance/DemoCheckinTool.jsx`
-- `src/demo/auth/DemoAuthPage.jsx`
-- `src/demo/catalog/DemoCatalogPage.jsx`
-- `src/demo/data/DemoProvider.jsx`
+- `ai/eval/eval_identification.py`
 
 ## Audit Trail
 
-- EXTRACTED: 32 (82%)
-- INFERRED: 7 (18%)
+- EXTRACTED: 39 (100%)
+- INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 
 ---

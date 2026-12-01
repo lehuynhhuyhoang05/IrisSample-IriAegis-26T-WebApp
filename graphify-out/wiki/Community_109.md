@@ -8,7 +8,7 @@
 - **MODEL_CARD.md** (1 connections) — `ai/models/MODEL_CARD.md`
 - **1. Face Embedding Encoder (Primary): `w600k_mbf.onnx`** (1 connections) — `ai/models/MODEL_CARD.md`
 - **2. Face Embedding Encoder (Legacy Baseline & Rollback): `mobile_face_net.tflite`** (1 connections) — `ai/models/MODEL_CARD.md`
-- **3. Passive Presentation Attack Detection (PAD): `2.7_80x80_MiniFASNetV2.pth`** (1 connections) — `ai/models/MODEL_CARD.md`
+- **3. Passive Presentation Attack Detection (PAD): Multi-Scale ONNX Ensemble** (1 connections) — `ai/models/MODEL_CARD.md`
 - **4. Face Landmark Detector: `public/models/face-landmarker/face_landmarker.task`** (1 connections) — `ai/models/MODEL_CARD.md`
 
 ## Relationships

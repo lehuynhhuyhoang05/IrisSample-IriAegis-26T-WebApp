@@ -1,11 +1,12 @@
 # Community 52
 
-> 13 nodes
+> 14 nodes
 
 ## Key Concepts
 
 - **Liveness Web: phản xạ ánh sáng từ chối người thật trên iPhone** (11 connections) — `docs/archive/BAO-CAO-LIVENESS-IOS.md`
 - **8. Phân tích hai file hỗ trợ ngày 17/11/2026** (3 connections) — `docs/archive/BAO-CAO-LIVENESS-IOS.md`
+- **9. Lượt iPhone đạt trong file hỗ trợ số 3** (2 connections) — `docs/archive/BAO-CAO-LIVENESS-IOS.md`
 - **Những gì xác nhận được** (2 connections) — `docs/archive/BAO-CAO-LIVENESS-IOS.md`
 - **BAO-CAO-LIVENESS-IOS.md** (1 connections) — `docs/archive/BAO-CAO-LIVENESS-IOS.md`
 - **10. Lỗi kết nối Cloudflare sau bước chụp — 17/11/2026** (1 connections) — `docs/archive/BAO-CAO-LIVENESS-IOS.md`
@@ -28,8 +29,8 @@
 
 ## Audit Trail
 
-- EXTRACTED: 13 (93%)
-- INFERRED: 1 (7%)
+- EXTRACTED: 13 (87%)
+- INFERRED: 2 (13%)
 - AMBIGUOUS: 0 (0%)
 
 ---

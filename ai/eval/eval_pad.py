@@ -13,7 +13,8 @@ import numpy as np
 from ai.eval.dataset import SampleRecord, load_manifest
 from ai.eval.download_lfw import EVAL_ROOT
 from ai.eval.metrics import compute_iso_pad_metrics
-from ai.pipeline import BiometricPipeline, DEFAULT_PAD_THRESHOLD, _DEFAULT_PAD_PATH, liveness_crop_bounds
+from ai.pad import PAD_VERSION
+from ai.pipeline import BiometricPipeline, DEFAULT_PAD_THRESHOLD, _DEFAULT_PAD_PATH
 
 RESULTS_DIR = EVAL_ROOT / "results"
 LOCAL_SANITY_DIR = Path(r"D:\Study\Project_HKDN\IrisSample-IriAegis-26T")
@@ -58,10 +59,7 @@ def evaluate_pad_manifest(records: list[SampleRecord], threshold: float = DEFAUL
         t0 = time.perf_counter()
         try:
             box, _, _ = pipe.detect_single_face_with_landmarks(img)
-            img_h, img_w = img.shape[:2]
-            pad_box = liveness_crop_bounds(box, img_w, img_h)
-            pad_crop = img[pad_box.y : pad_box.y + pad_box.height, pad_box.x : pad_box.x + pad_box.width]
-            pad_res = pipe.predict_pad_crop(pad_crop, threshold=threshold)
+            pad_res = pipe.predict_pad_multiscale(img, box, threshold=threshold)
         except Exception as exc:
             fta_records.append({"path": rec.path.name, "device": rec.device, "reason": getattr(exc, "code", type(exc).__name__)})
             by_device_fta[rec.device] += 1
@@ -78,6 +76,7 @@ def evaluate_pad_manifest(records: list[SampleRecord], threshold: float = DEFAUL
     lat_arr = np.asarray(latencies_ms, dtype=np.float64) if latencies_ms else np.zeros(1)
 
     base: dict[str, Any] = {
+        "pad_version": PAD_VERSION,
         "pad_model": _DEFAULT_PAD_PATH.name,
         "n_samples_total": n_total,
         "n_samples_valid": n_ok,

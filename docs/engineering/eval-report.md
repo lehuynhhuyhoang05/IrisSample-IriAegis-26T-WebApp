@@ -81,8 +81,9 @@ Mỗi mức `N` chạy `5` trial ngẫu nhiên từ pool **1.660 danh tính có 
 - Bộ công cụ [eval_pad.py](../../ai/eval/eval_pad.py) và manifest mẫu [track_b_manifest.example.csv](../../ai/eval/track_b_manifest.example.csv) đã sẵn sàng tính `APCER` theo loài tấn công (`print`, `screen_replay`), `BPCER`, `ACER`, `EER_pad` và 95% subject-clustered Bootstrap CI.
 - **Kiểm chứng sanity trên ảnh bonafide cục bộ ngoài Git (`ai/eval/results/track_b_local_sanity.json`):**
   - Tổng ảnh: `3` (`webcam_ref`: `2`, `webcam_live`: `1`), **FTA = `1/3`** (`face-capture-latest.jpg` không chứa khuôn mặt rõ -> `NO_FACE`).
-  - Trên `2` ảnh mặt thật hợp lệ: latency **`p50 = 32.06 ms`**, **`p95 = 36.72 ms`**, `BPCER = 0.0` ở ngưỡng `0.108`, điểm `real_score` nằm trong **`0.1572 – 0.3455`**.
-  - **Khoảng trống cần thu thêm dữ liệu cho Chặng AI-3:** Hiện repo chưa chứa bộ ảnh đa chủ thể kèm tấn công in giấy (`print`) và phát lại màn hình (`screen_replay`) trên Safari iPhone, nên **không công bố `APCER/ACER` giả lập**. Điểm `0.1572` trên ảnh bonafide crop sát cũng giải thích thực nghiệm vì sao single-scale `MiniFASNetV2 (2.7)` hiện cần ngưỡng `0.108` và cần nâng lên **ensemble `2.7 + 4.0` ONNX** ở Chặng AI-3.
+  - **Trước Chặng AI-3 (`2.7_80x80_MiniFASNetV2.pth` PyTorch single-scale):** Latency `p50 = 32.06 ms`, `p95 = 36.72 ms`, `BPCER = 0.0` ở `0.108`, điểm `real_score` nằm trong `0.1572 – 0.3455`.
+  - **Sau Chặng AI-3 (`minifasnet-onnx-ensemble-2.7-4.0` thuần ONNX Runtime):** Dù chạy đồng thời **2 mô hình (`2.7×` + `4.0×`)**, latency giảm còn một nửa (**`p50 = 16.45 ms`**, **`p95 = 18.45 ms`**) và điểm bonafide tăng lên **`0.3854 – 0.4563`** (`mean = 0.4209`, `BPCER = 0.0`).
+  - **Khoảng trống còn lại:** Hiện repo chưa thu đủ bộ ảnh đa chủ thể kèm tấn công in giấy (`print`) và phát lại màn hình (`screen_replay`) trên Safari iPhone, nên chưa công bố `APCER/ACER` nếu chưa chạy `eval_pad.py --manifest` trên dữ liệu thật.
 
 ### Lệnh tái lập toàn bộ benchmark
 ```powershell

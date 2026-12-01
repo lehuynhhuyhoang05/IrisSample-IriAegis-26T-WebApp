@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Badge, Button, Field, Notice } from '../ui/index.js'
 import CameraCapture from '../camera/CameraCapture.jsx'
+import { appendLivenessChallenge } from '../liveness/liveness-api.js'
 import logo from '../assets/android/ic_app_logo.png'
 import { useTask } from '../shared/use-task.js'
 import { readStudentSession, saveStudentSession, studentRequest } from './student-api.js'
@@ -79,12 +80,13 @@ export default function StudentPortal() {
         )
       : 100
 
-  async function enrollSelfFace(imageDataUrl) {
+  async function enrollSelfFace(imageDataUrl, evidence) {
     task.run(async signal => {
       setFeedback('')
       const blob = await (await fetch(imageDataUrl)).blob()
       const form = new FormData()
       form.set('file', blob, blob.type === 'image/png' ? 'self.png' : 'self.jpg')
+      appendLivenessChallenge(form, evidence?.web_liveness?.challenge)
       const res = await studentRequest('/student/face', {
         method: 'POST',
         body: form,
@@ -334,7 +336,7 @@ export default function StudentPortal() {
                   <CameraCapture
                     embedded
                     livenessRequired
-                    onCapture={image => enrollSelfFace(image)}
+                    onCapture={(image, evidence) => enrollSelfFace(image, evidence)}
                   />
                   <Button variant="quiet" disabled={task.busy} onClick={() => setCapturing(false)}>
                     Hủy chụp

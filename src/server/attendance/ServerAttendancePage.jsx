@@ -12,6 +12,7 @@ import {
   SearchField,
 } from '../../ui/index.js'
 import CameraCapture from '../../camera/CameraCapture.jsx'
+import { appendLivenessChallenge } from '../../liveness/liveness-api.js'
 import { useTask } from '../../shared/use-task.js'
 import { today } from '../api/dates.js'
 
@@ -412,6 +413,7 @@ function AttendanceStep({ student, course, date, onEnrolled, onBack }) {
       const blob = await (await fetch(photo)).blob()
       const form = new FormData()
       form.set('file', blob, blob.type === 'image/png' ? 'face.png' : 'face.jpg')
+      appendLivenessChallenge(form, livenessEvidence?.web_liveness?.challenge)
       const verified = await api.request(
         `/attendance/verify?session_id=${encodeURIComponent(session.session_id)}`,
         {

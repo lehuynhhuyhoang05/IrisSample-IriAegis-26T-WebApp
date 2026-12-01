@@ -9,3 +9,4 @@ playwright-report
 backups
 ai/eval/data
 ai/eval/.cache
+ai/models/*.pth
