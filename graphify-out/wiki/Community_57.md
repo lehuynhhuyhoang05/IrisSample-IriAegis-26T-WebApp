@@ -1,13 +1,14 @@
 # Community 57
 
-> 12 nodes
+> 14 nodes
 
 ## Key Concepts
 
-- **ai** (10 connections) — `infra/compose.yaml`
+- **ai** (11 connections) — `infra/compose.yaml`
 - **build** (3 connections) — `infra/compose.yaml`
 - **context** (3 connections) — `infra/compose.yaml`
 - **build** (3 connections) — `infra/compose.yaml`
+- **environment** (2 connections) — `infra/compose.yaml`
 - **build** (2 connections) — `infra/compose.yaml`
 - **dockerfile** (2 connections) — `infra/compose.yaml`
 - **cpus** (1 connections) — `infra/compose.yaml`
@@ -16,6 +17,7 @@
 - **networks** (1 connections) — `infra/compose.yaml`
 - **restart** (1 connections) — `infra/compose.yaml`
 - **security_opt** (1 connections) — `infra/compose.yaml`
+- **IRIAEGIS_LANDMARKER_POOL_SIZE** (1 connections) — `infra/compose.yaml`
 
 ## Relationships
 
@@ -31,7 +33,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 17 (100%)
+- EXTRACTED: 19 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

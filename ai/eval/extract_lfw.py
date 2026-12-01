@@ -126,9 +126,7 @@ def extract_lfw(force: bool = False) -> Path:
                 continue
             # LFW target identity is always the center-most face in multi-person press photos.
             img_h, img_w = img_bgr.shape[:2]
-            rgb = np.ascontiguousarray(cv2.cvtColor(img_bgr, cv2.COLOR_BGR2RGB))
-            res = pipe_512._landmarker.detect(mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb))
-            faces = res.face_landmarks or []
+            faces = pipe_512.detect_all_faces_landmarks(img_bgr)
             if not faces:
                 no_face_count += 1
                 continue

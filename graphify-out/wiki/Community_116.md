@@ -1,11 +1,10 @@
 # Community 116
 
-> 6 nodes
+> 5 nodes
 
 ## Key Concepts
 
 - **PortalRouter.jsx** (9 connections) — `src/app/PortalRouter.jsx`
-- **data-mode.js** (6 connections) — `src/app/data-mode.js`
 - **DemoPortal()** (5 connections) — `src/demo/DemoPortal.jsx`
 - **ServerPortal()** (5 connections) — `src/server/ServerPortal.jsx`
 - **PortalRouter()** (4 connections) — `src/app/PortalRouter.jsx`
@@ -13,8 +12,8 @@
 
 ## Relationships
 
-- [Community 0](Community_0.md) (6 shared connections)
-- [Community 22](Community_22.md) (5 shared connections)
+- [Community 0](Community_0.md) (5 shared connections)
+- [Community 22](Community_22.md) (4 shared connections)
 - [Community 21](Community_21.md) (3 shared connections)
 
 ## Source Files
@@ -26,7 +25,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 23 (100%)
+- EXTRACTED: 19 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

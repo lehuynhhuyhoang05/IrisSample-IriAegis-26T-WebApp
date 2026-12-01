@@ -1,45 +1,36 @@
 # Community 15
 
-> 14 nodes
+> 8 nodes
 
 ## Key Concepts
 
-- **api-contract.js** (21 connections) — `src/server/api/api-contract.js`
-- **api-contract.test.js** (15 connections) — `tests/unit/api-contract.test.js`
-- **entityBody()** (7 connections) — `src/server/api/api-contract.js`
-- **attendanceBody()** (6 connections) — `src/server/api/api-contract.js`
-- **loginBody()** (5 connections) — `src/server/api/api-contract.js`
-- **reportBody()** (5 connections) — `src/server/api/api-contract.js`
-- **resetBody()** (5 connections) — `src/server/api/api-contract.js`
-- **changePasswordBody()** (4 connections) — `src/server/api/api-contract.js`
-- **nonempty()** (3 connections) — `src/server/api/api-contract.js`
-- **pick()** (3 connections) — `src/server/api/api-contract.js`
-- **submit()** (3 connections) — `src/server/auth/ServerAuthPage.jsx`
-- **save()** (2 connections) — `src/server/catalog/ServerEntityForm.jsx`
-- **legacySource** (2 connections) — `src/server/api/api-contract.js`
-- **API_PROFILE** (1 connections) — `src/server/api/api-contract.js`
+- **.upload()** (10 connections) — `backend/src/test/java/vn/iriaegis/AbstractApiTest.java`
+- **BiometricApiTest** (9 connections) — `backend/src/test/java/vn/iriaegis/BiometricApiTest.java`
+- **.pgvectorHnswIdentifiesTop1GuardsAmbiguousMarginAndBlocksDuplicateEnrollment()** (9 connections) — `backend/src/test/java/vn/iriaegis/BiometricApiTest.java`
+- **.signedFlashOrderChallengeBlocksTamperingMismatchAndReplay()** (9 connections) — `backend/src/test/java/vn/iriaegis/BiometricApiTest.java`
+- **.biometricVerificationBindsSingleUseSessionChecksLivenessAndMatches1To1()** (8 connections) — `backend/src/test/java/vn/iriaegis/BiometricApiTest.java`
+- **java.net.http.HttpResponse** (7 connections)
+- **.basisVector()** (5 connections) — `backend/src/test/java/vn/iriaegis/BiometricApiTest.java`
+- **.uploadWithFields()** (4 connections) — `backend/src/test/java/vn/iriaegis/AbstractApiTest.java`
 
 ## Relationships
 
-- [Community 0](Community_0.md) (19 shared connections)
-- [Community 13](Community_13.md) (7 shared connections)
-- [Community 38](Community_38.md) (4 shared connections)
-- [Community 21](Community_21.md) (2 shared connections)
-- [Community 42](Community_42.md) (2 shared connections)
-- [Community 2](Community_2.md) (1 shared connections)
-- [Community 24](Community_24.md) (1 shared connections)
+- [Community 54](Community_54.md) (14 shared connections)
+- [Community 88](Community_88.md) (7 shared connections)
+- [Community 90](Community_90.md) (6 shared connections)
+- [Community 1](Community_1.md) (2 shared connections)
+- [Community 108](Community_108.md) (2 shared connections)
+- [Community 5](Community_5.md) (2 shared connections)
 
 ## Source Files
 
-- `src/server/api/api-contract.js`
-- `src/server/auth/ServerAuthPage.jsx`
-- `src/server/catalog/ServerEntityForm.jsx`
-- `tests/unit/api-contract.test.js`
+- `backend/src/test/java/vn/iriaegis/AbstractApiTest.java`
+- `backend/src/test/java/vn/iriaegis/BiometricApiTest.java`
 
 ## Audit Trail
 
-- EXTRACTED: 58 (98%)
-- INFERRED: 1 (2%)
+- EXTRACTED: 24 (51%)
+- INFERRED: 23 (49%)
 - AMBIGUOUS: 0 (0%)
 
 ---

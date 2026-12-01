@@ -23,6 +23,7 @@ class BiometricMathTest {
         orthogonal[2] = 1.0f;
         assertThat(BiometricMath.cosineSimilarity(unit, orthogonal)).isCloseTo(0.0, within(1e-6));
         assertThat(BiometricMath.toPostgresRealArray(unit)).startsWith("{0.6,0.8,0.0");
+        assertThat(BiometricMath.toPgVectorLiteral(unit)).startsWith("[0.6,0.8,0.0").endsWith("]");
 
         float[] legacy192 = new float[BiometricMath.LEGACY_DIMENSIONS];
         legacy192[0] = 3.0f;

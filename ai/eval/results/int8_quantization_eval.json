@@ -1,0 +1,49 @@
+{
+  "fp32_model": "D:\\Study\\Project_HKDN\\iris-aegis-web\\ai\\models\\w600k_mbf.onnx",
+  "int8_model": "D:\\Study\\Project_HKDN\\iris-aegis-web\\ai\\eval\\.cache\\models\\w600k_mbf_int8.onnx",
+  "quant_format": "QDQ (QUInt8 activations, QInt8 weights, MinMax)",
+  "calibration_samples": 200,
+  "quantization_sec": 4.14,
+  "model_size_mb": {
+    "fp32": 12.99,
+    "int8": 3.36,
+    "compression_ratio": 3.87
+  },
+  "single_crop_latency_ms": {
+    "fp32": {
+      "n_crops": 200,
+      "mean_ms": 9.83,
+      "p50_ms": 9.467,
+      "p95_ms": 13.043
+    },
+    "int8": {
+      "n_crops": 200,
+      "mean_ms": 15.19,
+      "p50_ms": 15.086,
+      "p95_ms": 16.606
+    }
+  },
+  "lfw_verification": {
+    "evaluated_pairs": 5993,
+    "skipped_pairs": 7,
+    "fp32": {
+      "eer_pct": 0.4339,
+      "eer_threshold": 0.1904,
+      "auc_roc": 0.999326,
+      "tar_at_far_1e_3_pct": 99.199,
+      "tar_at_far_1e_2_pct": 99.666
+    },
+    "int8": {
+      "eer_pct": 0.3672,
+      "eer_threshold": 0.2081,
+      "auc_roc": 0.999277,
+      "tar_at_far_1e_3_pct": 99.232,
+      "tar_at_far_1e_2_pct": 99.7
+    },
+    "delta_eer_pct": -0.0667,
+    "mean_fp32_vs_int8_embedding_cosine": 0.95013,
+    "min_fp32_vs_int8_embedding_cosine": 0.874685,
+    "eer_gate_max_delta_pct": 0.3,
+    "eer_gate_passed": true
+  }
+}

@@ -128,3 +128,14 @@ def test_real_face_fixture_end_to_end_and_fqa_blur_guard() -> None:
     res_multi = client.post("/api/v1/embed", files={"file": ("two.png", _encode_png(two_faces), "image/png")})
     assert res_multi.status_code == 422
     assert res_multi.json()["error"]["code"] == "MULTIPLE_FACES"
+
+    def _run_concurrent_verify(_: int) -> list[float]:
+        out = pipeline.verify_liveness_and_embed(img)
+        assert out["model_version"] == MODEL_VERSION
+        return out["embedding"]
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        concurrent_embs = list(pool.map(_run_concurrent_verify, range(12)))
+    for cemb in concurrent_embs:
+        assert cosine_similarity(emb, cemb) > 0.999
+    assert pipeline._landmarker_pool.qsize() == pipeline.landmarker_pool_size

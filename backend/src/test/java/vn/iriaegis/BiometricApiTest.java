@@ -194,4 +194,67 @@ class BiometricApiTest extends AbstractApiTest {
             send("POST", "/auth/logout", Map.of(), teacher, 200);
         }
     }
+
+    @Test
+    void pgvectorHnswIdentifiesTop1GuardsAmbiguousMarginAndBlocksDuplicateEnrollment() throws Exception {
+        String password = demoPassword();
+        String teacher = login("DEMO-01", password);
+        String suffix = UUID.randomUUID().toString().substring(0, 8);
+        String s1 = "IT-HNSW1-" + suffix;
+        String s2 = "IT-HNSW2-" + suffix;
+        String s3 = "IT-HNSW3-" + suffix;
+        var img = new BufferedImage(4, 4, BufferedImage.TYPE_INT_RGB);
+        var png = new ByteArrayOutputStream();
+        ImageIO.write(img, "png", png);
+        byte[] pngBytes = png.toByteArray();
+
+        float[] vec1 = basisVector(60, 0.0f);
+        float[] vec2 = basisVector(62, 0.0f);
+        float[] probeAmbiguous = new float[BiometricMath.DIMENSIONS];
+        probeAmbiguous[60] = 0.71f;
+        probeAmbiguous[62] = 0.70f;
+        probeAmbiguous = BiometricMath.validateAndNormalize(probeAmbiguous);
+
+        try {
+            send("POST", "/students", Map.of("student_id", s1, "full_name", "SV HNSW 1", "subject_id", "WEB301"), teacher, 201);
+            send("POST", "/students", Map.of("student_id", s2, "full_name", "SV HNSW 2", "subject_id", "WEB301"), teacher, 201);
+            send("POST", "/students", Map.of("student_id", s3, "full_name", "SV HNSW Dup", "subject_id", "WEB301"), teacher, 201);
+
+            when(ai.embed(any(), any())).thenReturn(new AiClient.EmbedResult("arcface-w600k-mbf-512d", vec1));
+            assertThat(upload("/students/" + s1 + "/photo", "image/png", pngBytes, teacher).statusCode()).isEqualTo(200);
+
+            when(ai.embed(any(), any())).thenReturn(new AiClient.EmbedResult("arcface-w600k-mbf-512d", vec2));
+            assertThat(upload("/students/" + s2 + "/photo", "image/png", pngBytes, teacher).statusCode()).isEqualTo(200);
+
+            // Duplicate face guard via pgvector HNSW -> 409 DUPLICATE_FACE
+            when(ai.embed(any(), any())).thenReturn(new AiClient.EmbedResult("arcface-w600k-mbf-512d", basisVector(60, 0.05f)));
+            var dupRes = upload("/students/" + s3 + "/photo", "image/png", pngBytes, teacher);
+            assertThat(dupRes.statusCode()).isEqualTo(409);
+            assertThat(json.readTree(dupRes.body()).get("error").get("code").asString()).isEqualTo("DUPLICATE_FACE");
+
+            // Kiosk 1:N HNSW identifies top-1 clearly matching s1
+            when(ai.verifyLivenessAndEmbed(any(), any())).thenReturn(
+                    new AiClient.VerifyProbe(true, 0.99, 0.01, "arcface-w600k-mbf-512d", basisVector(60, 0.05f)));
+            var identifyOk = upload("/attendance/identify?subject_id=WEB301", "image/png", pngBytes, teacher);
+            assertThat(identifyOk.statusCode()).isEqualTo(201);
+            JsonNode idBody = json.readTree(identifyOk.body());
+            assertThat(idBody.get("student_id").asString()).isEqualTo(s1);
+            assertThat(idBody.get("face_similarity").asDouble()).isGreaterThan(0.99);
+
+            // Kiosk 1:N HNSW rejects ambiguous top-1 vs top-2 within identifyMargin -> 422 AMBIGUOUS_MATCH
+            when(ai.verifyLivenessAndEmbed(any(), any())).thenReturn(
+                    new AiClient.VerifyProbe(true, 0.99, 0.01, "arcface-w600k-mbf-512d", probeAmbiguous));
+            var identifyAmb = upload("/attendance/identify?subject_id=WEB301", "image/png", pngBytes, teacher);
+            assertThat(identifyAmb.statusCode()).isEqualTo(422);
+            assertThat(json.readTree(identifyAmb.body()).get("error").get("code").asString()).isEqualTo("AMBIGUOUS_MATCH");
+        } finally {
+            for (String s : new String[]{s1, s2, s3}) {
+                db.sql("DELETE FROM checkin_history WHERE student_id = :id").param("id", s).update();
+                db.sql("DELETE FROM attendance_verification_session WHERE student_id = :id").param("id", s).update();
+                db.sql("DELETE FROM enrollment WHERE student_id = :id").param("id", s).update();
+                db.sql("DELETE FROM student WHERE student_id = :id").param("id", s).update();
+            }
+            send("POST", "/auth/logout", Map.of(), teacher, 200);
+        }
+    }
 }

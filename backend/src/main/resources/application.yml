@@ -33,4 +33,6 @@ iriaegis:
     reset-from: ${IRIAEGIS_MAIL_FROM:}
   ai:
     base-url: ${IRIAEGIS_AI_URL:http://127.0.0.1:8000}
+  biometrics:
+    require-liveness-challenge: ${IRIAEGIS_REQUIRE_LIVENESS_CHALLENGE:false}
     timeout-ms: ${IRIAEGIS_AI_TIMEOUT_MS:8000}

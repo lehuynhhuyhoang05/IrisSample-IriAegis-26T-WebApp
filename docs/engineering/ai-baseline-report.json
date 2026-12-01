@@ -1,43 +1,98 @@
 {
-  "generated_at": "2026-11-27T07:57:22.993751+00:00",
+  "generated_at": "2026-12-01T09:47:42.058128+00:00",
   "environment": {
     "python": "3.10.22",
     "platform": "Windows-10-10.0.26300-SP0",
     "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel"
   },
   "models": {
-    "pad_version": "minifasnetv2-2.7-80x80",
-    "embed_version": "mobilefacenet-192d-v1",
-    "embedding_dim": 192,
+    "pad_version": "minifasnet-onnx-ensemble-2.7-4.0",
+    "embed_version": "arcface-w600k-mbf-512d",
+    "embedding_dim": 512,
     "pad_threshold": 0.108,
-    "match_threshold": 0.75,
+    "match_threshold": 0.4,
+    "landmarker_pool_size": 4,
     "hashes": {
-      "pad_sha256": "a5eb02e1843f19b5386b953cc4c9f011c3f985d0ee2bb9819eea9a142099bec0",
-      "embed_sha256": "b67366e085ec9f6c2afb05c10397a46edeb823367abaec77f64f5ce946ac2847",
+      "pad_sha256": "90c1b175fcc0aa905cca74a90c341139c7c43e25f0b3ce9c5651be756cb51596",
+      "pad_40_sha256": "fa4a256f0ca09b88f36051e696d7fb1604fc1513daa8e597d056f57d98c331cd",
+      "embed_sha256": "9cc6e4a75f0e2bf0b1aed94578f144d15175f357bdc05e815e5c4a02b319eb4f",
       "landmarker_sha256": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff"
     }
   },
-  "iterations": 30,
+  "face_source": "lfw-real-faces",
+  "iterations": 24,
   "latency_ms": {
     "face_detect": {
-      "mean": 1.83,
-      "p50": 1.78,
-      "p95": 2.04
+      "mean": 10.45,
+      "p50": 10.34,
+      "p95": 13.12,
+      "p99": 13.13
     },
-    "pad_minifasnetv2": {
-      "mean": 12.36,
-      "p50": 12.33,
-      "p95": 13.57
+    "pad_multiscale_onnx": {
+      "mean": 4.93,
+      "p50": 4.89,
+      "p95": 5.9,
+      "p99": 6.35
     },
-    "embed_mobilefacenet_192d": {
-      "mean": 4.75,
-      "p50": 4.68,
-      "p95": 5.15
+    "align_and_fqa": {
+      "mean": 0.84,
+      "p50": 0.74,
+      "p95": 1.25,
+      "p99": 1.34
+    },
+    "embed_arcface_512d": {
+      "mean": 8.97,
+      "p50": 8.63,
+      "p95": 10.54,
+      "p99": 11.69
     },
     "end_to_end_inference": {
-      "mean": 18.94,
-      "p50": 18.8,
-      "p95": 20.34
+      "mean": 25.19,
+      "p50": 25.27,
+      "p95": 30.33,
+      "p99": 30.95
     }
-  }
+  },
+  "concurrency_sweep": [
+    {
+      "concurrency": 1,
+      "requests": 32,
+      "wall_sec": 0.893,
+      "rps": 35.83,
+      "mean_ms": 27.82,
+      "p50_ms": 26.33,
+      "p95_ms": 39.15,
+      "p99_ms": 40.58
+    },
+    {
+      "concurrency": 4,
+      "requests": 32,
+      "wall_sec": 0.372,
+      "rps": 85.92,
+      "mean_ms": 45.07,
+      "p50_ms": 45.05,
+      "p95_ms": 52.91,
+      "p99_ms": 61.35
+    },
+    {
+      "concurrency": 8,
+      "requests": 32,
+      "wall_sec": 0.302,
+      "rps": 105.88,
+      "mean_ms": 71.6,
+      "p50_ms": 67.6,
+      "p95_ms": 90.02,
+      "p99_ms": 92.94
+    },
+    {
+      "concurrency": 16,
+      "requests": 32,
+      "wall_sec": 0.296,
+      "rps": 108.23,
+      "mean_ms": 128.95,
+      "p50_ms": 119.01,
+      "p95_ms": 211.42,
+      "p99_ms": 228.54
+    }
+  ]
 }

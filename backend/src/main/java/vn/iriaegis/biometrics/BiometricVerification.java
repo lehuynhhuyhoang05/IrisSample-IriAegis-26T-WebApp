@@ -51,6 +51,8 @@ public class BiometricVerification {
 
     public record EnrollmentResult(boolean faceEnrolled, String modelVersion, String warning) {}
     public record StoredTemplate(String studentId, String fullName, String modelVersion, float[] embedding) {}
+    private record HnswCandidate(String studentId, String fullName, double similarity) {}
+    private record MatchCandidate(String studentId, String fullName, double bestScore, double secondScore, int candidateCount) {}
     public record SessionIssued(UUID sessionId, String studentId, String subjectId, LocalDate checkinDate,
                                 OffsetDateTime expiresAt, String modelVersion) {}
     public record VerifiedCheckin(Attendance.Receipt checkin, boolean created, double livenessScore,
@@ -71,21 +73,26 @@ public class BiometricVerification {
             }
             assertNoDuplicateEnrollment(studentId, embedded.modelVersion(), embedded.embedding(), true);
             String pgArray = BiometricMath.toPostgresRealArray(embedded.embedding());
+            String pgVec = embedded.embedding().length == BiometricMath.DIMENSIONS
+                    ? BiometricMath.toPgVectorLiteral(embedded.embedding())
+                    : null;
             Double qualityScore = embedded.qualityScore();
             String qualityMeta = embedded.qualityMetaJson();
             db.sql("""
                     INSERT INTO student_face_embedding (
-                        student_id, model_version, embedding, quality_score, quality_meta, updated_at
+                        student_id, model_version, embedding, embedding_vec, quality_score, quality_meta, updated_at
                     )
-                    VALUES (:id, :version, :embedding::real[], :qualityScore, cast(:qualityMeta AS jsonb), now())
+                    VALUES (:id, :version, :embedding::real[], cast(:embeddingVec AS vector), :qualityScore, cast(:qualityMeta AS jsonb), now())
                     ON CONFLICT (student_id) DO UPDATE
                         SET model_version = excluded.model_version,
                             embedding = excluded.embedding,
+                            embedding_vec = excluded.embedding_vec,
                             quality_score = excluded.quality_score,
                             quality_meta = excluded.quality_meta,
                             updated_at = now()
                     """).param("id", studentId).param("version", embedded.modelVersion())
                     .param("embedding", pgArray)
+                    .param("embeddingVec", pgVec, Types.VARCHAR)
                     .param("qualityScore", qualityScore, Types.DOUBLE)
                     .param("qualityMeta", qualityMeta, Types.VARCHAR)
                     .update();
@@ -127,6 +134,9 @@ public class BiometricVerification {
                     "Ảnh không đạt kiểm tra người thật. Hãy chụp trực tiếp trước camera, không dùng ảnh qua màn hình.");
         }
         String pgArray = BiometricMath.toPostgresRealArray(probe.embedding());
+        String pgVec = probe.embedding().length == BiometricMath.DIMENSIONS
+                ? BiometricMath.toPgVectorLiteral(probe.embedding())
+                : null;
         return tx.execute(status -> {
             Boolean lockedNow = db.sql("SELECT face_locked FROM student_face_embedding WHERE student_id = :id FOR UPDATE")
                     .param("id", studentId).query(Boolean.class).optional().orElse(false);
@@ -143,14 +153,16 @@ public class BiometricVerification {
             db.sql("UPDATE student SET photo_path = :path, updated_at = now(), seq = seq + 1 WHERE student_id = :id")
                     .param("id", studentId).param("path", "/students/" + studentId + "/photo").update();
             db.sql("""
-                    INSERT INTO student_face_embedding (student_id, model_version, embedding, face_locked, updated_at)
-                    VALUES (:id, :version, :embedding::real[], true, now())
+                    INSERT INTO student_face_embedding (student_id, model_version, embedding, embedding_vec, face_locked, updated_at)
+                    VALUES (:id, :version, :embedding::real[], cast(:embeddingVec AS vector), true, now())
                     ON CONFLICT (student_id) DO UPDATE
                         SET model_version = excluded.model_version, embedding = excluded.embedding,
+                            embedding_vec = excluded.embedding_vec,
                             quality_score = null, quality_meta = null,
                             face_locked = true, updated_at = now()
                     """).param("id", studentId).param("version", probe.modelVersion())
-                    .param("embedding", pgArray).update();
+                    .param("embedding", pgArray)
+                    .param("embeddingVec", pgVec, Types.VARCHAR).update();
             return new EnrollmentResult(true, probe.modelVersion(), null);
         });
     }
@@ -173,44 +185,18 @@ public class BiometricVerification {
                     "Ảnh không đạt kiểm tra chống giả mạo. Hãy nhìn thẳng trực tiếp vào camera.");
         }
 
-        List<StoredTemplate> roster = db.sql("""
-                SELECT fe.student_id, st.full_name, fe.model_version, array_to_json(fe.embedding)::text AS embedding_json
-                FROM enrollment e
-                JOIN student st USING (student_id)
-                JOIN student_face_embedding fe USING (student_id)
-                WHERE e.subject_id = :subject AND st.deleted_at IS NULL AND fe.model_version = :version
-                """).param("subject", subject).param("version", probe.modelVersion())
-                .query((row, idx) -> new StoredTemplate(
-                        row.getString("student_id"), row.getString("full_name"),
-                        row.getString("model_version"),
-                        json.readValue(row.getString("embedding_json"), float[].class)))
-                .list();
-
-        if (roster.isEmpty()) {
+        MatchCandidate best = findBestMatchInSubject(subject, probe.modelVersion(), probe.embedding());
+        if (best == null) {
             throw new ApiError(422, "NO_ENROLLED_FACES",
                     "Lớp này chưa có sinh viên nào đăng ký khuôn mặt.");
         }
 
-        StoredTemplate best = null;
-        double bestScore = -1.0;
-        double secondScore = -1.0;
-        for (StoredTemplate candidate : roster) {
-            double score = BiometricMath.cosineSimilarity(candidate.embedding(), probe.embedding());
-            if (score > bestScore) {
-                secondScore = bestScore;
-                bestScore = score;
-                best = candidate;
-            } else if (score > secondScore) {
-                secondScore = score;
-            }
-        }
-
         BiometricMath.ModelProfile profile = BiometricMath.profileFor(probe.modelVersion());
-        if (best == null || bestScore < profile.matchThreshold()) {
+        if (best.bestScore() < profile.matchThreshold()) {
             throw new ApiError(422, "FACE_NOT_RECOGNIZED",
                     "Không nhận diện được sinh viên nào trong lớp khớp với khuôn mặt này.");
         }
-        if (roster.size() >= 2 && (bestScore - secondScore) < profile.identifyMargin()) {
+        if (best.candidateCount() >= 2 && (best.bestScore() - best.secondScore()) < profile.identifyMargin()) {
             throw new ApiError(422, "AMBIGUOUS_MATCH",
                     "Khuôn mặt gần khớp với nhiều sinh viên. Vui lòng đứng gần camera hơn hoặc xác nhận thủ công.");
         }
@@ -223,24 +209,85 @@ public class BiometricVerification {
         String attStatus = openSession != null && openSession.isLate(Instant.now()) ? "LATE" : "ON_TIME";
         UUID linkedSessionId = openSession != null ? openSession.id() : null;
 
-        StoredTemplate matched = best;
-        double finalBest = bestScore;
+        double finalBest = best.bestScore();
         double confidence = BiometricMath.calibratedConfidence(finalBest, probe.modelVersion());
         String probePg = BiometricMath.toPostgresRealArray(probe.embedding());
         return tx.execute(status -> {
-            assertNoSessionProxyCheckin(subject, date, matched.studentId(), probe.modelVersion(), probe.embedding());
+            assertNoSessionProxyCheckin(subject, date, best.studentId(), probe.modelVersion(), probe.embedding());
             var written = attendance.recordClassroomBiometric(
-                    actor.adminId(), matched.studentId(), subject, date, linkedSessionId,
+                    actor.adminId(), best.studentId(), subject, date, linkedSessionId,
                     "KIOSK_FACE", attStatus, (float) probe.realScore(), (float) finalBest,
                     (float) confidence, probe.modelVersion(), probePg);
             return new IdentifiedCheckin(
                     written.receipt(), written.created(), !written.created(),
-                    matched.studentId(), matched.fullName(), written.receipt().attendanceStatus(),
+                    best.studentId(), best.fullName(), written.receipt().attendanceStatus(),
                     Math.round(probe.realScore() * 10000.0) / 10000.0,
                     Math.round(finalBest * 10000.0) / 10000.0,
                     confidence,
                     probe.modelVersion());
         });
+    }
+
+    private MatchCandidate findBestMatchInSubject(String subject, String modelVersion, float[] probeEmbedding) {
+        if (probeEmbedding.length == BiometricMath.DIMENSIONS) {
+            String probeVec = BiometricMath.toPgVectorLiteral(probeEmbedding);
+            return tx.execute(status -> {
+                db.sql("SET LOCAL hnsw.ef_search = 64").update();
+                db.sql("SET LOCAL hnsw.iterative_scan = relaxed_order").update();
+                List<HnswCandidate> top2 = db.sql("""
+                        SELECT fe.student_id, st.full_name,
+                               1.0 - (fe.embedding_vec <=> cast(:probe AS vector)) AS similarity
+                        FROM enrollment e
+                        JOIN student st USING (student_id)
+                        JOIN student_face_embedding fe USING (student_id)
+                        WHERE e.subject_id = :subject AND st.deleted_at IS NULL
+                          AND fe.model_version = :version AND fe.embedding_vec IS NOT NULL
+                        ORDER BY fe.embedding_vec <=> cast(:probe AS vector)
+                        LIMIT 2
+                        """).param("subject", subject).param("version", modelVersion).param("probe", probeVec)
+                        .query((row, idx) -> new HnswCandidate(
+                                row.getString("student_id"),
+                                row.getString("full_name"),
+                                row.getDouble("similarity")))
+                        .list();
+                if (top2.isEmpty()) {
+                    return null;
+                }
+                HnswCandidate first = top2.get(0);
+                double secondScore = top2.size() >= 2 ? top2.get(1).similarity() : -1.0;
+                return new MatchCandidate(first.studentId(), first.fullName(), first.similarity(), secondScore, top2.size());
+            });
+        }
+
+        List<StoredTemplate> roster = db.sql("""
+                SELECT fe.student_id, st.full_name, fe.model_version, array_to_json(fe.embedding)::text AS embedding_json
+                FROM enrollment e
+                JOIN student st USING (student_id)
+                JOIN student_face_embedding fe USING (student_id)
+                WHERE e.subject_id = :subject AND st.deleted_at IS NULL AND fe.model_version = :version
+                """).param("subject", subject).param("version", modelVersion)
+                .query((row, idx) -> new StoredTemplate(
+                        row.getString("student_id"), row.getString("full_name"),
+                        row.getString("model_version"),
+                        json.readValue(row.getString("embedding_json"), float[].class)))
+                .list();
+        if (roster.isEmpty()) {
+            return null;
+        }
+        StoredTemplate best = null;
+        double bestScore = -1.0;
+        double secondScore = -1.0;
+        for (StoredTemplate candidate : roster) {
+            double score = BiometricMath.cosineSimilarity(candidate.embedding(), probeEmbedding);
+            if (score > bestScore) {
+                secondScore = bestScore;
+                bestScore = score;
+                best = candidate;
+            } else if (score > secondScore) {
+                secondScore = score;
+            }
+        }
+        return best == null ? null : new MatchCandidate(best.studentId(), best.fullName(), bestScore, secondScore, roster.size());
     }
 
     /**
@@ -305,38 +352,69 @@ public class BiometricVerification {
 
     private void assertNoDuplicateEnrollment(String studentId, String modelVersion, float[] embedding,
                                              boolean revealOwner) {
-        // Serialize concurrent face enrollments so two simultaneous requests with the same face cannot race past the check.
-        db.sql("SELECT pg_advisory_xact_lock(hashtext('iriaegis:face-enroll'))::text").query(String.class).optional();
-        List<StoredTemplate> others = db.sql("""
-                SELECT fe.student_id, st.full_name, fe.model_version, array_to_json(fe.embedding)::text AS embedding_json
-                FROM student_face_embedding fe JOIN student st USING (student_id)
-                WHERE fe.student_id <> :id AND st.deleted_at IS NULL AND fe.model_version = :version
-                """).param("id", studentId).param("version", modelVersion)
-                .query((row, idx) -> new StoredTemplate(
-                        row.getString("student_id"), row.getString("full_name"),
-                        row.getString("model_version"),
-                        json.readValue(row.getString("embedding_json"), float[].class)))
-                .list();
+        tx.executeWithoutResult(status -> {
+            // Serialize concurrent face enrollments so two simultaneous requests with the same face cannot race past the check.
+            db.sql("SELECT pg_advisory_xact_lock(hashtext('iriaegis:face-enroll'))::text").query(String.class).optional();
+            BiometricMath.ModelProfile profile = BiometricMath.profileFor(modelVersion);
+            String duplicateId = null;
+            String duplicateName = null;
+            double highest = -1.0;
 
-        BiometricMath.ModelProfile profile = BiometricMath.profileFor(modelVersion);
-        StoredTemplate duplicate = null;
-        double highest = -1.0;
-        for (StoredTemplate other : others) {
-            double sim = BiometricMath.cosineSimilarity(other.embedding(), embedding);
-            if (sim >= profile.duplicateEnrollThreshold() && sim > highest) {
-                highest = sim;
-                duplicate = other;
+            if (embedding.length == BiometricMath.DIMENSIONS) {
+                db.sql("SET LOCAL hnsw.ef_search = 64").update();
+                db.sql("SET LOCAL hnsw.iterative_scan = relaxed_order").update();
+                String probeVec = BiometricMath.toPgVectorLiteral(embedding);
+                HnswCandidate nearest = db.sql("""
+                        SELECT fe.student_id, st.full_name,
+                               1.0 - (fe.embedding_vec <=> cast(:probe AS vector)) AS similarity
+                        FROM student_face_embedding fe
+                        JOIN student st USING (student_id)
+                        WHERE fe.student_id <> :id AND st.deleted_at IS NULL
+                          AND fe.model_version = :version AND fe.embedding_vec IS NOT NULL
+                        ORDER BY fe.embedding_vec <=> cast(:probe AS vector)
+                        LIMIT 1
+                        """).param("id", studentId).param("version", modelVersion).param("probe", probeVec)
+                        .query((row, idx) -> new HnswCandidate(
+                                row.getString("student_id"),
+                                row.getString("full_name"),
+                                row.getDouble("similarity")))
+                        .optional().orElse(null);
+                if (nearest != null && nearest.similarity() >= profile.duplicateEnrollThreshold()) {
+                    highest = nearest.similarity();
+                    duplicateId = nearest.studentId();
+                    duplicateName = nearest.fullName();
+                }
+            } else {
+                List<StoredTemplate> others = db.sql("""
+                        SELECT fe.student_id, st.full_name, fe.model_version, array_to_json(fe.embedding)::text AS embedding_json
+                        FROM student_face_embedding fe JOIN student st USING (student_id)
+                        WHERE fe.student_id <> :id AND st.deleted_at IS NULL AND fe.model_version = :version
+                        """).param("id", studentId).param("version", modelVersion)
+                        .query((row, idx) -> new StoredTemplate(
+                                row.getString("student_id"), row.getString("full_name"),
+                                row.getString("model_version"),
+                                json.readValue(row.getString("embedding_json"), float[].class)))
+                        .list();
+                for (StoredTemplate other : others) {
+                    double sim = BiometricMath.cosineSimilarity(other.embedding(), embedding);
+                    if (sim >= profile.duplicateEnrollThreshold() && sim > highest) {
+                        highest = sim;
+                        duplicateId = other.studentId();
+                        duplicateName = other.fullName();
+                    }
+                }
             }
-        }
-        if (duplicate != null) {
-            long pct = Math.max(0, Math.round(BiometricMath.calibratedConfidence(highest, modelVersion) * 100));
-            String msg = revealOwner
-                    ? "Khuôn mặt này đã trùng với sinh viên " + duplicate.fullName() + " ("
-                            + duplicate.studentId() + ", độ tin cậy khớp " + pct
-                            + "%). Mỗi người chỉ được đăng ký cho một hồ sơ sinh viên."
-                    : "Khuôn mặt này đã trùng với một hồ sơ sinh viên khác trong hệ thống. Liên hệ giảng viên để xử lý.";
-            throw new ApiError(409, "DUPLICATE_FACE", msg);
-        }
+
+            if (duplicateId != null) {
+                long pct = Math.max(0, Math.round(BiometricMath.calibratedConfidence(highest, modelVersion) * 100));
+                String msg = revealOwner
+                        ? "Khuôn mặt này đã trùng với sinh viên " + duplicateName + " ("
+                                + duplicateId + ", độ tin cậy khớp " + pct
+                                + "%). Mỗi người chỉ được đăng ký cho một hồ sơ sinh viên."
+                        : "Khuôn mặt này đã trùng với một hồ sơ sinh viên khác trong hệ thống. Liên hệ giảng viên để xử lý.";
+                throw new ApiError(409, "DUPLICATE_FACE", msg);
+            }
+        });
     }
 
     private void assertNoSessionProxyCheckin(String subjectId, LocalDate date, String studentId,

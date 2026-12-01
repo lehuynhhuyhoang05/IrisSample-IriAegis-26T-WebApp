@@ -1,6 +1,6 @@
 # Community 19
 
-> 46 nodes
+> 47 nodes
 
 ## Key Concepts
 
@@ -29,14 +29,14 @@
 - **ensure_40_weights()** (3 connections) — `ai/scripts/export_pad_onnx.py`
 - **.__init__()** (3 connections) — `ai/models/MiniFASNet.py`
 - **.__init__()** (3 connections) — `ai/models/MiniFASNet.py`
-- *... and 21 more nodes in this community*
+- *... and 22 more nodes in this community*
 
 ## Relationships
 
-- [Community 106](Community_106.md) (4 shared connections)
+- [Community 106](Community_106.md) (5 shared connections)
 - [Community 89](Community_89.md) (1 shared connections)
-- [Community 18](Community_18.md) (1 shared connections)
-- [Community 77](Community_77.md) (1 shared connections)
+- [Community 85](Community_85.md) (1 shared connections)
+- [Community 25](Community_25.md) (1 shared connections)
 
 ## Source Files
 
@@ -45,7 +45,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 96 (100%)
+- EXTRACTED: 98 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

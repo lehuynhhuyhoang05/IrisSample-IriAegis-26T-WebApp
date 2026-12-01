@@ -15,6 +15,8 @@ import java.util.UUID;
 import javax.crypto.Mac;
 import javax.crypto.SecretKey;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,15 +35,26 @@ public class LivenessChallengeService {
     private final JdbcClient db;
     private final SecretKey signingKey;
     private final AuthRateLimiter rateLimiter;
+    private final boolean requireChallenge;
 
     public record IssuedChallenge(UUID challengeId, String flashOrder, OffsetDateTime expiresAt, String signature) {}
 
     private record StoredChallenge(String flashOrder, OffsetDateTime expiresAt, OffsetDateTime consumedAt) {}
 
     public LivenessChallengeService(JdbcClient db, SecretKey signingKey, AuthRateLimiter rateLimiter) {
+        this(db, signingKey, rateLimiter, false);
+    }
+
+    @Autowired
+    public LivenessChallengeService(
+            JdbcClient db,
+            SecretKey signingKey,
+            AuthRateLimiter rateLimiter,
+            @Value("${iriaegis.biometrics.require-liveness-challenge:false}") boolean requireChallenge) {
         this.db = db;
         this.signingKey = signingKey;
         this.rateLimiter = rateLimiter;
+        this.requireChallenge = requireChallenge;
     }
 
     @Transactional
@@ -62,11 +75,16 @@ public class LivenessChallengeService {
 
     /**
      * Validates and atomically consumes a challenge proof when challengeId is present.
-     * Returns false when legacy clients omit challengeId; throws ApiError if supplied proof is invalid or replayed.
+     * Returns false when legacy clients omit challengeId unless require-liveness-challenge is enabled;
+     * throws ApiError if challenge proof is required, invalid, or replayed.
      */
     @Transactional
     public boolean verifyAndConsume(UUID challengeId, String flashOrder, String signature, String observedOrder) {
         if (challengeId == null) {
+            if (requireChallenge) {
+                throw new ApiError(422, "LIVENESS_CHALLENGE_REQUIRED",
+                        "Hệ thống yêu cầu xác thực thử thách ánh sáng từ server trước khi nhận diện.");
+            }
             return false;
         }
         String normalizedOrder = normalizeOrder(flashOrder);

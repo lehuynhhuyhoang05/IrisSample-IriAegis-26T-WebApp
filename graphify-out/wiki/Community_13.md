@@ -1,73 +1,71 @@
 # Community 13
 
-> 55 nodes
+> 49 nodes
 
 ## Key Concepts
 
 - **ServerAttendancePage.jsx** (47 connections) — `src/server/attendance/ServerAttendancePage.jsx`
-- **ServerReportsPage.jsx** (39 connections) — `src/server/reports/ServerReportsPage.jsx`
-- **EmptyState()** (34 connections) — `src/ui/components.jsx`
-- **ServerReportsPage()** (26 connections) — `src/server/reports/ServerReportsPage.jsx`
 - **ClassroomSessionPanel.jsx** (25 connections) — `src/server/attendance/ClassroomSessionPanel.jsx`
-- **useServerResource()** (23 connections) — `src/server/api/use-server-resource.js`
 - **ServerAttendancePage()** (21 connections) — `src/server/attendance/ServerAttendancePage.jsx`
-- **ResourceState()** (21 connections) — `src/server/components/ServerResourceControls.jsx`
-- **api-client.js** (17 connections) — `src/server/api/api-client.js`
-- **SubjectPicker.jsx** (16 connections) — `src/server/catalog/SubjectPicker.jsx`
-- **queryString()** (15 connections) — `src/server/api/api-client.js`
-- **use-server-resource.js** (15 connections) — `src/server/api/use-server-resource.js`
+- **api-contract.js** (21 connections) — `src/server/api/api-contract.js`
+- **api-contract.test.js** (15 connections) — `tests/unit/api-contract.test.js`
+- **CameraCapture()** (14 connections) — `src/camera/CameraCapture.jsx`
 - **AttendanceStep()** (14 connections) — `src/server/attendance/ServerAttendancePage.jsx`
-- **SubjectPicker()** (14 connections) — `src/server/catalog/SubjectPicker.jsx`
-- **Pager()** (13 connections) — `src/server/components/ServerResourceControls.jsx`
-- **StudentReport()** (13 connections) — `src/server/reports/ServerReportsPage.jsx`
-- **ServerHomePage.jsx** (12 connections) — `src/server/catalog/ServerHomePage.jsx`
 - **unwrap()** (11 connections) — `src/server/api/api-client.js`
 - **ClassroomSessionPanel()** (11 connections) — `src/server/attendance/ClassroomSessionPanel.jsx`
-- **server-client.test.js** (11 connections) — `tests/unit/server-client.test.js`
-- **ApiError** (10 connections) — `src/server/api/api-client.js`
-- **sortValue()** (9 connections) — `src/server/api/api-contract.js`
-- **readAllPages()** (8 connections) — `src/server/api/pagination.js`
+- **PhotoField()** (8 connections) — `src/demo/components/DemoControls.jsx`
 - **KioskDialog()** (8 connections) — `src/server/attendance/ClassroomSessionPanel.jsx`
-- **ServerHomePage()** (8 connections) — `src/server/catalog/ServerHomePage.jsx`
-- *... and 30 more nodes in this community*
+- **entityBody()** (7 connections) — `src/server/api/api-contract.js`
+- **today()** (7 connections) — `src/server/api/dates.js`
+- **cameraDiagnosticsEnabled()** (7 connections) — `src/ui/development.js`
+- **use-all-server-pages.js** (7 connections) — `src/server/api/use-all-server-pages.js`
+- **attendanceBody()** (6 connections) — `src/server/api/api-contract.js`
+- **reportBody()** (5 connections) — `src/server/api/api-contract.js`
+- **resetBody()** (5 connections) — `src/server/api/api-contract.js`
+- **useAllServerPages()** (5 connections) — `src/server/api/use-all-server-pages.js`
+- **useStepFocus()** (5 connections) — `src/ui/use-step-focus.js`
+- **dates.js** (5 connections) — `src/server/api/dates.js`
+- **changePasswordBody()** (4 connections) — `src/server/api/api-contract.js`
+- **sessionFlagKey()** (4 connections) — `src/server/attendance/ClassroomSessionPanel.jsx`
+- **setStoredSessionFlag()** (4 connections) — `src/server/attendance/ClassroomSessionPanel.jsx`
+- **verifyBiometric()** (4 connections) — `src/server/attendance/ServerAttendancePage.jsx`
+- *... and 24 more nodes in this community*
 
 ## Relationships
 
-- [Community 0](Community_0.md) (129 shared connections)
-- [Community 22](Community_22.md) (27 shared connections)
-- [Community 21](Community_21.md) (21 shared connections)
-- [Community 2](Community_2.md) (13 shared connections)
-- [Community 36](Community_36.md) (12 shared connections)
-- [Community 15](Community_15.md) (7 shared connections)
-- [Community 42](Community_42.md) (4 shared connections)
-- [Community 27](Community_27.md) (2 shared connections)
-- [Community 39](Community_39.md) (2 shared connections)
-- [Community 32](Community_32.md) (2 shared connections)
+- [Community 0](Community_0.md) (80 shared connections)
+- [Community 21](Community_21.md) (25 shared connections)
+- [Community 22](Community_22.md) (15 shared connections)
+- [Community 53](Community_53.md) (5 shared connections)
+- [Community 36](Community_36.md) (4 shared connections)
+- [Community 32](Community_32.md) (3 shared connections)
+- [Community 38](Community_38.md) (3 shared connections)
+- [Community 35](Community_35.md) (2 shared connections)
+- [Community 24](Community_24.md) (2 shared connections)
 - [Community 45](Community_45.md) (1 shared connections)
-- [Community 47](Community_47.md) (1 shared connections)
+- [Community 111](Community_111.md) (1 shared connections)
+- [Community 40](Community_40.md) (1 shared connections)
 
 ## Source Files
 
 - `qrcode`
+- `src/camera/CameraCapture.jsx`
+- `src/demo/components/DemoControls.jsx`
 - `src/server/api/api-client.js`
 - `src/server/api/api-contract.js`
 - `src/server/api/dates.js`
-- `src/server/api/pagination.js`
 - `src/server/api/use-all-server-pages.js`
-- `src/server/api/use-server-resource.js`
 - `src/server/attendance/ClassroomSessionPanel.jsx`
 - `src/server/attendance/ServerAttendancePage.jsx`
-- `src/server/catalog/ServerHomePage.jsx`
-- `src/server/catalog/SubjectPicker.jsx`
-- `src/server/components/ServerResourceControls.jsx`
-- `src/server/reports/ServerReportsPage.jsx`
-- `src/ui/components.jsx`
-- `tests/unit/server-client.test.js`
-- `tests/unit/server-ui.test.js`
+- `src/server/auth/ServerAuthPage.jsx`
+- `src/server/catalog/ServerEntityForm.jsx`
+- `src/ui/development.js`
+- `src/ui/use-step-focus.js`
+- `tests/unit/api-contract.test.js`
 
 ## Audit Trail
 
-- EXTRACTED: 376 (99%)
+- EXTRACTED: 229 (99%)
 - INFERRED: 2 (1%)
 - AMBIGUOUS: 0 (0%)
 

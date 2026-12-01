@@ -86,13 +86,22 @@ public final class BiometricMath {
     }
 
     public static String toPostgresRealArray(float[] vector) {
+        return formatVector(vector, '{', '}');
+    }
+
+    /** Formats a float embedding into a pgvector literal string (`[v0,v1,...]`). */
+    public static String toPgVectorLiteral(float[] vector) {
+        return formatVector(vector, '[', ']');
+    }
+
+    private static String formatVector(float[] vector, char open, char close) {
         var out = new StringBuilder(vector.length * 10 + 2);
-        out.append('{');
+        out.append(open);
         for (int i = 0; i < vector.length; i++) {
             if (i > 0) out.append(',');
             out.append(vector[i]);
         }
-        out.append('}');
+        out.append(close);
         return out.toString();
     }
 }

@@ -1,45 +1,27 @@
 # Community 39
 
-> 16 nodes
+> 6 nodes
 
 ## Key Concepts
 
-- **PortalShell()** (14 connections) — `src/ui/PortalShell.jsx`
-- **PortalShell.jsx** (14 connections) — `src/ui/PortalShell.jsx`
-- **SessionContext.jsx** (9 connections) — `src/ui/SessionContext.jsx`
-- **animateOverlay()** (8 connections) — `src/ui/motion.js`
-- **motion.js** (8 connections) — `src/ui/motion.js`
-- **SessionContext()** (7 connections) — `src/ui/SessionContext.jsx`
-- **ChevronRight** (5 connections) — `src/ui/icons.js`
-- **cancelOverlayMotion()** (4 connections) — `src/ui/motion.js`
-- **toggleDisclosure()** (4 connections) — `src/ui/motion.js`
-- **reduceMotion()** (3 connections) — `src/ui/motion.js`
-- **closeMenu()** (3 connections) — `src/ui/PortalShell.jsx`
-- **LogOut** (3 connections) — `src/ui/icons.js`
-- **MoreHorizontal** (3 connections) — `src/ui/icons.js`
-- **navigateFromDrawer()** (2 connections) — `src/ui/PortalShell.jsx`
-- **disclosures** (1 connections) — `src/ui/motion.js`
-- **overlays** (1 connections) — `src/ui/motion.js`
+- **Systems & ML Scaling Benchmark Report (Chặng AI-4)** (4 connections) — `docs/engineering/systems-benchmark.md`
+- **1. Vector Search Scaling: `pgvector` `0.8.7` HNSW vs Exact Scan vs NumPy** (2 connections) — `docs/engineering/systems-benchmark.md`
+- **2. INT8 Static Quantization (QDQ) trên LFW 6.000 cặp & Bất ngờ Phần cứng CPU** (2 connections) — `docs/engineering/systems-benchmark.md`
+- **3. Song song hóa MediaPipe `FaceLandmarker` Pool (`queue.Queue`) & Load Benchmark** (1 connections) — `docs/engineering/systems-benchmark.md`
+- **Kết luận kỹ thuật (Tại sao vẫn giữ FP32 mặc định trên x86 CPU)** (1 connections) — `docs/engineering/systems-benchmark.md`
+- **Phân tích trung thực về Recall@10 trên tập tổng hợp 100K** (1 connections) — `docs/engineering/systems-benchmark.md`
 
 ## Relationships
 
-- [Community 0](Community_0.md) (15 shared connections)
-- [Community 36](Community_36.md) (9 shared connections)
-- [Community 22](Community_22.md) (3 shared connections)
-- [Community 2](Community_2.md) (3 shared connections)
-- [Community 13](Community_13.md) (2 shared connections)
-- [Community 21](Community_21.md) (1 shared connections)
+- [Community 20](Community_20.md) (1 shared connections)
 
 ## Source Files
 
-- `src/ui/PortalShell.jsx`
-- `src/ui/SessionContext.jsx`
-- `src/ui/icons.js`
-- `src/ui/motion.js`
+- `docs/engineering/systems-benchmark.md`
 
 ## Audit Trail
 
-- EXTRACTED: 61 (100%)
+- EXTRACTED: 6 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

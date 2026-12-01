@@ -4,7 +4,7 @@
 
 ## Key Concepts
 
-- **compose.yaml** (6 connections) — `infra/compose.yaml`
+- **compose.yaml** (7 connections) — `infra/compose.yaml`
 - **services** (6 connections) — `infra/compose.yaml`
 - **x-hardening** (5 connections) — `infra/compose.yaml`
 - **networks** (3 connections) — `infra/compose.yaml`
@@ -24,6 +24,7 @@
 ## Relationships
 
 - [Community 60](Community_60.md) (2 shared connections)
+- [Community 20](Community_20.md) (1 shared connections)
 - [Community 67](Community_67.md) (1 shared connections)
 - [Community 50](Community_50.md) (1 shared connections)
 - [Community 57](Community_57.md) (1 shared connections)
@@ -36,7 +37,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 22 (100%)
+- EXTRACTED: 23 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

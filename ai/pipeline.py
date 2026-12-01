@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import math
 import os
+import queue
 import threading
 import time
 from dataclasses import dataclass
@@ -149,23 +150,32 @@ class BiometricPipeline:
             self._input_index = self._tflite.get_input_details()[0]["index"]
             self._output_index = self._tflite.get_output_details()[0]["index"]
 
-        self._landmarker_lock = threading.Lock()
-        options = mp_vision.FaceLandmarkerOptions(
-            base_options=mp_python.BaseOptions(model_asset_path=str(self.landmarker_path)),
-            running_mode=mp_vision.RunningMode.IMAGE,
-            num_faces=2,
-            min_face_detection_confidence=0.5,
-            min_face_presence_confidence=0.5,
-        )
-        self._landmarker = mp_vision.FaceLandmarker.create_from_options(options)
+        pool_size = max(1, int(os.getenv("IRIAEGIS_LANDMARKER_POOL_SIZE", "4")))
+        self.landmarker_pool_size = pool_size
+        self._landmarker_pool: queue.Queue[mp_vision.FaceLandmarker] = queue.Queue(maxsize=pool_size)
+        for _ in range(pool_size):
+            options = mp_vision.FaceLandmarkerOptions(
+                base_options=mp_python.BaseOptions(model_asset_path=str(self.landmarker_path)),
+                running_mode=mp_vision.RunningMode.IMAGE,
+                num_faces=2,
+                min_face_detection_confidence=0.5,
+                min_face_presence_confidence=0.5,
+            )
+            self._landmarker_pool.put(mp_vision.FaceLandmarker.create_from_options(options))
+
+    def detect_all_faces_landmarks(self, image_bgr: np.ndarray) -> list:
+        rgb = np.ascontiguousarray(cv2.cvtColor(image_bgr, cv2.COLOR_BGR2RGB))
+        mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
+        landmarker = self._landmarker_pool.get()
+        try:
+            result = landmarker.detect(mp_image)
+        finally:
+            self._landmarker_pool.put(landmarker)
+        return result.face_landmarks or []
 
     def detect_single_face_with_landmarks(self, image_bgr: np.ndarray) -> tuple[FaceBox, list, np.ndarray]:
         img_h, img_w = image_bgr.shape[:2]
-        rgb = np.ascontiguousarray(cv2.cvtColor(image_bgr, cv2.COLOR_BGR2RGB))
-        mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
-        with self._landmarker_lock:
-            result = self._landmarker.detect(mp_image)
-        faces = result.face_landmarks or []
+        faces = self.detect_all_faces_landmarks(image_bgr)
         if len(faces) == 0:
             raise BiometricError(422, "NO_FACE", "Không phát hiện khuôn mặt trong ảnh. Hãy nhìn thẳng và đủ sáng.")
         if len(faces) > 1:
