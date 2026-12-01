@@ -325,9 +325,9 @@ public class BiometricVerification {
         double similarity = BiometricMath.cosineSimilarity(template.embedding(), probe.embedding());
         double confidence = BiometricMath.calibratedConfidence(similarity, probe.modelVersion());
         if (similarity < profile.matchThreshold()) {
-            long pct = Math.max(0, Math.round(confidence * 100));
             throw new ApiError(422, "FACE_MISMATCH",
-                    "Khuôn mặt không khớp với hồ sơ sinh viên " + student + " (độ tin cậy " + pct + "%).");
+                    "Khuôn mặt chưa khớp với hồ sơ sinh viên " + student
+                            + ". Vui lòng chụp lại trực diện nơi đủ sáng.");
         }
 
         String attStatus = session.isLate(Instant.now()) ? "LATE" : "ON_TIME";
@@ -406,12 +406,10 @@ public class BiometricVerification {
             }
 
             if (duplicateId != null) {
-                long pct = Math.max(0, Math.round(BiometricMath.calibratedConfidence(highest, modelVersion) * 100));
                 String msg = revealOwner
-                        ? "Khuôn mặt này đã trùng với sinh viên " + duplicateName + " ("
-                                + duplicateId + ", độ tin cậy khớp " + pct
-                                + "%). Mỗi người chỉ được đăng ký cho một hồ sơ sinh viên."
-                        : "Khuôn mặt này đã trùng với một hồ sơ sinh viên khác trong hệ thống. Liên hệ giảng viên để xử lý.";
+                        ? "Khuôn mặt này đã được đăng ký cho sinh viên " + duplicateName + " ("
+                                + duplicateId + "). Mỗi người chỉ được gắn với một hồ sơ."
+                        : "Khuôn mặt này đã được đăng ký cho một hồ sơ khác. Liên hệ giảng viên để xử lý.";
                 throw new ApiError(409, "DUPLICATE_FACE", msg);
             }
         });
@@ -516,7 +514,7 @@ public class BiometricVerification {
         if (!probe.isReal()) {
             recordOutcome(sessionId, "LIVENESS_FAILED");
             throw new ApiError(422, "LIVENESS_FAILED",
-                    "Ảnh không đạt kiểm tra chống giả mạo (MiniVision). Vui lòng thực hiện lại phiên xác thực.");
+                    "Không xác nhận được người thật trước camera. Hãy nhìn thẳng vào ống kính, không dùng ảnh qua màn hình.");
         }
         if (!template.modelVersion().equals(probe.modelVersion())) {
             recordOutcome(sessionId, "EMBEDDING_MODEL_MISMATCH");
@@ -529,9 +527,8 @@ public class BiometricVerification {
         double confidence = BiometricMath.calibratedConfidence(similarity, probe.modelVersion());
         if (similarity < profile.matchThreshold()) {
             recordOutcome(sessionId, "FACE_MISMATCH");
-            long pct = Math.max(0, Math.round(confidence * 100));
             throw new ApiError(422, "FACE_MISMATCH",
-                    "Khuôn mặt không khớp với hồ sơ sinh viên đã chọn (độ tin cậy " + pct + "%).");
+                    "Khuôn mặt chưa khớp với hồ sơ sinh viên đã chọn. Kiểm tra lại đúng sinh viên hoặc chụp lại trực diện nơi đủ sáng.");
         }
 
         String probePg = BiometricMath.toPostgresRealArray(probe.embedding());

@@ -485,18 +485,22 @@
 }
 .aegis-ui .ui-notice {
   display: flex;
-  gap: 10px;
+  gap: 12px;
   align-items: flex-start;
-  padding: 14px 16px;
+  padding: 12px 14px;
   border-radius: var(--ui-radius-md);
-  font-size: 13px;
-  color: var(--ui-info);
-  background: var(--ui-info-bg);
+  border: 1px solid color-mix(in srgb, var(--ui-info) 24%, var(--ui-border));
+  border-left: 3px solid var(--ui-info);
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ui-text);
+  background: var(--ui-surface);
   margin-bottom: 16px;
 }
 .aegis-ui .ui-notice > svg {
   flex: none;
-  margin-top: 1px;
+  margin-top: 2px;
+  color: var(--ui-info);
 }
 .aegis-ui .ui-notice > div {
   flex: 1;
@@ -508,20 +512,32 @@
   margin-top: 4px;
 }
 .aegis-ui .ui-notice .ui-icon-button {
-  margin: -10px -12px -10px 0;
-  color: inherit;
+  margin: -8px -10px -8px 0;
+  color: var(--ui-muted);
 }
 .aegis-ui .ui-notice--success {
+  border-color: color-mix(in srgb, var(--ui-success) 26%, var(--ui-border));
+  border-left-color: var(--ui-success);
+  background: color-mix(in srgb, var(--ui-success-bg) 55%, var(--ui-surface));
+}
+.aegis-ui .ui-notice--success > svg {
   color: var(--ui-success);
-  background: var(--ui-success-bg);
 }
 .aegis-ui .ui-notice--warning {
+  border-color: color-mix(in srgb, var(--ui-warning) 28%, var(--ui-border));
+  border-left-color: var(--ui-warning);
+  background: color-mix(in srgb, var(--ui-warning-bg) 60%, var(--ui-surface));
+}
+.aegis-ui .ui-notice--warning > svg {
   color: var(--ui-warning);
-  background: var(--ui-warning-bg);
 }
 .aegis-ui .ui-notice--danger {
+  border-color: color-mix(in srgb, var(--ui-danger) 28%, var(--ui-border));
+  border-left-color: var(--ui-danger);
+  background: color-mix(in srgb, var(--ui-danger-bg) 55%, var(--ui-surface));
+}
+.aegis-ui .ui-notice--danger > svg {
   color: var(--ui-danger);
-  background: var(--ui-danger-bg);
 }
 .aegis-ui .ui-empty {
   text-align: center;
