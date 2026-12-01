@@ -2,7 +2,7 @@
 
 > God node · 47 connections · `src/ui/components.jsx`
 
-**Community:** [Community 36](Community_36.md)
+**Community:** [Community 39](Community_39.md)
 
 ## Connections by Relation
 

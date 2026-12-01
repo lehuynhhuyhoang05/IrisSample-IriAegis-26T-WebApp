@@ -1,42 +1,70 @@
 # Community 22
 
-> 13 nodes
+> 43 nodes
 
 ## Key Concepts
 
-- **pipeline.py** (35 connections) — `ai/pipeline.py`
-- **MiniFASNetV2()** (4 connections) — `ai/models/MiniFASNet.py`
-- **.__init__()** (4 connections) — `ai/pipeline.py`
-- **sha256_file()** (3 connections) — `ai/pipeline.py`
-- **Path** (2 connections)
-- **os** (2 connections)
-- **ai_edge_litert_interpreter** (1 connections)
-- **dataclasses** (1 connections)
-- **mediapipe** (1 connections)
-- **mediapipe_tasks** (1 connections)
-- **mediapipe_tasks_python** (1 connections)
-- **onnxruntime** (1 connections)
-- **threading** (1 connections)
+- **Button()** (84 connections) — `src/ui/components.jsx`
+- **Field()** (60 connections) — `src/ui/components.jsx`
+- **DemoCatalogPage.jsx** (53 connections) — `src/demo/catalog/DemoCatalogPage.jsx`
+- **PageHeader()** (46 connections) — `src/ui/components.jsx`
+- **DataTable()** (37 connections) — `src/ui/components.jsx`
+- **EmptyState()** (34 connections) — `src/ui/components.jsx`
+- **useDemo()** (32 connections) — `src/demo/data/DemoProvider.jsx`
+- **DemoBackupPage.jsx** (32 connections) — `src/demo/settings/DemoBackupPage.jsx`
+- **CourseDetail()** (27 connections) — `src/demo/catalog/DemoCatalogPage.jsx`
+- **DemoCheckinTool.jsx** (27 connections) — `src/demo/attendance/DemoCheckinTool.jsx`
+- **DemoEmailPage()** (26 connections) — `src/demo/reports/DemoEmailPage.jsx`
+- **DemoCatalogPage()** (25 connections) — `src/demo/catalog/DemoCatalogPage.jsx`
+- **DemoAuthPage.jsx** (25 connections) — `src/demo/auth/DemoAuthPage.jsx`
+- **Content()** (23 connections) — `src/demo/DemoPortal.jsx`
+- **DemoBackupPage()** (23 connections) — `src/demo/settings/DemoBackupPage.jsx`
+- **DemoCheckinTool()** (21 connections) — `src/demo/attendance/DemoCheckinTool.jsx`
+- **Confirm()** (20 connections) — `src/demo/components/DemoControls.jsx`
+- **ImportDialog()** (20 connections) — `src/demo/components/DemoControls.jsx`
+- **EntityForm()** (19 connections) — `src/demo/catalog/DemoCatalogPage.jsx`
+- **ErrorNotice()** (19 connections) — `src/demo/components/DemoControls.jsx`
+- **go()** (17 connections) — `src/demo/components/DemoControls.jsx`
+- **DemoSettingsPage.jsx** (17 connections) — `src/demo/settings/DemoSettingsPage.jsx`
+- **DemoAuthPage()** (15 connections) — `src/demo/auth/DemoAuthPage.jsx`
+- **PersonDetail()** (15 connections) — `src/demo/catalog/DemoCatalogPage.jsx`
+- **isSuper()** (15 connections) — `src/demo/data/demo-domain.js`
+- *... and 18 more nodes in this community*
 
 ## Relationships
 
-- [Community 19](Community_19.md) (5 shared connections)
-- [Community 33](Community_33.md) (5 shared connections)
-- [Community 89](Community_89.md) (5 shared connections)
-- [Community 43](Community_43.md) (4 shared connections)
-- [Community 85](Community_85.md) (4 shared connections)
-- [Community 106](Community_106.md) (2 shared connections)
-- [Community 107](Community_107.md) (2 shared connections)
-- [Community 37](Community_37.md) (2 shared connections)
+- [Community 2](Community_2.md) (121 shared connections)
+- [Community 36](Community_36.md) (115 shared connections)
+- [Community 0](Community_0.md) (79 shared connections)
+- [Community 69](Community_69.md) (40 shared connections)
+- [Community 13](Community_13.md) (38 shared connections)
+- [Community 39](Community_39.md) (13 shared connections)
+- [Community 77](Community_77.md) (12 shared connections)
+- [Community 21](Community_21.md) (8 shared connections)
+- [Community 114](Community_114.md) (6 shared connections)
+- [Community 15](Community_15.md) (4 shared connections)
+- [Community 116](Community_116.md) (1 shared connections)
 
 ## Source Files
 
-- `ai/models/MiniFASNet.py`
-- `ai/pipeline.py`
+- `src/demo/DemoPortal.jsx`
+- `src/demo/attendance/DemoCheckinTool.jsx`
+- `src/demo/attendance/DemoHomePage.jsx`
+- `src/demo/auth/DemoAuthPage.jsx`
+- `src/demo/catalog/DemoCatalogPage.jsx`
+- `src/demo/components/DemoControls.jsx`
+- `src/demo/data/DemoProvider.jsx`
+- `src/demo/data/demo-domain.js`
+- `src/demo/reports/DemoEmailPage.jsx`
+- `src/demo/settings/DemoBackupPage.jsx`
+- `src/demo/settings/DemoBiometricsPage.jsx`
+- `src/demo/settings/DemoSettingsPage.jsx`
+- `src/ui/components.jsx`
+- `src/ui/icons.js`
 
 ## Audit Trail
 
-- EXTRACTED: 43 (100%)
+- EXTRACTED: 659 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

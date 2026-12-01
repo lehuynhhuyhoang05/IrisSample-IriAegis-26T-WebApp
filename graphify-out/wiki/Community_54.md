@@ -1,6 +1,6 @@
 # Community 54
 
-> 24 nodes
+> 21 nodes
 
 ## Key Concepts
 
@@ -24,25 +24,22 @@
 - **.emailRecipientsFollowScopeAndReportJobSendsCsvAttachment()** (5 connections) — `backend/src/test/java/vn/iriaegis/EmailReportApiTest.java`
 - **.enrollmentScopesStudentRecordsAndRemovalPreservesOtherCourses()** (5 connections) — `backend/src/test/java/vn/iriaegis/EnrollmentApiTest.java`
 - **.healthIncludesRequestIdAndLoginErrorsFollowContract()** (4 connections) — `backend/src/test/java/vn/iriaegis/AuthApiTest.java`
-- **.parsesBomQuotedCsvAndRejectsInvalidHeadersOrEmptyRows()** (4 connections) — `backend/src/test/java/vn/iriaegis/enrollment/StudentCsvAndPayloadTest.java`
-- **StudentCsvAndPayloadTest** (3 connections) — `backend/src/test/java/vn/iriaegis/enrollment/StudentCsvAndPayloadTest.java`
 - **.assertSubject()** (3 connections) — `backend/src/test/java/vn/iriaegis/AuthApiTest.java`
-- **.encryptsDecryptsAndDetectsTamperedCsvPayload()** (2 connections) — `backend/src/test/java/vn/iriaegis/enrollment/StudentCsvAndPayloadTest.java`
 
 ## Relationships
 
-- [Community 88](Community_88.md) (16 shared connections)
-- [Community 90](Community_90.md) (16 shared connections)
+- [Community 88](Community_88.md) (21 shared connections)
+- [Community 90](Community_90.md) (13 shared connections)
 - [Community 1](Community_1.md) (8 shared connections)
-- [Community 76](Community_76.md) (6 shared connections)
-- [Community 108](Community_108.md) (4 shared connections)
-- [Community 94](Community_94.md) (3 shared connections)
-- [Community 7](Community_7.md) (3 shared connections)
-- [Community 30](Community_30.md) (2 shared connections)
+- [Community 108](Community_108.md) (5 shared connections)
+- [Community 30](Community_30.md) (3 shared connections)
+- [Community 76](Community_76.md) (3 shared connections)
 - [Community 48](Community_48.md) (2 shared connections)
+- [Community 33](Community_33.md) (2 shared connections)
+- [Community 7](Community_7.md) (2 shared connections)
 - [Community 71](Community_71.md) (1 shared connections)
 - [Community 5](Community_5.md) (1 shared connections)
-- [Community 25](Community_25.md) (1 shared connections)
+- [Community 8](Community_8.md) (1 shared connections)
 
 ## Source Files
 
@@ -53,12 +50,11 @@
 - `backend/src/test/java/vn/iriaegis/EmailReportApiTest.java`
 - `backend/src/test/java/vn/iriaegis/EnrollmentApiTest.java`
 - `backend/src/test/java/vn/iriaegis/SubjectApiTest.java`
-- `backend/src/test/java/vn/iriaegis/enrollment/StudentCsvAndPayloadTest.java`
 
 ## Audit Trail
 
-- EXTRACTED: 73 (54%)
-- INFERRED: 62 (46%)
+- EXTRACTED: 68 (52%)
+- INFERRED: 62 (48%)
 - AMBIGUOUS: 0 (0%)
 
 ---

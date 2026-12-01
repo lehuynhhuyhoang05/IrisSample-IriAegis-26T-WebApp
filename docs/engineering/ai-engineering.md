@@ -141,6 +141,6 @@ ALTER TABLE checkin_history
 
 | Sau khi xong | Dòng mô tả kỹ thuật sẵn sàng ghi vào CV |
 |---|---|
-| **Chặng AI-1 + AI-2** | *"Re-architected biometric verification from unaligned 192-D MobileFaceNet to 5-point Umeyama alignment + 512-D ArcFace ONNX with FQA (Laplacian blur + `solvePnP` 3D head pose) and Platt calibration; cut cross-identity cosine collapse (0.69 → [X]) and achieved [Y]% TAR@FAR=1e-3 (EER [A]% → [B]%) on subject-disjoint evaluation."* |
+| **Chặng AI-1 + AI-2** | *"Re-architected biometric verification from unaligned 192-D MobileFaceNet to 5-point Umeyama alignment + 512-D ArcFace ONNX with FQA (Laplacian blur + `solvePnP` 3D head pose) and Platt calibration; eliminated cross-identity collapse (`0.69` → `-0.06` impostor cosine) and improved LFW 6,000-pair verification to `99.20%` TAR@FAR=1e-3 (EER `19.96%` → `0.43%`, N=500 open-set Rank-1 `28.8%` → `99.5%`, Platt ECE `0.197` → `0.006`)."* |
 | **Chặng AI-3** | *"Hardened presentation attack detection by exporting a multi-scale MiniFASNet ONNX ensemble (2.7x + 4.0x, removing PyTorch runtime) and binding browser liveness to single-use server flash-order challenge nonces, lowering ISO/IEC 30107-3 ACER from [A]% to [B]% and container size by [M] MB."* |
 | **Chặng AI-4** | *"Scaled 1:N biometric identification from O(N·d) JVM linear scan to O(log N) PostgreSQL `pgvector` HNSW (P95 [T] ms @ 100K vectors, Recall@10 ≥ 99%) and applied static INT8 ONNX Runtime quantization + concurrent session execution, reducing P95 CPU inference latency by [K]% under 16× concurrent load."* |

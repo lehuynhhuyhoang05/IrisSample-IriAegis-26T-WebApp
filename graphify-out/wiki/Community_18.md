@@ -1,52 +1,55 @@
 # Community 18
 
-> 16 nodes
+> 46 nodes
 
 ## Key Concepts
 
-- **AuthRateLimiter** (15 connections) — `backend/src/main/java/vn/iriaegis/auth/AuthRateLimiter.java`
-- **RecoveryController** (10 connections) — `backend/src/main/java/vn/iriaegis/auth/RecoveryController.java`
-- **PublicCheckinController** (10 connections) — `backend/src/main/java/vn/iriaegis/studentportal/PublicCheckinController.java`
-- **.qrCheckin()** (10 connections) — `backend/src/main/java/vn/iriaegis/studentportal/PublicCheckinController.java`
-- **.check()** (9 connections) — `backend/src/main/java/vn/iriaegis/auth/AuthRateLimiter.java`
-- **.forgot()** (7 connections) — `backend/src/main/java/vn/iriaegis/auth/RecoveryController.java`
-- **.reset()** (7 connections) — `backend/src/main/java/vn/iriaegis/auth/RecoveryController.java`
-- **.sessionInfo()** (6 connections) — `backend/src/main/java/vn/iriaegis/studentportal/PublicCheckinController.java`
-- **.PublicCheckinController()** (5 connections) — `backend/src/main/java/vn/iriaegis/studentportal/PublicCheckinController.java`
-- **ResetRequest** (3 connections) — `backend/src/main/java/vn/iriaegis/auth/RecoveryController.java`
-- **.RecoveryController()** (3 connections) — `backend/src/main/java/vn/iriaegis/auth/RecoveryController.java`
-- **.tryDecodeStudentId()** (3 connections) — `backend/src/main/java/vn/iriaegis/studentportal/StudentAuth.java`
-- **Bucket** (2 connections) — `backend/src/main/java/vn/iriaegis/auth/AuthRateLimiter.java`
-- **ForgotRequest** (2 connections) — `backend/src/main/java/vn/iriaegis/auth/RecoveryController.java`
-- **.toString()** (2 connections) — `backend/src/main/java/vn/iriaegis/auth/RecoveryController.java`
-- **Override** (1 connections)
+- **numpy** (41 connections)
+- **eval_verification.py** (32 connections) — `ai/eval/eval_verification.py`
+- **metrics.py** (21 connections) — `ai/eval/metrics.py`
+- **run_verification_benchmark()** (19 connections) — `ai/eval/eval_verification.py`
+- **test_eval_metrics.py** (16 connections) — `ai/tests/test_eval_metrics.py`
+- **compute_iso_pad_metrics()** (15 connections) — `ai/eval/metrics.py`
+- **compute_verification_summary()** (14 connections) — `ai/eval/metrics.py`
+- **compute_roc_det()** (13 connections) — `ai/eval/metrics.py`
+- **Any** (13 connections)
+- **_as_1d_float()** (12 connections) — `ai/eval/metrics.py`
+- **fit_platt_scaling()** (12 connections) — `ai/eval/metrics.py`
+- **_as_1d_bool()** (11 connections) — `ai/eval/metrics.py`
+- **math** (11 connections)
+- **apply_platt()** (10 connections) — `ai/eval/metrics.py`
+- **evaluate_open_set_identification()** (10 connections) — `ai/eval/metrics.py`
+- **compute_brier()** (9 connections) — `ai/eval/metrics.py`
+- **compute_ece()** (9 connections) — `ai/eval/metrics.py`
+- **bootstrap_metric_ci()** (8 connections) — `ai/eval/metrics.py`
+- **tar_at_far()** (8 connections) — `ai/eval/metrics.py`
+- **reliability_bins()** (7 connections) — `ai/eval/metrics.py`
+- **shift_platt_to_threshold()** (6 connections) — `ai/eval/metrics.py`
+- **test_platt_scaling_converges_and_improves_calibration()** (6 connections) — `ai/tests/test_eval_metrics.py`
+- **ndarray** (6 connections)
+- **_plot_platt_reliability()** (5 connections) — `ai/eval/eval_verification.py`
+- **_score_pairs()** (5 connections) — `ai/eval/eval_verification.py`
+- *... and 21 more nodes in this community*
 
 ## Relationships
 
-- [Community 10](Community_10.md) (14 shared connections)
-- [Community 51](Community_51.md) (5 shared connections)
-- [Community 8](Community_8.md) (4 shared connections)
-- [Community 48](Community_48.md) (4 shared connections)
-- [Community 5](Community_5.md) (4 shared connections)
-- [Community 11](Community_11.md) (3 shared connections)
-- [Community 7](Community_7.md) (3 shared connections)
-- [Community 6](Community_6.md) (2 shared connections)
-- [Community 3](Community_3.md) (2 shared connections)
-- [Community 29](Community_29.md) (2 shared connections)
-- [Community 39](Community_39.md) (2 shared connections)
-- [Community 88](Community_88.md) (1 shared connections)
+- [Community 85](Community_85.md) (16 shared connections)
+- [Community 107](Community_107.md) (14 shared connections)
+- [Community 25](Community_25.md) (10 shared connections)
+- [Community 89](Community_89.md) (8 shared connections)
+- [Community 106](Community_106.md) (7 shared connections)
+- [Community 43](Community_43.md) (3 shared connections)
 
 ## Source Files
 
-- `backend/src/main/java/vn/iriaegis/auth/AuthRateLimiter.java`
-- `backend/src/main/java/vn/iriaegis/auth/RecoveryController.java`
-- `backend/src/main/java/vn/iriaegis/studentportal/PublicCheckinController.java`
-- `backend/src/main/java/vn/iriaegis/studentportal/StudentAuth.java`
+- `ai/eval/eval_verification.py`
+- `ai/eval/metrics.py`
+- `ai/tests/test_eval_metrics.py`
 
 ## Audit Trail
 
-- EXTRACTED: 60 (85%)
-- INFERRED: 11 (15%)
+- EXTRACTED: 209 (100%)
+- INFERRED: 1 (0%)
 - AMBIGUOUS: 0 (0%)
 
 ---

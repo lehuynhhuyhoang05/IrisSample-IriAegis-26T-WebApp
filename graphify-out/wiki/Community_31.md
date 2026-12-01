@@ -1,11 +1,12 @@
 # Community 31
 
-> 19 nodes
+> 20 nodes
 
 ## Key Concepts
 
 - **Liveness nhóm 4 — Chuyển toàn bộ luồng kiểm tra sang Web** (8 connections) — `docs/engineering/LIVENESS.md`
 - **6. Kiểm thử và giới hạn thực tế** (5 connections) — `docs/engineering/LIVENESS.md`
+- **LIVENESS.md** (4 connections) — `docs/engineering/LIVENESS.md`
 - **7. Cập nhật nguồn nhóm 4 ngày 17/11/2026** (4 connections) — `docs/engineering/LIVENESS.md`
 - **3. Đối chiếu source Android → Web** (3 connections) — `docs/engineering/LIVENESS.md`
 - **4. API MiniVision giữ nguyên** (3 connections) — `docs/engineering/LIVENESS.md`
@@ -26,8 +27,9 @@
 
 ## Relationships
 
-- [Community 27](Community_27.md) (1 shared connections)
-- [Community 83](Community_83.md) (1 shared connections)
+- [Community 27](Community_27.md) (2 shared connections)
+- [Community 26](Community_26.md) (1 shared connections)
+- [Community 53](Community_53.md) (1 shared connections)
 
 ## Source Files
 
@@ -35,8 +37,8 @@
 
 ## Audit Trail
 
-- EXTRACTED: 19 (95%)
-- INFERRED: 1 (5%)
+- EXTRACTED: 22 (96%)
+- INFERRED: 1 (4%)
 - AMBIGUOUS: 0 (0%)
 
 ---

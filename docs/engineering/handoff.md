@@ -56,3 +56,15 @@ Khi thay đổi trạng thái, ghi mã issue/PR, nhánh/SHA, file chính, quyế
   - Admin Ref vs SuperAdmin Ref (Hand-Occluded Genuine): Row 0 (`0.5158`) -> Row 1 (`0.6778`) -> Row 2 **`0.6124`** (`97.9%` calibrated)
 - **Kiểm chứng:** `ai/.venv` pytest `14/14` pass; backend `./mvnw.cmd test` trên PostgreSQL `iriaegis_test` (`V1`–`V14`) đạt `27/27` pass (`BiometricMathTest` + `BiometricApiTest` trên 512-D và `ClassroomV2ApiTest` giữ legacy 192-D); frontend `format:check`, `lint`, `audit:api`, `75/75` unit test, `vite build` pass; Docker Compose `5/5` container Healthy (`/liveness-api/health` xác nhận `arcface-w600k-mbf-512d` / `512`); Playwright `test:integration` `4/4` pass (Chromium + WebKit).
 - **Lưu ý vận hành:** Sinh viên đã enroll vector `192-d` cũ cần chụp/upload lại ảnh chân dung một lần để sinh template `512-d` mới (tránh `EMBEDDING_MODEL_MISMATCH`). Chặng AI-2 (Evaluation harness & PR-AUC/DET) là bước tiếp theo.
+
+### Điểm dừng AI-2 (2026-12-01 — Evaluation Harness 2 Track + LFW Benchmark + Platt Fit)
+
+- **Nhánh:** `feat/java-foundation`
+- **Harness & Dataset (`ai/eval/`):**
+  - `dataset.py` (`load_manifest` 7 cột, `split_subject_disjoint` không trùng `person_id`, `load_lfw_official_pairs` cho `pairs.txt` & `pairsDevTrain`/`pairsDevTest`), `metrics.py` (tie-aware ROC/DET, `PR-AUC`, `EER`, `TAR@FAR`, subject/fold-clustered 95% Bootstrap CI, Newton-Raphson Platt Scaling, ECE/Brier, Open-Set 1:N `FNIR@FPIR`, ISO/IEC 30107-3 `APCER/BPCER/ACER`).
+  - Loại trừ dữ liệu nặng khỏi Git/Docker/Graphify qua `.gitignore`, `.graphifyignore`, `.dockerignore` (`ai/eval/data/`, `ai/eval/.cache/`, `ai/models/*.onnx`); tách dependency vẽ biểu đồ vào `ai/requirements-eval.txt`.
+- **Kết quả Track A (LFW 10.064 ảnh, `FTA = 6/10064 = 0.06%`):**
+  - **6.000 cặp 1:1 (`pairs.txt`):** Baseline 192-D Raw `EER = 19.96%`, `TAR@1e-3 = 18.09%`, `10F-Acc = 79.98%` → MobileFaceNet + Umeyama `EER = 0.83%`, `TAR@1e-3 = 98.23%` → OpenCV SFace Apache-2.0 `EER = 0.57%`, `TAR@1e-3 = 99.20%` → **ArcFace `w600k_mbf` 512-D `EER = 0.43%`, `PR-AUC = 0.9995`, `TAR@1e-3 = 99.20%`, `10F-Acc = 99.62 ± 0.22%`, `d' = 6.28`**.
+  - **Calibration (`DevTrain` n=2.194 -> held-out `DevTest` n=1.000):** `calibration.json` cập nhật Platt `a = 27.8417`, `b_deploy = -11.1367` (`tau = 0.40`, `FAR_test = 0.0%`, `TAR_test = 96.4%`), **ECE `0.1974 → 0.0060`**, **Brier `0.0815 → 0.0057`**.
+  - **1:N Open-Set (`N=500` + 500 non-mated):** Baseline Raw `Rank-1 = 28.8%` / `FNIR@1% = 95.6%` → ArcFace 512-D **`Rank-1 = 99.5%` / `FNIR@1% = 1.2%`** (`margin p50 = 0.388`).
+- **Track B (`eval_pad.py`) & Báo cáo:** Hoàn thiện `docs/engineering/eval-report.md` + 5 biểu đồ tại `docs/engineering/figures/`; chạy `--local-sanity` trên mẫu cục bộ (`p50 = 32.06 ms`, `BPCER = 0.0`, FTA `1/3`). Cần thu thêm tập đa chủ thể có `print`/`screen_replay` thực tế trước khi chốt số `APCER/ACER` ở Chặng AI-3.

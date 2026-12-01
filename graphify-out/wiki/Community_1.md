@@ -1,6 +1,6 @@
 # Community 1
 
-> 24 nodes
+> 22 nodes
 
 ## Key Concepts
 
@@ -16,11 +16,9 @@
 - **bytearrayoutputstream** (5 connections)
 - **bufferedimage** (4 connections)
 - **imageio** (4 connections)
-- **BiometricMath.java** (3 connections) — `backend/src/main/java/vn/iriaegis/biometrics/BiometricMath.java`
 - **when** (3 connections)
 - **any** (2 connections)
 - **argumentcaptor** (2 connections)
-- **locale** (2 connections)
 - **mimemessage** (2 connections)
 - **timeout** (2 connections)
 - **verify** (2 connections)
@@ -31,22 +29,21 @@
 
 ## Relationships
 
-- [Community 7](Community_7.md) (13 shared connections)
-- [Community 76](Community_76.md) (8 shared connections)
+- [Community 7](Community_7.md) (17 shared connections)
 - [Community 54](Community_54.md) (8 shared connections)
-- [Community 10](Community_10.md) (6 shared connections)
-- [Community 88](Community_88.md) (5 shared connections)
+- [Community 88](Community_88.md) (6 shared connections)
+- [Community 76](Community_76.md) (5 shared connections)
+- [Community 105](Community_105.md) (4 shared connections)
+- [Community 94](Community_94.md) (3 shared connections)
 - [Community 5](Community_5.md) (3 shared connections)
 - [Community 90](Community_90.md) (3 shared connections)
-- [Community 105](Community_105.md) (2 shared connections)
-- [Community 94](Community_94.md) (2 shared connections)
 - [Community 8](Community_8.md) (2 shared connections)
 - [Community 108](Community_108.md) (2 shared connections)
 - [Community 29](Community_29.md) (1 shared connections)
+- [Community 30](Community_30.md) (1 shared connections)
 
 ## Source Files
 
-- `backend/src/main/java/vn/iriaegis/biometrics/BiometricMath.java`
 - `backend/src/main/java/vn/iriaegis/enrollment/PhotoNormalizer.java`
 - `backend/src/test/java/vn/iriaegis/AuthApiTest.java`
 - `backend/src/test/java/vn/iriaegis/BiometricApiTest.java`
@@ -57,7 +54,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 99 (100%)
+- EXTRACTED: 96 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

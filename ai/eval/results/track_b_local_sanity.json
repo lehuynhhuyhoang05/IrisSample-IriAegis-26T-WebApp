@@ -1,0 +1,36 @@
+{
+  "pad_model": "2.7_80x80_MiniFASNetV2.pth",
+  "n_samples_total": 3,
+  "n_samples_valid": 2,
+  "fta_count": 1,
+  "fta_rate": 0.333333,
+  "counts_by_device": {
+    "webcam_ref": 2,
+    "webcam_live": 1
+  },
+  "fta_by_device": {
+    "webcam_live": 1
+  },
+  "latency_ms": {
+    "p50": 32.06,
+    "p95": 36.72,
+    "mean": 32.06
+  },
+  "fta_samples": [
+    {
+      "path": "face-capture-latest.jpg",
+      "device": "webcam_live",
+      "reason": "NO_FACE"
+    }
+  ],
+  "iso_30107_3": null,
+  "bonafide_only_summary": {
+    "n_bonafide_valid": 2,
+    "threshold": 0.108,
+    "bpcer": 0.0,
+    "real_score_min": 0.1572,
+    "real_score_mean": 0.2513,
+    "real_score_max": 0.3455,
+    "note": "Bonafide-only sanity pass: collect attack samples (print / screen_replay) via track_b_manifest schema to compute APCER and ACER."
+  }
+}

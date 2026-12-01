@@ -2,7 +2,7 @@
 
 > God node · 73 connections · `backend/src/main/java/vn/iriaegis/web/ApiError.java`
 
-**Community:** [Community 3](Community_3.md)
+**Community:** [Community 105](Community_105.md)
 
 ## Connections by Relation
 

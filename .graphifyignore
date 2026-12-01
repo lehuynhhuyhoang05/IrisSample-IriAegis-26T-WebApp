@@ -5,6 +5,8 @@ ai/.venv/
 ai/models/*.pth
 ai/models/*.tflite
 ai/models/*.onnx
+ai/eval/data/
+ai/eval/.cache/
 public/models/
 backups/
 test-results/

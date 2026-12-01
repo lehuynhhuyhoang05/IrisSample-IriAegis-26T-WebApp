@@ -1,30 +1,34 @@
 # Community 111
 
-> 4 nodes
+> 8 nodes
 
 ## Key Concepts
 
-- **ClassSessionController** (10 connections) — `backend/src/main/java/vn/iriaegis/attendance/ClassSessionController.java`
-- **.open()** (8 connections) — `backend/src/main/java/vn/iriaegis/attendance/ClassSessionController.java`
-- **.ClassSessionController()** (3 connections) — `backend/src/main/java/vn/iriaegis/attendance/ClassSessionController.java`
-- **OpenRequest** (2 connections) — `backend/src/main/java/vn/iriaegis/attendance/ClassSessionController.java`
+- **liveness-support.test.js** (10 connections) — `tests/unit/liveness-support.test.js`
+- **support-report.js** (9 connections) — `src/liveness/support-report.js`
+- **flashSupportReport()** (4 connections) — `src/liveness/support-report.js`
+- **copy()** (3 connections) — `src/liveness/support-report.js`
+- **downloadFlashSupport()** (3 connections) — `src/liveness/support-report.js`
+- **getCapabilities()** (1 connections) — `tests/unit/liveness-support.test.js`
+- **getSettings()** (1 connections) — `tests/unit/liveness-support.test.js`
+- **history** (1 connections) — `src/liveness/support-report.js`
 
 ## Relationships
 
-- [Community 10](Community_10.md) (4 shared connections)
-- [Community 48](Community_48.md) (4 shared connections)
-- [Community 6](Community_6.md) (4 shared connections)
-- [Community 11](Community_11.md) (2 shared connections)
-- [Community 77](Community_77.md) (1 shared connections)
+- [Community 42](Community_42.md) (6 shared connections)
+- [Community 53](Community_53.md) (2 shared connections)
+- [Community 40](Community_40.md) (2 shared connections)
+- [Community 32](Community_32.md) (2 shared connections)
 
 ## Source Files
 
-- `backend/src/main/java/vn/iriaegis/attendance/ClassSessionController.java`
+- `src/liveness/support-report.js`
+- `tests/unit/liveness-support.test.js`
 
 ## Audit Trail
 
-- EXTRACTED: 17 (89%)
-- INFERRED: 2 (11%)
+- EXTRACTED: 22 (100%)
+- INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 
 ---
