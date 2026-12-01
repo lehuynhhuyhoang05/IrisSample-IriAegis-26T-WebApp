@@ -703,11 +703,25 @@
   .portal-layout .attendance-session-col .classroom-session-controls .ui-field {
     width: 100%;
   }
-  .portal-layout .attendance-session-col .ui-actions {
+  .portal-layout
+    .attendance-session-col
+    .classroom-session-bar
+    > .classroom-session-live
+    > .ui-actions {
     flex-direction: column;
     align-items: stretch;
   }
-  .portal-layout .attendance-session-col .ui-button {
+  .portal-layout
+    .attendance-session-col
+    .classroom-session-bar
+    > .classroom-session-idle
+    .ui-button,
+  .portal-layout
+    .attendance-session-col
+    .classroom-session-bar
+    > .classroom-session-live
+    > .ui-actions
+    > .ui-button {
     width: 100%;
   }
 }
@@ -1134,23 +1148,115 @@
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 .kiosk-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+@media (min-width: 768px) {
+  .kiosk-body {
+    grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+  }
+}
+.kiosk-status-col {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  min-width: 0;
+}
+.kiosk-session-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--ui-border);
+  background: var(--ui-canvas);
+  font-size: 13.5px;
+  color: var(--ui-text);
 }
 .kiosk-result-card {
   padding: 14px 16px;
-  border-radius: 12px;
-  border: 1px solid #86efac;
-  background: #f0fdf4;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--ui-success) 32%, var(--ui-border));
+  background: var(--ui-surface);
+  box-shadow: 0 1px 2px rgba(20, 42, 46, 0.04);
 }
 .kiosk-result-card.is-repeat {
-  border-color: #fde68a;
-  background: #fffbeb;
+  border-color: color-mix(in srgb, var(--ui-warning) 35%, var(--ui-border));
+}
+.kiosk-result-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.kiosk-result-time {
+  font-size: 12.5px;
+  color: var(--ui-muted);
 }
 .kiosk-result-card h3 {
-  margin: 6px 0 4px;
+  margin: 8px 0 4px;
   font-size: 18px;
+  color: var(--ui-text);
+}
+.kiosk-result-meta {
+  font-size: 13.5px;
+  color: var(--ui-muted);
+}
+.kiosk-guide-card {
+  padding: 14px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--ui-border);
+  background: var(--ui-surface);
+}
+.kiosk-guide-card h3 {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: var(--ui-text);
+}
+.kiosk-guide-card ol {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13.5px;
+  color: var(--ui-muted);
+}
+.kiosk-recent {
+  border-top: 1px solid var(--ui-border);
+  padding-top: 12px;
+}
+.kiosk-recent h4 {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ui-muted);
+  margin-bottom: 8px;
+}
+.kiosk-recent ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.kiosk-recent li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  padding: 6px 0;
+  border-bottom: 1px solid #edf3f2;
+}
+.kiosk-recent-meta {
+  color: var(--ui-muted);
+  white-space: nowrap;
 }
 .qr-projector {
   display: grid;

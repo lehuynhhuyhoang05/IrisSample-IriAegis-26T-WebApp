@@ -182,6 +182,7 @@ function KioskDialog({ course, session, onClose, onRecorded }) {
   const { api } = useServer()
   const task = useTask()
   const [lastResult, setLastResult] = useState(null)
+  const [recentScans, setRecentScans] = useState([])
   const [cameraKey, setCameraKey] = useState(0)
 
   async function handleCapture(imageDataUrl, evidence) {
@@ -199,6 +200,18 @@ function KioskDialog({ course, session, onClose, onRecorded }) {
         signal,
       })
       setLastResult(result)
+      setRecentScans(prev => {
+        const entry = {
+          id: `${result.student_id}-${Date.now()}`,
+          studentId: result.student_id,
+          fullName: result.full_name,
+          time: result.checkin?.checkin_time || '—',
+          already: Boolean(result.already_checked_in),
+          late: result.attendance_status === 'LATE',
+          confidence: Math.round((result.face_confidence ?? result.face_similarity ?? 0) * 100),
+        }
+        return [entry, ...prev.filter(item => item.studentId !== result.student_id)].slice(0, 5)
+      })
       onRecorded?.()
       setTimeout(() => {
         setCameraKey(k => k + 1)
@@ -210,7 +223,8 @@ function KioskDialog({ course, session, onClose, onRecorded }) {
     <Dialog
       open
       className="dialog-wide"
-      title={`Kiosk nhận diện tự động 1:N · ${session.subject_name || course}`}
+      title="Kiosk điểm danh tự động (1:N)"
+      description={session.subject_name ? `${course} · ${session.subject_name}` : course}
       onClose={() => {
         if (!task.busy) onClose()
       }}
@@ -221,42 +235,87 @@ function KioskDialog({ course, session, onClose, onRecorded }) {
       }
     >
       <div className="kiosk-body">
-        <p className="ui-hint">
-          Sinh viên bước tới trước camera và xác thực — hệ thống tự nhận diện trong danh sách lớp{' '}
-          <strong>{course}</strong> mà không cần chọn tên.
-        </p>
-        <RequestError error={task.error} />
-        {lastResult && (
-          <div
-            role="status"
-            className={
-              'kiosk-result-card ' + (lastResult.already_checked_in ? 'is-repeat' : 'is-success')
-            }
-          >
-            <Badge tone={lastResult.already_checked_in ? 'warning' : 'success'}>
-              {lastResult.already_checked_in
-                ? 'Đã điểm danh trước đó'
-                : lastResult.attendance_status === 'LATE'
-                  ? 'Đã điểm danh · Đi muộn'
-                  : 'Đã điểm danh · Đúng giờ'}
-            </Badge>
-            <h3>{lastResult.full_name}</h3>
-            <p>
-              MSSV: <strong>{lastResult.student_id}</strong> · Khớp khuôn mặt{' '}
-              <strong>
-                {Math.round((lastResult.face_confidence ?? lastResult.face_similarity ?? 0) * 100)}%
-              </strong>{' '}
-              · Lúc <strong>{lastResult.checkin?.checkin_time || '—'}</strong>
-            </p>
+        <div className="kiosk-camera-col">
+          <div className="kiosk-camera-wrap">
+            <CameraCapture
+              key={cameraKey}
+              embedded
+              livenessRequired
+              onCapture={(image, evidence) => handleCapture(image, evidence)}
+            />
           </div>
-        )}
-        <div className="kiosk-camera-wrap">
-          <CameraCapture
-            key={cameraKey}
-            embedded
-            livenessRequired
-            onCapture={(image, evidence) => handleCapture(image, evidence)}
-          />
+        </div>
+        <div className="kiosk-status-col">
+          <div className="kiosk-session-strip">
+            <Badge tone={session.is_late_now ? 'warning' : 'success'}>
+              {session.is_late_now ? 'Đang mở · Tính đi muộn' : 'Đang mở · Đúng giờ'}
+            </Badge>
+            <span>
+              <strong>
+                {session.present_count}/{session.total_enrolled}
+              </strong>{' '}
+              sinh viên có mặt
+            </span>
+          </div>
+
+          <RequestError error={task.error} />
+
+          {lastResult ? (
+            <div
+              role="status"
+              className={
+                'kiosk-result-card ' + (lastResult.already_checked_in ? 'is-repeat' : 'is-success')
+              }
+            >
+              <div className="kiosk-result-head">
+                <Badge tone={lastResult.already_checked_in ? 'warning' : 'success'}>
+                  {lastResult.already_checked_in
+                    ? 'Đã điểm danh trước đó'
+                    : lastResult.attendance_status === 'LATE'
+                      ? 'Điểm danh · Đi muộn'
+                      : 'Điểm danh · Đúng giờ'}
+                </Badge>
+                <span className="kiosk-result-time">{lastResult.checkin?.checkin_time || '—'}</span>
+              </div>
+              <h3>{lastResult.full_name}</h3>
+              <p className="kiosk-result-meta">
+                MSSV <strong>{lastResult.student_id}</strong> · Độ tin cậy{' '}
+                <strong>
+                  {Math.round(
+                    (lastResult.face_confidence ?? lastResult.face_similarity ?? 0) * 100
+                  )}
+                  %
+                </strong>
+              </p>
+            </div>
+          ) : (
+            <div className="kiosk-guide-card">
+              <h3>Sẵn sàng nhận diện</h3>
+              <ol>
+                <li>Đứng trực diện trước camera trong vòng 1–2 giây.</li>
+                <li>Thực hiện chớp mắt và quay đầu nhẹ theo hướng dẫn.</li>
+                <li>Hệ thống tự tìm đúng sinh viên trong lớp không cần nhập MSSV.</li>
+              </ol>
+            </div>
+          )}
+
+          {recentScans.length > 0 && (
+            <div className="kiosk-recent">
+              <h4>Vừa quét trong phiên này</h4>
+              <ul>
+                {recentScans.map(scan => (
+                  <li key={scan.id}>
+                    <span>
+                      <strong>{scan.fullName}</strong> ({scan.studentId})
+                    </span>
+                    <span className="kiosk-recent-meta">
+                      {scan.confidence}% · {scan.time}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
       </div>
     </Dialog>

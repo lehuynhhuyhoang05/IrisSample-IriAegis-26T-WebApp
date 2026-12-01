@@ -485,56 +485,50 @@
 }
 .aegis-ui .ui-notice {
   display: flex;
-  gap: 12px;
+  gap: 10px;
   align-items: flex-start;
-  padding: 12px 14px;
-  border-radius: var(--ui-radius-md);
-  border: 1px solid color-mix(in srgb, var(--ui-info) 24%, var(--ui-border));
-  border-left: 3px solid var(--ui-info);
+  padding: 11px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--ui-border);
   font-size: 13.5px;
-  line-height: 1.5;
+  line-height: 1.45;
   color: var(--ui-text);
   background: var(--ui-surface);
+  box-shadow: 0 1px 2px rgba(20, 42, 46, 0.04);
   margin-bottom: 16px;
 }
 .aegis-ui .ui-notice > svg {
   flex: none;
+  width: 18px;
+  height: 18px;
   margin-top: 2px;
   color: var(--ui-info);
 }
 .aegis-ui .ui-notice > div {
   flex: 1;
+  min-width: 0;
 }
 .aegis-ui .ui-notice strong {
-  font-weight: 650;
+  font-weight: 600;
 }
 .aegis-ui .ui-notice strong + p {
-  margin-top: 4px;
+  margin-top: 3px;
 }
 .aegis-ui .ui-notice .ui-icon-button {
-  margin: -8px -10px -8px 0;
+  margin: -7px -9px -7px 0;
   color: var(--ui-muted);
-}
-.aegis-ui .ui-notice--success {
-  border-color: color-mix(in srgb, var(--ui-success) 26%, var(--ui-border));
-  border-left-color: var(--ui-success);
-  background: color-mix(in srgb, var(--ui-success-bg) 55%, var(--ui-surface));
 }
 .aegis-ui .ui-notice--success > svg {
   color: var(--ui-success);
 }
 .aegis-ui .ui-notice--warning {
   border-color: color-mix(in srgb, var(--ui-warning) 28%, var(--ui-border));
-  border-left-color: var(--ui-warning);
-  background: color-mix(in srgb, var(--ui-warning-bg) 60%, var(--ui-surface));
 }
 .aegis-ui .ui-notice--warning > svg {
   color: var(--ui-warning);
 }
 .aegis-ui .ui-notice--danger {
-  border-color: color-mix(in srgb, var(--ui-danger) 28%, var(--ui-border));
-  border-left-color: var(--ui-danger);
-  background: color-mix(in srgb, var(--ui-danger-bg) 55%, var(--ui-surface));
+  border-color: color-mix(in srgb, var(--ui-danger) 30%, var(--ui-border));
 }
 .aegis-ui .ui-notice--danger > svg {
   color: var(--ui-danger);
@@ -598,8 +592,11 @@
 }
 .aegis-ui .ui-dialog-heading > div {
   flex: 1;
+  min-width: 0;
 }
 .aegis-ui .ui-dialog-heading .ui-icon-button {
+  flex: none;
+  width: 40px;
   margin: -8px -10px 0 0;
 }
 .aegis-ui .ui-dialog h2 {

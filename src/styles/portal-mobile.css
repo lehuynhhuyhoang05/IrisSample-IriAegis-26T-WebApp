@@ -710,6 +710,13 @@
   .portal-layout .ui-dialog {
     width: min(560px, calc(100% - 48px));
   }
+  .portal-layout .ui-dialog.dialog-wide {
+    width: min(880px, calc(100vw - 48px));
+    max-width: min(880px, calc(100vw - 48px));
+  }
+  .portal-layout .ui-dialog-footer .ui-button {
+    flex: 0 0 auto;
+  }
   .portal-layout .portal-session-row {
     grid-template-columns: 64px minmax(0, 1fr) auto;
     gap: 24px;
