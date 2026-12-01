@@ -228,11 +228,6 @@ function KioskDialog({ course, session, onClose, onRecorded }) {
       onClose={() => {
         if (!task.busy) onClose()
       }}
-      footer={
-        <Button variant="secondary" disabled={task.busy} onClick={onClose}>
-          Đóng Kiosk
-        </Button>
-      }
     >
       <div className="kiosk-body">
         <div className="kiosk-camera-col">
@@ -346,22 +341,24 @@ function QrProjectorDialog({ session, onClose }) {
     <Dialog
       open
       className="dialog-wide"
-      title={`Mã QR điểm danh · ${session.subject_name || session.subject_id}`}
+      title="Mã QR điểm danh"
+      description={
+        session.subject_name
+          ? `${session.subject_id} · ${session.subject_name}`
+          : session.subject_id
+      }
       onClose={onClose}
       footer={
-        <>
-          <Button
-            variant="secondary"
-            onClick={() => {
-              navigator.clipboard?.writeText(checkinUrl).catch(() => {})
-              setCopied(true)
-              setTimeout(() => setCopied(false), 2000)
-            }}
-          >
-            {copied ? 'Đã sao chép liên kết' : 'Sao chép link check-in'}
-          </Button>
-          <Button onClick={onClose}>Đóng màn chiếu</Button>
-        </>
+        <Button
+          variant="secondary"
+          onClick={() => {
+            navigator.clipboard?.writeText(checkinUrl).catch(() => {})
+            setCopied(true)
+            setTimeout(() => setCopied(false), 2000)
+          }}
+        >
+          {copied ? 'Đã sao chép liên kết' : 'Sao chép link check-in'}
+        </Button>
       }
     >
       <div className="qr-projector">

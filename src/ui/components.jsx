@@ -207,7 +207,9 @@ export function Dialog({
     const returnTarget = document.activeElement
     if (open && !dialog.open) {
       dialog.showModal()
-      dialog.querySelector('[data-ui-autofocus]')?.focus()
+      const auto = dialog.querySelector('[data-ui-autofocus]')
+      if (auto) auto.focus()
+      else dialog.focus({ preventScroll: true })
     }
     if (!open && dialog.open) dialog.close()
     if (!open) return
@@ -237,7 +239,8 @@ export function Dialog({
       if (
         returnTarget?.isConnected &&
         returnTarget !== document.body &&
-        !dialog.contains(returnTarget)
+        !dialog.contains(returnTarget) &&
+        window.matchMedia?.('(hover: hover)').matches
       )
         returnTarget.focus({ preventScroll: true })
     }
@@ -262,6 +265,7 @@ export function Dialog({
   return (
     <dialog
       ref={ref}
+      tabIndex={-1}
       className={`ui-dialog ${className}`}
       aria-labelledby={`${id}-title`}
       aria-describedby={description ? `${id}-description` : undefined}

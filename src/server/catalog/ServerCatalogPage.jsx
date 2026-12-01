@@ -109,7 +109,7 @@ export function ServerCatalogPage({ entity, params }) {
               aria-pressed={faceFilter === 'missing'}
               onClick={() => setFaceFilter('missing')}
             >
-              Chưa có mặt
+              Chưa có khuôn mặt
               {resource.data?.items
                 ? ` (${resource.data.items.filter(r => r.has_face_template === false).length})`
                 : ''}
@@ -120,7 +120,7 @@ export function ServerCatalogPage({ entity, params }) {
               aria-pressed={faceFilter === 'enrolled'}
               onClick={() => setFaceFilter('enrolled')}
             >
-              Đã có mặt
+              Đã có khuôn mặt
               {resource.data?.items
                 ? ` (${resource.data.items.filter(r => r.has_face_template === true).length})`
                 : ''}

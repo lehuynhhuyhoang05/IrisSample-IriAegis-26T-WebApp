@@ -580,6 +580,9 @@
   color: var(--ui-text);
   overflow: auto;
 }
+.aegis-ui .ui-dialog:focus {
+  outline: none;
+}
 .aegis-ui .ui-dialog::backdrop {
   background: #15282580;
 }

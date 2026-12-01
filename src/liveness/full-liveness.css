@@ -28,6 +28,16 @@
   .portal-layout .camera-step .embedded-camera.full-liveness .viewport {
     width: min(100%, clamp(160px, calc((100svh - 400px) * 0.625), 360px));
   }
+  .portal-layout .kiosk-camera-wrap .embedded-camera.full-liveness .viewport {
+    width: min(100%, clamp(150px, calc((100svh - 395px) * 0.625), 230px));
+  }
+  .portal-layout .kiosk-camera-wrap .full-liveness-consent {
+    margin-bottom: 10px;
+    min-height: 36px;
+  }
+  .portal-layout .kiosk-camera-wrap .full-liveness .camera-card > .btn {
+    margin-top: 8px;
+  }
 }
 .full-liveness .liveness-contour {
   inset: 0;

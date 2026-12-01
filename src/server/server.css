@@ -255,7 +255,6 @@
   font-weight: 600;
 }
 .portal-layout .session-context {
-  border-left: 3px solid var(--ui-brand-mid);
   border-radius: 10px;
 }
 .portal-layout .server-course-rows {
@@ -1057,8 +1056,11 @@
   box-shadow: 0 1px 3px rgba(18, 33, 32, 0.08);
 }
 
-.aegis-ui .ui-dialog.dialog-wide {
-  max-width: min(860px, calc(100vw - 32px));
+@media (min-width: 768px) {
+  .aegis-ui .ui-dialog.dialog-wide {
+    width: min(880px, calc(100vw - 48px));
+    max-width: min(880px, calc(100vw - 48px));
+  }
 }
 
 .portal-layout .attendance-method-card {
@@ -1101,7 +1103,6 @@
   padding: 18px 20px;
   border-radius: 10px;
   border: 1px solid var(--ui-border);
-  border-top: 3px solid var(--ui-brand-mid);
   background: var(--ui-surface);
 }
 .classroom-session-intro strong {
@@ -1156,6 +1157,27 @@
 @media (min-width: 768px) {
   .kiosk-body {
     grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+  }
+}
+@media (max-width: 767px) {
+  .kiosk-body {
+    gap: 12px;
+  }
+  .kiosk-guide-card {
+    display: none;
+  }
+  .qr-projector {
+    gap: 14px;
+  }
+  .qr-projector-code img {
+    width: 200px;
+    height: 200px;
+  }
+  .qr-pin-box {
+    padding: 8px 18px;
+  }
+  .qr-pin-box strong {
+    font-size: 26px;
   }
 }
 .kiosk-status-col {
