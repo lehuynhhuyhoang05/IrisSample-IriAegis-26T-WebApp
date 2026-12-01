@@ -167,7 +167,9 @@ export default function PublicCheckinPage({ path }) {
             <p>
               MSSV: <strong>{receipt.student_id}</strong> · Lúc{' '}
               <strong>{receipt.checkin?.checkin_time || '—'}</strong> · Khớp khuôn mặt{' '}
-              <strong>{Math.round((receipt.face_similarity || 0) * 100)}%</strong>
+              <strong>
+                {Math.round((receipt.face_confidence ?? receipt.face_similarity ?? 0) * 100)}%
+              </strong>
             </p>
             <div className="ui-actions">
               <a className="student-link-btn" href="#/student">

@@ -2,7 +2,7 @@
 
 > God node · 50 connections · `package.json`
 
-**Community:** [Community 0](Community_0.md)
+**Community:** [Community 36](Community_36.md)
 
 ## Connections by Relation
 

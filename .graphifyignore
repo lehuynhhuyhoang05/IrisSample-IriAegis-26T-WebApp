@@ -4,6 +4,7 @@ backend/target/
 ai/.venv/
 ai/models/*.pth
 ai/models/*.tflite
+ai/models/*.onnx
 public/models/
 backups/
 test-results/

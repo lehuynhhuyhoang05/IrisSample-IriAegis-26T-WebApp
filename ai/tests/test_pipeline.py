@@ -9,7 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from ai.main import app, pipeline
-from ai.pipeline import EMBEDDING_DIM, MODEL_VERSION, BiometricError, FaceBox, cosine_similarity, liveness_crop_bounds
+from ai.pipeline import EMBEDDING_DIM, MODEL_VERSION, FaceBox, cosine_similarity, liveness_crop_bounds
 
 client = TestClient(app)
 
@@ -27,6 +27,7 @@ def test_health_exposes_models_and_hashes() -> None:
     assert body["status"] == "online"
     assert body["model_version"] == MODEL_VERSION
     assert body["embedding_dim"] == EMBEDDING_DIM
+    assert body["embed_backend"] == "arcface-onnx"
     assert len(body["hashes"]["pad_sha256"]) == 64
     assert len(body["hashes"]["embed_sha256"]) == 64
     assert len(body["hashes"]["landmarker_sha256"]) == 64
@@ -42,7 +43,7 @@ def test_liveness_crop_bounds_clamps_within_image() -> None:
 
 def test_embedding_extraction_unit_norm_and_thread_safety() -> None:
     rng = np.random.default_rng(42)
-    crop_a = rng.integers(40, 210, size=(160, 160, 3), dtype=np.uint8)
+    crop_a = rng.integers(40, 210, size=(112, 112, 3), dtype=np.uint8)
     crop_b = np.flip(crop_a, axis=0).copy()
 
     emb_a1 = pipeline.extract_embedding_crop(crop_a)
@@ -82,7 +83,7 @@ def test_embed_and_verify_reject_blank_or_corrupt_images() -> None:
     assert res_corrupt.json()["error"]["code"] == "INVALID_IMAGE"
 
 
-def test_real_face_fixture_end_to_end_if_available() -> None:
+def test_real_face_fixture_end_to_end_and_fqa_blur_guard() -> None:
     admin_ref = Path(r"D:\Study\Project_HKDN\IrisSample-IriAegis-26T\debug-admin-ref.jpg")
     other_ref = Path(r"D:\Study\Project_HKDN\IrisSample-IriAegis-26T\debug-superadmin-ref.jpg")
     if not admin_ref.exists():
@@ -91,8 +92,10 @@ def test_real_face_fixture_end_to_end_if_available() -> None:
     raw = admin_ref.read_bytes()
     res_embed = client.post("/api/v1/embed", files={"file": ("face.jpg", raw, "image/jpeg")})
     assert res_embed.status_code == 200
-    emb = res_embed.json()["embedding"]
+    body_embed = res_embed.json()
+    emb = body_embed["embedding"]
     assert len(emb) == EMBEDDING_DIM
+    assert body_embed["quality"]["quality_score"] > 0.0
 
     res_verify = client.post("/api/v1/verify-liveness-and-embed", files={"file": ("face.jpg", raw, "image/jpeg")})
     assert res_verify.status_code == 200
@@ -101,11 +104,26 @@ def test_real_face_fixture_end_to_end_if_available() -> None:
     assert "is_real" in verified["liveness"]
 
     if other_ref.exists():
+        # Both debug-admin-ref and debug-superadmin-ref are photos of the same person (one hand-occluded).
+        # With Umeyama 5-pt alignment + ArcFace 512-D, same-person occlusion still matches cleanly (> 0.40).
         res_other = client.post("/api/v1/embed", files={"file": ("other.jpg", other_ref.read_bytes(), "image/jpeg")})
         assert res_other.status_code == 200
-        assert cosine_similarity(emb, res_other.json()["embedding"]) < 0.75
+        assert cosine_similarity(emb, res_other.json()["embedding"]) > 0.40
+
+    distinct_ref = Path(
+        r"C:\Users\LOQ\.gemini\antigravity\brain\d3e66ef3-88f4-4f57-af3c-e85e98e72dad\.user_uploaded\media_1795862017350_43f6decb.jpg"
+    )
+    if distinct_ref.exists():
+        res_distinct = client.post("/api/v1/embed", files={"file": ("distinct.jpg", distinct_ref.read_bytes(), "image/jpeg")})
+        assert res_distinct.status_code == 200
+        assert cosine_similarity(emb, res_distinct.json()["embedding"]) < 0.25
 
     img = cv2.imdecode(np.frombuffer(raw, dtype=np.uint8), cv2.IMREAD_COLOR)
+    blurred = cv2.GaussianBlur(img, (31, 31), 10)
+    res_blur = client.post("/api/v1/embed", files={"file": ("blur.png", _encode_png(blurred), "image/png")})
+    assert res_blur.status_code == 422
+    assert res_blur.json()["error"]["code"] == "FACE_BLURRY"
+
     two_faces = np.hstack([img, img])
     res_multi = client.post("/api/v1/embed", files={"file": ("two.png", _encode_png(two_faces), "image/png")})
     assert res_multi.status_code == 422

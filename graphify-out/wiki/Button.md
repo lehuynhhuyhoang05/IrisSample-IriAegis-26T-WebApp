@@ -1,8 +1,8 @@
 # Button()
 
-> God node · 93 connections · `src/ui/components.jsx`
+> God node · 84 connections · `src/ui/components.jsx`
 
-**Community:** [Community 13](Community_13.md)
+**Community:** [Community 0](Community_0.md)
 
 ## Connections by Relation
 
@@ -10,7 +10,6 @@
 - DemoAttendancePage() `EXTRACTED`
 - CourseDetail() `EXTRACTED`
 - DemoReportsPage() `EXTRACTED`
-- ServerAttendancePage() `EXTRACTED`
 - DemoEmailPage() `EXTRACTED`
 - ServerReportsPage() `EXTRACTED`
 - DemoCatalogPage() `EXTRACTED`
@@ -27,7 +26,8 @@
 - SubjectStudents() `EXTRACTED`
 - ServerEntityForm() `EXTRACTED`
 - StudentPhotoDialog() `EXTRACTED`
-- *…and 37 more `calls` connection(s) not listed (lowest-degree first to go)*
+- CsvImportDialog() `EXTRACTED`
+- *…and 31 more `calls` connection(s) not listed (lowest-degree first to go)*
 
 ### contains
 - components.jsx `EXTRACTED`
@@ -37,7 +37,6 @@
 - DemoPortal.jsx `EXTRACTED`
 - ServerPortal.jsx `EXTRACTED`
 - DemoControls.jsx `EXTRACTED`
-- ServerAttendancePage.jsx `EXTRACTED`
 - DemoAttendancePage.jsx `EXTRACTED`
 - ServerReportsPage.jsx `EXTRACTED`
 - DemoReportsPage.jsx `EXTRACTED`
@@ -50,10 +49,11 @@
 - DemoCheckinTool.jsx `EXTRACTED`
 - DemoAuthPage.jsx `EXTRACTED`
 - ServerEntityForm.jsx `EXTRACTED`
-- ClassroomSessionPanel.jsx `EXTRACTED`
 - StudentsExample.jsx `EXTRACTED`
 - CsvImportDialog.jsx `EXTRACTED`
-- *…and 14 more `imports` connection(s) not listed (lowest-degree first to go)*
+- StudentPortal.jsx `EXTRACTED`
+- ServerAuthPage.jsx `EXTRACTED`
+- *…and 11 more `imports` connection(s) not listed (lowest-degree first to go)*
 
 ### re_exports
 - index.js `EXTRACTED`

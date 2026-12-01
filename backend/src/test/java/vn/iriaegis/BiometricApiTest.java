@@ -47,8 +47,8 @@ class BiometricApiTest extends AbstractApiTest {
             send("POST", "/attendance/verify-session",
                     Map.of("student_id", student, "subject_id", "WEB301", "checkin_date", "2026-11-27"), teacher, 422);
 
-            // Upload portrait -> enrolls 192-d face template
-            when(ai.embed(any(), any())).thenReturn(new AiClient.EmbedResult("mobilefacenet-192d-v1", enrolledVec));
+            // Upload portrait -> enrolls 512-d face template
+            when(ai.embed(any(), any())).thenReturn(new AiClient.EmbedResult("arcface-w600k-mbf-512d", enrolledVec));
             var uploaded = upload("/students/" + student + "/photo", "image/png", pngBytes, teacher);
             assertThat(uploaded.statusCode()).isEqualTo(200);
             assertThat(json.readTree(uploaded.body()).get("face_enrolled").asBoolean()).isTrue();
@@ -63,7 +63,7 @@ class BiometricApiTest extends AbstractApiTest {
                     Map.of("student_id", student, "subject_id", "WEB301", "checkin_date", "2026-11-27"), teacher, 201)
                     .get("session_id").asString());
             when(ai.verifyLivenessAndEmbed(any(), any())).thenReturn(
-                    new AiClient.VerifyProbe(false, 0.02, 0.98, "mobilefacenet-192d-v1", samePersonProbe));
+                    new AiClient.VerifyProbe(false, 0.02, 0.98, "arcface-w600k-mbf-512d", samePersonProbe));
             var spoofRes = upload("/attendance/verify?session_id=" + spoofSession, "image/png", pngBytes, teacher);
             assertThat(spoofRes.statusCode()).isEqualTo(422);
             assertThat(json.readTree(spoofRes.body()).get("error").get("code").asString()).isEqualTo("LIVENESS_FAILED");
@@ -75,7 +75,7 @@ class BiometricApiTest extends AbstractApiTest {
                     Map.of("student_id", student, "subject_id", "WEB301", "checkin_date", "2026-11-27"), teacher, 201)
                     .get("session_id").asString());
             when(ai.verifyLivenessAndEmbed(any(), any())).thenReturn(
-                    new AiClient.VerifyProbe(true, 0.99, 0.01, "mobilefacenet-192d-v1", impostorProbe));
+                    new AiClient.VerifyProbe(true, 0.99, 0.01, "arcface-w600k-mbf-512d", impostorProbe));
             var mismatchRes = upload("/attendance/verify?session_id=" + mismatchSession, "image/png", pngBytes, teacher);
             assertThat(mismatchRes.statusCode()).isEqualTo(422);
             assertThat(json.readTree(mismatchRes.body()).get("error").get("code").asString()).isEqualTo("FACE_MISMATCH");
@@ -86,12 +86,13 @@ class BiometricApiTest extends AbstractApiTest {
                     Map.of("student_id", student, "subject_id", "WEB301", "checkin_date", "2026-11-27"), teacher, 201)
                     .get("session_id").asString());
             when(ai.verifyLivenessAndEmbed(any(), any())).thenReturn(
-                    new AiClient.VerifyProbe(true, 0.994, 0.006, "mobilefacenet-192d-v1", samePersonProbe));
+                    new AiClient.VerifyProbe(true, 0.994, 0.006, "arcface-w600k-mbf-512d", samePersonProbe));
             var verifiedRes = upload("/attendance/verify?session_id=" + validSession, "image/png", pngBytes, teacher);
             assertThat(verifiedRes.statusCode()).isEqualTo(201);
             JsonNode verified = json.readTree(verifiedRes.body());
             assertThat(verified.get("checkin").get("verification_method").asString()).isEqualTo("FACE_LIVENESS");
             assertThat(verified.get("face_similarity").asDouble()).isGreaterThan(0.99);
+            assertThat(verified.get("face_confidence").asDouble()).isGreaterThan(0.95);
 
             // Replay of validSession is blocked (409) & starting another session on same day is blocked (409)
             assertThat(upload("/attendance/verify?session_id=" + validSession, "image/png", pngBytes, teacher).statusCode()).isEqualTo(409);

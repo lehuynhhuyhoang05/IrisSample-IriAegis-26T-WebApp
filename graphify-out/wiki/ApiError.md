@@ -1,6 +1,6 @@
 # ApiError
 
-> God node · 99 connections · `backend/src/main/java/vn/iriaegis/web/ApiError.java`
+> God node · 73 connections · `backend/src/main/java/vn/iriaegis/web/ApiError.java`
 
 **Community:** [Community 3](Community_3.md)
 
@@ -8,14 +8,9 @@
 
 ### calls
 - .requireReadyAccount() `EXTRACTED`
-- .identifyAndRecord() `EXTRACTED`
-- .verifyAndRecord() `EXTRACTED`
-- .verifyQrCheckin() `EXTRACTED`
 - .create() `EXTRACTED`
-- .record() `EXTRACTED`
 - .parse() `EXTRACTED`
 - .register() `EXTRACTED`
-- .biometricVerificationBindsSingleUseSessionChecksLivenessAndMatches1To1() `EXTRACTED`
 - .login() `EXTRACTED`
 - .create() `EXTRACTED`
 - .lockForProfileChange() `EXTRACTED`
@@ -26,8 +21,13 @@
 - .change() `EXTRACTED`
 - .identify() `EXTRACTED`
 - .verify() `EXTRACTED`
-- .enrollSelfFace() `EXTRACTED`
-- *…and 33 more `calls` connection(s) not listed (lowest-degree first to go)*
+- .requireSubject() `EXTRACTED`
+- .enqueue() `EXTRACTED`
+- .enqueue() `EXTRACTED`
+- .login() `EXTRACTED`
+- .start() `EXTRACTED`
+- .detail() `EXTRACTED`
+- *…and 15 more `calls` connection(s) not listed (lowest-degree first to go)*
 
 ### contains
 - ApiError.java `EXTRACTED`
@@ -35,8 +35,6 @@
 
 ### imports
 - ReportEmailJobs.java `EXTRACTED`
-- Attendance.java `EXTRACTED`
-- BiometricVerification.java `EXTRACTED`
 - StudentCsvJobs.java `EXTRACTED`
 - Students.java `EXTRACTED`
 - StudentAuth.java `EXTRACTED`
@@ -48,13 +46,15 @@
 - Sessions.java `EXTRACTED`
 - PublicCheckinController.java `EXTRACTED`
 - BiometricAttendanceController.java `EXTRACTED`
-- HttpAiClient.java `EXTRACTED`
 - EmailRecipients.java `EXTRACTED`
 - StudentPortalController.java `EXTRACTED`
-- BiometricApiTest.java `EXTRACTED`
 - JobController.java `EXTRACTED`
 - StudentPortalService.java `EXTRACTED`
-- *…and 12 more `imports` connection(s) not listed (lowest-degree first to go)*
+- StudentCsvController.java `EXTRACTED`
+- SubjectInput.java `EXTRACTED`
+- PhotoNormalizer.java `EXTRACTED`
+- StudentCsv.java `EXTRACTED`
+- *…and 6 more `imports` connection(s) not listed (lowest-degree first to go)*
 
 ### method
 - .invalid() `EXTRACTED`
@@ -66,9 +66,7 @@
 - org.slf4j.Logger `EXTRACTED`
 - .handle() `EXTRACTED`
 - .invalidImage() `EXTRACTED`
-- .missing() `EXTRACTED`
 - .invalidToken() `EXTRACTED`
-- .unavailable() `EXTRACTED`
 - .duplicate() `EXTRACTED`
 - .missing() `EXTRACTED`
 

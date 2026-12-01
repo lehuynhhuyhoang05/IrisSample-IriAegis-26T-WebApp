@@ -45,7 +45,7 @@ jobs:
           # 1. Verify SPA + same-origin proxies through Nginx (:8081)
           curl -fsS http://127.0.0.1:8081/ | grep -qi '<html'
           curl -fsS http://127.0.0.1:8081/api/v1/health | grep -q '"status"'
-          curl -fsS http://127.0.0.1:8081/liveness-api/health | grep -q '"mobilefacenet-192d-v1"'
+          curl -fsS http://127.0.0.1:8081/liveness-api/health | grep -q '"arcface-w600k-mbf-512d"'
 
           # 2. Authenticate as bootstrap root admin, finish first-login password change, and create a subject
           INIT_TOKEN="$(curl -fsS -X POST http://127.0.0.1:8081/api/v1/auth/login \

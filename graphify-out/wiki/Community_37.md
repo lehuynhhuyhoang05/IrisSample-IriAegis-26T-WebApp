@@ -1,21 +1,18 @@
 # Community 37
 
-> 17 nodes
+> 14 nodes
 
 ## Key Concepts
 
-- **BiometricError** (13 connections) — `ai/pipeline.py`
-- **main.py** (12 connections) — `ai/main.py`
+- **main.py** (11 connections) — `ai/main.py`
 - **decode_image_bgr()** (7 connections) — `ai/pipeline.py`
-- **embed_face()** (6 connections) — `ai/main.py`
-- **predict_liveness()** (6 connections) — `ai/main.py`
-- **verify_liveness_and_embed()** (6 connections) — `ai/main.py`
+- **embed_face()** (5 connections) — `ai/main.py`
+- **predict_liveness()** (5 connections) — `ai/main.py`
+- **verify_liveness_and_embed()** (5 connections) — `ai/main.py`
 - **handle_biometric_error()** (4 connections) — `ai/main.py`
 - **post** (3 connections)
 - **UploadFile** (3 connections)
 - **health()** (2 connections) — `ai/main.py`
-- **.__init__()** (1 connections) — `ai/pipeline.py`
-- **Exception** (1 connections)
 - **exception_handler** (1 connections)
 - **get** (1 connections)
 - **JSONResponse** (1 connections)
@@ -24,9 +21,10 @@
 
 ## Relationships
 
-- [Community 43](Community_43.md) (7 shared connections)
-- [Community 33](Community_33.md) (3 shared connections)
-- [Community 22](Community_22.md) (3 shared connections)
+- [Community 43](Community_43.md) (5 shared connections)
+- [Community 89](Community_89.md) (2 shared connections)
+- [Community 22](Community_22.md) (2 shared connections)
+- [Community 33](Community_33.md) (1 shared connections)
 
 ## Source Files
 
@@ -35,8 +33,8 @@
 
 ## Audit Trail
 
-- EXTRACTED: 36 (88%)
-- INFERRED: 5 (12%)
+- EXTRACTED: 27 (90%)
+- INFERRED: 3 (10%)
 - AMBIGUOUS: 0 (0%)
 
 ---

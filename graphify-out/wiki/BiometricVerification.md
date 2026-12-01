@@ -25,32 +25,32 @@
 - .verifyAndRecord() `EXTRACTED`
 - .verifyQrCheckin() `EXTRACTED`
 - .enrollSelfFace() `EXTRACTED`
-- .startSession() `EXTRACTED`
-- .BiometricVerification() `EXTRACTED`
 - .assertNoSessionProxyCheckin() `EXTRACTED`
-- .syncPhotoTemplate() `EXTRACTED`
+- .BiometricVerification() `EXTRACTED`
 - .assertNoDuplicateEnrollment() `EXTRACTED`
+- .startSession() `EXTRACTED`
+- .syncPhotoTemplate() `EXTRACTED`
 - .claimSession() `EXTRACTED`
 - .findTemplate() `EXTRACTED`
-- .recordOutcome() `EXTRACTED`
 - .unlockFace() `EXTRACTED`
+- .recordOutcome() `EXTRACTED`
 
 ### references
 - org.springframework.jdbc.core.simple.JdbcClient `EXTRACTED`
-- Subjects `EXTRACTED`
 - org.springframework.stereotype.Service `EXTRACTED`
 - Attendance `EXTRACTED`
-- ClassSessions `EXTRACTED`
 - tools.jackson.databind.json.JsonMapper `EXTRACTED`
 - StudentPortalController `EXTRACTED`
 - AiClient `EXTRACTED`
 - StudentPhotos `EXTRACTED`
 - BiometricAttendanceController `EXTRACTED`
 - PublicCheckinController `EXTRACTED`
+- vn.iriaegis.catalog.Subjects `EXTRACTED`
 - .PublicCheckinController() `EXTRACTED`
 - .StudentPhotos() `EXTRACTED`
 - .StudentPortalController() `EXTRACTED`
 - org.springframework.transaction.support.TransactionTemplate `EXTRACTED`
+- vn.iriaegis.attendance.ClassSessions `EXTRACTED`
 - .BiometricAttendanceController() `EXTRACTED`
 
 ---

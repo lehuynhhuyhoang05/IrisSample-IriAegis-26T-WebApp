@@ -1,15 +1,18 @@
 # Community 53
 
-> 13 nodes
+> 16 nodes
 
 ## Key Concepts
 
+- **CameraCapture()** (15 connections) — `src/camera/CameraCapture.jsx`
 - **FullLivenessCamera.jsx** (15 connections) — `src/liveness/FullLivenessCamera.jsx`
+- **CameraCapture.jsx** (12 connections) — `src/camera/CameraCapture.jsx`
 - **PhotoCamera.jsx** (12 connections) — `src/camera/PhotoCamera.jsx`
 - **Camera** (11 connections) — `src/ui/icons.js`
 - **PhotoCamera()** (9 connections) — `src/camera/PhotoCamera.jsx`
 - **src_assets_android_ic_app_logo** (8 connections)
 - **FullLivenessCamera()** (7 connections) — `src/liveness/FullLivenessCamera.jsx`
+- **Check** (7 connections) — `src/ui/icons.js`
 - **FaceGuide.jsx** (5 connections) — `src/liveness/FaceGuide.jsx`
 - **RefreshCcw** (5 connections) — `src/ui/icons.js`
 - **FaceGuide()** (4 connections) — `src/liveness/FaceGuide.jsx`
@@ -20,19 +23,21 @@
 
 ## Relationships
 
-- [Community 2](Community_2.md) (16 shared connections)
-- [Community 21](Community_21.md) (8 shared connections)
-- [Community 83](Community_83.md) (5 shared connections)
+- [Community 36](Community_36.md) (16 shared connections)
+- [Community 21](Community_21.md) (10 shared connections)
+- [Community 2](Community_2.md) (9 shared connections)
+- [Community 0](Community_0.md) (5 shared connections)
+- [Community 42](Community_42.md) (5 shared connections)
 - [Community 32](Community_32.md) (3 shared connections)
-- [Community 0](Community_0.md) (2 shared connections)
+- [Community 83](Community_83.md) (3 shared connections)
+- [Community 13](Community_13.md) (2 shared connections)
 - [Community 40](Community_40.md) (2 shared connections)
-- [Community 42](Community_42.md) (2 shared connections)
-- [Community 35](Community_35.md) (1 shared connections)
-- [Community 13](Community_13.md) (1 shared connections)
-- [Community 36](Community_36.md) (1 shared connections)
+- [Community 9](Community_9.md) (1 shared connections)
+- [Community 20](Community_20.md) (1 shared connections)
 
 ## Source Files
 
+- `src/camera/CameraCapture.jsx`
 - `src/camera/PhotoCamera.jsx`
 - `src/liveness/FaceGuide.jsx`
 - `src/liveness/FullLivenessCamera.jsx`
@@ -40,7 +45,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 63 (100%)
+- EXTRACTED: 88 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

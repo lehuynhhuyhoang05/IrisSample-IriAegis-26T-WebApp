@@ -241,8 +241,10 @@ function KioskDialog({ course, session, onClose, onRecorded }) {
             <h3>{lastResult.full_name}</h3>
             <p>
               MSSV: <strong>{lastResult.student_id}</strong> · Khớp khuôn mặt{' '}
-              <strong>{Math.round((lastResult.face_similarity || 0) * 100)}%</strong> · Lúc{' '}
-              <strong>{lastResult.checkin?.checkin_time || '—'}</strong>
+              <strong>
+                {Math.round((lastResult.face_confidence ?? lastResult.face_similarity ?? 0) * 100)}%
+              </strong>{' '}
+              · Lúc <strong>{lastResult.checkin?.checkin_time || '—'}</strong>
             </p>
           </div>
         )}

@@ -4,10 +4,7 @@ from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.responses import JSONResponse
 
 from ai.pipeline import (
-    DEFAULT_MATCH_THRESHOLD,
     DEFAULT_PAD_THRESHOLD,
-    EMBEDDING_DIM,
-    MODEL_VERSION,
     PAD_VERSION,
     BiometricError,
     BiometricPipeline,
@@ -16,8 +13,8 @@ from ai.pipeline import (
 
 app = FastAPI(
     title="IriAegis Biometric Inference Service",
-    description="Dịch vụ phát hiện khuôn mặt, chống giả mạo MiniFASNetV2 và trích xuất vector MobileFaceNet 192 chiều.",
-    version="1.1.0",
+    description="Dịch vụ phát hiện khuôn mặt, căn chỉnh 5 điểm Umeyama, chống giả mạo MiniFASNetV2 và trích xuất vector ArcFace 512 chiều.",
+    version="1.2.0",
 )
 
 pipeline = BiometricPipeline()
@@ -37,13 +34,14 @@ def health() -> dict[str, object]:
     return {
         "status": "online",
         "service": "IriAegis Biometric Inference Service",
-        "model_loaded": "2.7_80x80_MiniFASNetV2.pth",
+        "model_loaded": pipeline.pad_path.name,
         "pad_version": PAD_VERSION,
-        "embedding_model": "mobile_face_net.tflite",
-        "model_version": MODEL_VERSION,
-        "embedding_dim": EMBEDDING_DIM,
+        "embedding_model": pipeline.embed_path.name,
+        "embed_backend": pipeline.embed_backend,
+        "model_version": pipeline.model_version,
+        "embedding_dim": pipeline.embedding_dim,
         "pad_threshold": DEFAULT_PAD_THRESHOLD,
-        "match_threshold": DEFAULT_MATCH_THRESHOLD,
+        "match_threshold": pipeline.match_threshold,
         "hashes": pipeline.hashes,
     }
 
@@ -64,19 +62,20 @@ async def predict_liveness(
 
 
 @app.post("/api/v1/embed")
-async def embed_face(file: UploadFile = File(...)) -> dict[str, object]:
+async def embed_face(file: UploadFile = File(...), mode: str = Query("enroll")) -> dict[str, object]:
     if not file.content_type or not file.content_type.startswith("image/"):
         raise BiometricError(422, "INVALID_IMAGE", "Tệp gửi lên phải là ảnh JPEG hoặc PNG.")
     image_bgr = decode_image_bgr(await file.read())
-    return pipeline.embed_image(image_bgr)
+    return pipeline.embed_image(image_bgr, mode=mode)
 
 
 @app.post("/api/v1/verify-liveness-and-embed")
 async def verify_liveness_and_embed(
     file: UploadFile = File(...),
     threshold: float = Query(DEFAULT_PAD_THRESHOLD),
+    mode: str = Query("verify"),
 ) -> dict[str, object]:
     if not file.content_type or not file.content_type.startswith("image/"):
         raise BiometricError(422, "INVALID_IMAGE", "Tệp gửi lên phải là ảnh JPEG hoặc PNG.")
     image_bgr = decode_image_bgr(await file.read())
-    return pipeline.verify_liveness_and_embed(image_bgr, pad_threshold=threshold)
+    return pipeline.verify_liveness_and_embed(image_bgr, pad_threshold=threshold, mode=mode)

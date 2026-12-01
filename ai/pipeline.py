@@ -11,33 +11,34 @@ from pathlib import Path
 import cv2
 import mediapipe as mp
 import numpy as np
+import onnxruntime as ort
 import torch
 import torch.nn.functional as F
 from ai_edge_litert.interpreter import Interpreter
 from mediapipe.tasks import python as mp_python
 from mediapipe.tasks.python import vision as mp_vision
 
+from ai.alignment import align_face_112, extract_5pts_from_mediapipe
+from ai.errors import BiometricError
 from ai.models.MiniFASNet import MiniFASNetV2
+from ai.quality import assess_face_quality
 
-MODEL_VERSION = "mobilefacenet-192d-v1"
+MODEL_VERSION = "arcface-w600k-mbf-512d"
 PAD_VERSION = "minifasnetv2-2.7-80x80"
-EMBEDDING_DIM = 192
+EMBEDDING_DIM = 512
 DEFAULT_PAD_THRESHOLD = 0.108
-DEFAULT_MATCH_THRESHOLD = 0.75
+DEFAULT_MATCH_THRESHOLD = 0.40
 MIN_FACE_PIXELS = 48
+
+LEGACY_MODEL_VERSION = "mobilefacenet-192d-v1"
+LEGACY_EMBEDDING_DIM = 192
+LEGACY_MATCH_THRESHOLD = 0.75
 
 _AI_DIR = Path(__file__).resolve().parent
 _DEFAULT_PAD_PATH = _AI_DIR / "models" / "2.7_80x80_MiniFASNetV2.pth"
-_DEFAULT_EMBED_PATH = _AI_DIR / "models" / "mobile_face_net.tflite"
+_DEFAULT_ONNX_EMBED_PATH = _AI_DIR / "models" / "w600k_mbf.onnx"
+_DEFAULT_TFLITE_EMBED_PATH = _AI_DIR / "models" / "mobile_face_net.tflite"
 _DEFAULT_LANDMARKER_PATH = _AI_DIR.parent / "public" / "models" / "face-landmarker" / "face_landmarker.task"
-
-
-class BiometricError(Exception):
-    def __init__(self, status: int, code: str, message: str) -> None:
-        super().__init__(message)
-        self.status = status
-        self.code = code
-        self.message = message
 
 
 @dataclass(frozen=True)
@@ -87,8 +88,8 @@ def liveness_crop_bounds(box: FaceBox, img_w: int, img_h: int) -> FaceBox:
 def cosine_similarity(vec_a: list[float] | np.ndarray, vec_b: list[float] | np.ndarray) -> float:
     a = np.asarray(vec_a, dtype=np.float64)
     b = np.asarray(vec_b, dtype=np.float64)
-    if a.shape != (EMBEDDING_DIM,) or b.shape != (EMBEDDING_DIM,):
-        raise ValueError(f"Expected {EMBEDDING_DIM}-d vectors")
+    if a.ndim != 1 or a.shape != b.shape or a.shape[0] == 0:
+        raise ValueError(f"Expected matching non-empty 1-d vectors, got {a.shape} and {b.shape}")
     denom = float(np.linalg.norm(a) * np.linalg.norm(b))
     if denom <= 1e-12:
         return 0.0
@@ -101,10 +102,24 @@ class BiometricPipeline:
         pad_path: Path | None = None,
         embed_path: Path | None = None,
         landmarker_path: Path | None = None,
+        embed_backend: str | None = None,
     ) -> None:
         self.pad_path = Path(os.getenv("IRIAEGIS_PAD_MODEL", pad_path or _DEFAULT_PAD_PATH))
-        self.embed_path = Path(os.getenv("IRIAEGIS_EMBED_MODEL", embed_path or _DEFAULT_EMBED_PATH))
+        self.embed_backend = (embed_backend or os.getenv("IRIAEGIS_EMBED_BACKEND", "arcface-onnx")).strip().lower()
         self.landmarker_path = Path(os.getenv("IRIAEGIS_LANDMARKER_MODEL", landmarker_path or _DEFAULT_LANDMARKER_PATH))
+
+        if self.embed_backend == "mobilefacenet-tflite":
+            self.embed_path = Path(os.getenv("IRIAEGIS_EMBED_MODEL", embed_path or _DEFAULT_TFLITE_EMBED_PATH))
+            self.model_version = LEGACY_MODEL_VERSION
+            self.embedding_dim = LEGACY_EMBEDDING_DIM
+            self.match_threshold = LEGACY_MATCH_THRESHOLD
+        elif self.embed_backend == "arcface-onnx":
+            self.embed_path = Path(os.getenv("IRIAEGIS_EMBED_MODEL", embed_path or _DEFAULT_ONNX_EMBED_PATH))
+            self.model_version = MODEL_VERSION
+            self.embedding_dim = EMBEDDING_DIM
+            self.match_threshold = DEFAULT_MATCH_THRESHOLD
+        else:
+            raise ValueError(f"Unsupported IRIAEGIS_EMBED_BACKEND: {self.embed_backend}")
 
         self.hashes = {
             "pad_sha256": sha256_file(self.pad_path),
@@ -119,11 +134,27 @@ class BiometricPipeline:
         self._pad_model.load_state_dict(cleaned)
         self._pad_model.eval()
 
+        self._onnx_session: ort.InferenceSession | None = None
+        self._onnx_input_name: str = ""
+        self._onnx_output_name: str = ""
+        self._tflite: Interpreter | None = None
         self._tflite_lock = threading.Lock()
-        self._tflite = Interpreter(model_path=str(self.embed_path), num_threads=2)
-        self._tflite.allocate_tensors()
-        self._input_index = self._tflite.get_input_details()[0]["index"]
-        self._output_index = self._tflite.get_output_details()[0]["index"]
+
+        if self.embed_backend == "arcface-onnx":
+            opts = ort.SessionOptions()
+            opts.intra_op_num_threads = 2
+            opts.inter_op_num_threads = 1
+            opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
+            self._onnx_session = ort.InferenceSession(
+                str(self.embed_path), sess_options=opts, providers=["CPUExecutionProvider"]
+            )
+            self._onnx_input_name = self._onnx_session.get_inputs()[0].name
+            self._onnx_output_name = self._onnx_session.get_outputs()[0].name
+        else:
+            self._tflite = Interpreter(model_path=str(self.embed_path), num_threads=2)
+            self._tflite.allocate_tensors()
+            self._input_index = self._tflite.get_input_details()[0]["index"]
+            self._output_index = self._tflite.get_output_details()[0]["index"]
 
         self._landmarker_lock = threading.Lock()
         options = mp_vision.FaceLandmarkerOptions(
@@ -135,7 +166,7 @@ class BiometricPipeline:
         )
         self._landmarker = mp_vision.FaceLandmarker.create_from_options(options)
 
-    def detect_single_face(self, image_bgr: np.ndarray) -> FaceBox:
+    def detect_single_face_with_landmarks(self, image_bgr: np.ndarray) -> tuple[FaceBox, list, np.ndarray]:
         img_h, img_w = image_bgr.shape[:2]
         rgb = np.ascontiguousarray(cv2.cvtColor(image_bgr, cv2.COLOR_BGR2RGB))
         mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
@@ -163,7 +194,12 @@ class BiometricPipeline:
         height = y1 - y0
         if min(width, height) < MIN_FACE_PIXELS:
             raise BiometricError(422, "FACE_TOO_SMALL", "Khuôn mặt quá nhỏ hoặc ở quá xa camera.")
-        return FaceBox(x0, y0, width, height)
+        pts_5 = extract_5pts_from_mediapipe(landmarks, img_w, img_h)
+        return FaceBox(x0, y0, width, height), landmarks, pts_5
+
+    def detect_single_face(self, image_bgr: np.ndarray) -> FaceBox:
+        box, _, _ = self.detect_single_face_with_landmarks(image_bgr)
+        return box
 
     def predict_pad_crop(self, crop_bgr: np.ndarray, threshold: float = DEFAULT_PAD_THRESHOLD) -> dict[str, object]:
         resized = cv2.resize(crop_bgr, (80, 80))
@@ -186,52 +222,64 @@ class BiometricPipeline:
 
     def extract_embedding_crop(self, face_bgr: np.ndarray) -> list[float]:
         face_rgb = cv2.cvtColor(face_bgr, cv2.COLOR_BGR2RGB)
-        resized = cv2.resize(face_rgb, (112, 112), interpolation=cv2.INTER_LINEAR)
-        normalized = ((resized.astype(np.float32) - 127.5) / 128.0)[np.newaxis, ...]
-        with self._tflite_lock:
-            self._tflite.set_tensor(self._input_index, normalized)
-            self._tflite.invoke()
-            raw = np.array(self._tflite.get_tensor(self._output_index)[0], dtype=np.float64, copy=True)
+        resized = face_rgb if face_rgb.shape[:2] == (112, 112) else cv2.resize(face_rgb, (112, 112), interpolation=cv2.INTER_LINEAR)
+        if self._onnx_session is not None:
+            normalized = ((resized.astype(np.float32) - 127.5) / 127.5).transpose(2, 0, 1)[np.newaxis, ...]
+            raw_out = self._onnx_session.run([self._onnx_output_name], {self._onnx_input_name: normalized})[0]
+            raw = np.asarray(raw_out[0], dtype=np.float64)
+        else:
+            normalized = ((resized.astype(np.float32) - 127.5) / 128.0)[np.newaxis, ...]
+            with self._tflite_lock:
+                self._tflite.set_tensor(self._input_index, normalized)
+                self._tflite.invoke()
+                raw = np.array(self._tflite.get_tensor(self._output_index)[0], dtype=np.float64, copy=True)
         norm = float(np.linalg.norm(raw))
         if not np.isfinite(norm) or norm <= 1e-12:
             raise BiometricError(500, "EMBEDDING_FAILED", "Không trích xuất được đặc trưng khuôn mặt hợp lệ.")
         unit = (raw / norm).astype(np.float32)
         return [float(v) for v in unit]
 
-    def embed_image(self, image_bgr: np.ndarray) -> dict[str, object]:
+    def embed_image(self, image_bgr: np.ndarray, mode: str = "enroll") -> dict[str, object]:
         started = time.perf_counter()
-        box = self.detect_single_face(image_bgr)
-        face_crop = image_bgr[box.y : box.y + box.height, box.x : box.x + box.width]
-        embedding = self.extract_embedding_crop(face_crop)
+        box, landmarks, pts_5 = self.detect_single_face_with_landmarks(image_bgr)
+        aligned = align_face_112(image_bgr, pts_5)
+        quality = assess_face_quality(image_bgr, aligned, landmarks, pts_5, mode=mode)
+        embedding = self.extract_embedding_crop(aligned)
         elapsed_ms = round((time.perf_counter() - started) * 1000.0, 2)
         return {
             "status": "success",
-            "model_version": MODEL_VERSION,
-            "dimensions": EMBEDDING_DIM,
+            "model_version": self.model_version,
+            "dimensions": self.embedding_dim,
             "embedding": embedding,
+            "quality": quality,
             "face_box": box.as_dict(),
             "latency_ms": elapsed_ms,
         }
 
     def verify_liveness_and_embed(
-        self, image_bgr: np.ndarray, pad_threshold: float = DEFAULT_PAD_THRESHOLD
+        self,
+        image_bgr: np.ndarray,
+        pad_threshold: float = DEFAULT_PAD_THRESHOLD,
+        mode: str = "verify",
     ) -> dict[str, object]:
         started = time.perf_counter()
-        box = self.detect_single_face(image_bgr)
+        box, landmarks, pts_5 = self.detect_single_face_with_landmarks(image_bgr)
         img_h, img_w = image_bgr.shape[:2]
         pad_box = liveness_crop_bounds(box, img_w, img_h)
         pad_crop = image_bgr[pad_box.y : pad_box.y + pad_box.height, pad_box.x : pad_box.x + pad_box.width]
         liveness = self.predict_pad_crop(pad_crop, threshold=pad_threshold)
-        face_crop = image_bgr[box.y : box.y + box.height, box.x : box.x + box.width]
-        embedding = self.extract_embedding_crop(face_crop)
+        aligned = align_face_112(image_bgr, pts_5)
+        quality = assess_face_quality(image_bgr, aligned, landmarks, pts_5, mode=mode)
+        embedding = self.extract_embedding_crop(aligned)
         elapsed_ms = round((time.perf_counter() - started) * 1000.0, 2)
         return {
             "status": "success",
             "liveness": liveness,
-            "model_version": MODEL_VERSION,
+            "model_version": self.model_version,
             "pad_version": PAD_VERSION,
-            "dimensions": EMBEDDING_DIM,
+            "dimensions": self.embedding_dim,
             "embedding": embedding,
+            "quality": quality,
             "face_box": box.as_dict(),
             "latency_ms": elapsed_ms,
         }

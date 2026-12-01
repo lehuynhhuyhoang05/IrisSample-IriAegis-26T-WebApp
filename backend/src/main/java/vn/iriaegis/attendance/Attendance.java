@@ -99,8 +99,8 @@ public class Attendance {
 
     @Transactional
     public WriteResult recordBiometric(Account actor, String studentId, String subjectId, LocalDate checkinDate,
-                                       UUID sessionId, float livenessScore, float faceSimilarity, String modelVersion,
-                                       String probeEmbeddingPgArray) {
+                                       UUID sessionId, float livenessScore, float faceSimilarity,
+                                       float faceConfidence, String modelVersion, String probeEmbeddingPgArray) {
         subjects.checkAccess(actor, subjectId, false);
         String name = db.sql("SELECT full_name FROM student WHERE student_id = :id AND deleted_at IS NULL FOR SHARE")
                 .param("id", studentId).query(String.class).optional()
@@ -120,16 +120,16 @@ public class Attendance {
                 INSERT INTO checkin_history (
                     uuid, student_id, student_name, subject_id, checkin_date, checkin_time, recorded_by,
                     verification_method, attendance_status, class_session_id,
-                    liveness_score, face_similarity, model_version, verification_session_id, probe_embedding
+                    liveness_score, face_similarity, face_confidence, model_version, verification_session_id, probe_embedding
                 )
                 VALUES (:uuid, :student, :name, :subject, :date, :time, :actor,
                         'FACE_LIVENESS', :attStatus, :classSession,
-                        :liveness, :similarity, :version, :session, cast(:probeEmbedding AS real[]))
+                        :liveness, :similarity, :confidence, :version, :session, cast(:probeEmbedding AS real[]))
                 ON CONFLICT DO NOTHING RETURNING *
                 """).param("uuid", sessionId).param("student", studentId).param("name", name)
                 .param("subject", subjectId).param("date", date).param("time", time).param("actor", actor.adminId())
                 .param("attStatus", attendanceStatus).param("classSession", classSessionId, Types.OTHER)
-                .param("liveness", livenessScore).param("similarity", faceSimilarity)
+                .param("liveness", livenessScore).param("similarity", faceSimilarity).param("confidence", faceConfidence)
                 .param("version", modelVersion).param("session", sessionId)
                 .param("probeEmbedding", probeEmbeddingPgArray, Types.VARCHAR)
                 .query(Attendance::read).optional();
@@ -141,7 +141,7 @@ public class Attendance {
     public WriteResult recordClassroomBiometric(String recordedBy, String studentId, String subjectId,
                                                 LocalDate checkinDate, UUID classSessionId, String verificationMethod,
                                                 String attendanceStatus, float livenessScore, float faceSimilarity,
-                                                String modelVersion, String probeEmbeddingPgArray) {
+                                                float faceConfidence, String modelVersion, String probeEmbeddingPgArray) {
         String name = db.sql("SELECT full_name FROM student WHERE student_id = :id AND deleted_at IS NULL FOR SHARE")
                 .param("id", studentId).query(String.class).optional()
                 .orElseThrow(() -> new ApiError(404, "NOT_FOUND", "Không tìm thấy sinh viên."));
@@ -157,17 +157,18 @@ public class Attendance {
                 INSERT INTO checkin_history (
                     uuid, student_id, student_name, subject_id, checkin_date, checkin_time, recorded_by,
                     verification_method, attendance_status, class_session_id,
-                    liveness_score, face_similarity, model_version, probe_embedding
+                    liveness_score, face_similarity, face_confidence, model_version, probe_embedding
                 )
                 VALUES (:uuid, :student, :name, :subject, :date, :time, :actor,
-                        :method, :attStatus, :classSession, :liveness, :similarity, :version,
+                        :method, :attStatus, :classSession, :liveness, :similarity, :confidence, :version,
                         cast(:probeEmbedding AS real[]))
                 ON CONFLICT DO NOTHING RETURNING *
                 """).param("uuid", UUID.randomUUID()).param("student", studentId).param("name", name)
                 .param("subject", subjectId).param("date", date).param("time", time).param("actor", recordedBy)
                 .param("method", verificationMethod).param("attStatus", attStatus)
                 .param("classSession", classSessionId, Types.OTHER)
-                .param("liveness", livenessScore).param("similarity", faceSimilarity).param("version", modelVersion)
+                .param("liveness", livenessScore).param("similarity", faceSimilarity).param("confidence", faceConfidence)
+                .param("version", modelVersion)
                 .param("probeEmbedding", probeEmbeddingPgArray, Types.VARCHAR)
                 .query(Attendance::read).optional();
         if (created.isPresent()) return new WriteResult(created.orElseThrow(), true);

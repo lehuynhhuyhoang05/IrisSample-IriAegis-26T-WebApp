@@ -25,8 +25,8 @@
 - ServerDetailPage() `EXTRACTED`
 - DemoAuthPage() `EXTRACTED`
 - FaceFlow() `EXTRACTED`
-- AttendanceStep() `EXTRACTED`
 - StudentPortal() `EXTRACTED`
+- AttendanceStep() `EXTRACTED`
 - *…and 11 more `calls` connection(s) not listed (lowest-degree first to go)*
 
 ### contains

@@ -19,8 +19,11 @@ COPY ai/requirements-runtime.txt ai/requirements-runtime.txt
 RUN --mount=type=cache,target=/root/.cache/pip \
     pip install --prefer-binary -r ai/requirements-runtime.txt
 
-COPY ai/__init__.py ai/main.py ai/pipeline.py ai/
 COPY ai/models ai/models
+COPY ai/scripts/download_models.py ai/scripts/download_models.py
+RUN python ai/scripts/download_models.py
+
+COPY ai/__init__.py ai/alignment.py ai/calibration.py ai/errors.py ai/main.py ai/pipeline.py ai/quality.py ai/
 COPY public/models/face-landmarker public/models/face-landmarker
 
 USER iriaegis

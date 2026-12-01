@@ -39,18 +39,23 @@ class HttpAiClient implements AiClient {
 
     @Override
     public EmbedResult embed(byte[] image, MediaType contentType) {
-        JsonNode data = postImage("/api/v1/embed", image, contentType);
+        JsonNode data = postImage("/api/v1/embed?mode=enroll", image, contentType);
         String version = data.path("model_version").asString("");
         float[] vector = readVector(data.get("embedding"));
         if (version.isBlank()) {
             throw new ApiError(502, "INVALID_AI_RESPONSE", "Dịch vụ AI thiếu thông tin phiên bản model.");
         }
-        return new EmbedResult(version, BiometricMath.validateAndNormalize(vector));
+        JsonNode quality = data.get("quality");
+        Double qualityScore = quality != null && quality.has("quality_score")
+                ? quality.get("quality_score").asDouble() : null;
+        String qualityMetaJson = quality != null && quality.isObject()
+                ? json.writeValueAsString(quality) : null;
+        return new EmbedResult(version, BiometricMath.validateAndNormalize(vector), qualityScore, qualityMetaJson);
     }
 
     @Override
     public VerifyProbe verifyLivenessAndEmbed(byte[] image, MediaType contentType) {
-        JsonNode data = postImage("/api/v1/verify-liveness-and-embed", image, contentType);
+        JsonNode data = postImage("/api/v1/verify-liveness-and-embed?mode=verify", image, contentType);
         JsonNode liveness = data.get("liveness");
         String version = data.path("model_version").asString("");
         if (liveness == null || !liveness.has("is_real") || version.isBlank()) {
@@ -120,11 +125,11 @@ class HttpAiClient implements AiClient {
     }
 
     private float[] readVector(JsonNode node) {
-        if (node == null || !node.isArray() || node.size() != BiometricMath.DIMENSIONS) {
+        if (node == null || !node.isArray() || !BiometricMath.isSupportedDimension(node.size())) {
             throw new ApiError(502, "INVALID_AI_RESPONSE", "Dịch vụ AI trả vector không đúng kích thước.");
         }
-        float[] out = new float[BiometricMath.DIMENSIONS];
-        for (int i = 0; i < BiometricMath.DIMENSIONS; i++) {
+        float[] out = new float[node.size()];
+        for (int i = 0; i < out.length; i++) {
             out[i] = (float) node.get(i).asDouble(Double.NaN);
         }
         return out;

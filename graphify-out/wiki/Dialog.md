@@ -1,8 +1,8 @@
 # Dialog()
 
-> God node · 50 connections · `src/ui/components.jsx`
+> God node · 47 connections · `src/ui/components.jsx`
 
-**Community:** [Community 15](Community_15.md)
+**Community:** [Community 36](Community_36.md)
 
 ## Connections by Relation
 
@@ -26,8 +26,8 @@
 - ServerConfirm() `EXTRACTED`
 - StudentReport() `EXTRACTED`
 - ComponentsExample() `EXTRACTED`
-- KioskDialog() `EXTRACTED`
-- *…and 7 more `calls` connection(s) not listed (lowest-degree first to go)*
+- StudentStats() `EXTRACTED`
+- *…and 5 more `calls` connection(s) not listed (lowest-degree first to go)*
 
 ### contains
 - components.jsx `EXTRACTED`
@@ -45,7 +45,6 @@
 - ServerResourceControls.jsx `EXTRACTED`
 - ServerEmailPage.jsx `EXTRACTED`
 - ServerEntityForm.jsx `EXTRACTED`
-- ClassroomSessionPanel.jsx `EXTRACTED`
 - StudentsExample.jsx `EXTRACTED`
 - CsvImportDialog.jsx `EXTRACTED`
 - StudentPhotoDialog.jsx `EXTRACTED`

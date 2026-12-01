@@ -1,23 +1,17 @@
 # Community 2
 
-> 181 nodes
+> 124 nodes
 
 ## Key Concepts
 
-- **icons.js** (64 connections) — `src/ui/icons.js`
-- **index.js** (54 connections) — `src/ui/index.js`
 - **DemoCatalogPage.jsx** (53 connections) — `src/demo/catalog/DemoCatalogPage.jsx`
 - **DemoPortal.jsx** (52 connections) — `src/demo/DemoPortal.jsx`
-- **PageHeader()** (48 connections) — `src/ui/components.jsx`
 - **demo-domain.js** (48 connections) — `src/demo/data/demo-domain.js`
 - **DemoControls.jsx** (47 connections) — `src/demo/components/DemoControls.jsx`
 - **DemoAttendancePage.jsx** (40 connections) — `src/demo/attendance/DemoAttendancePage.jsx`
-- **DataTable()** (39 connections) — `src/ui/components.jsx`
 - **DemoReportsPage.jsx** (38 connections) — `src/demo/reports/DemoReportsPage.jsx`
-- **EmptyState()** (36 connections) — `src/ui/components.jsx`
-- **Notice()** (36 connections) — `src/ui/components.jsx`
 - **DemoEmailPage.jsx** (36 connections) — `src/demo/reports/DemoEmailPage.jsx`
-- **Badge()** (35 connections) — `src/ui/components.jsx`
+- **Notice()** (34 connections) — `src/ui/components.jsx`
 - **DemoAttendancePage()** (33 connections) — `src/demo/attendance/DemoAttendancePage.jsx`
 - **useDemo()** (32 connections) — `src/demo/data/DemoProvider.jsx`
 - **DemoBackupPage.jsx** (32 connections) — `src/demo/settings/DemoBackupPage.jsx`
@@ -29,22 +23,26 @@
 - **DemoCatalogPage()** (25 connections) — `src/demo/catalog/DemoCatalogPage.jsx`
 - **today()** (25 connections) — `src/demo/data/demo-domain.js`
 - **DemoAuthPage.jsx** (25 connections) — `src/demo/auth/DemoAuthPage.jsx`
-- *... and 156 more nodes in this community*
+- **Content()** (23 connections) — `src/demo/DemoPortal.jsx`
+- **DemoBackupPage()** (23 connections) — `src/demo/settings/DemoBackupPage.jsx`
+- **DemoProvider.jsx** (23 connections) — `src/demo/data/DemoProvider.jsx`
+- **DemoCheckinTool()** (21 connections) — `src/demo/attendance/DemoCheckinTool.jsx`
+- **Confirm()** (20 connections) — `src/demo/components/DemoControls.jsx`
+- **ImportDialog()** (20 connections) — `src/demo/components/DemoControls.jsx`
+- *... and 99 more nodes in this community*
 
 ## Relationships
 
-- [Community 0](Community_0.md) (144 shared connections)
-- [Community 13](Community_13.md) (84 shared connections)
-- [Community 15](Community_15.md) (28 shared connections)
-- [Community 20](Community_20.md) (24 shared connections)
-- [Community 21](Community_21.md) (22 shared connections)
-- [Community 53](Community_53.md) (16 shared connections)
-- [Community 36](Community_36.md) (12 shared connections)
-- [Community 9](Community_9.md) (4 shared connections)
-- [Community 35](Community_35.md) (3 shared connections)
-- [Community 46](Community_46.md) (2 shared connections)
-- [Community 45](Community_45.md) (1 shared connections)
-- [Community 47](Community_47.md) (1 shared connections)
+- [Community 36](Community_36.md) (133 shared connections)
+- [Community 0](Community_0.md) (97 shared connections)
+- [Community 13](Community_13.md) (50 shared connections)
+- [Community 53](Community_53.md) (9 shared connections)
+- [Community 21](Community_21.md) (8 shared connections)
+- [Community 69](Community_69.md) (8 shared connections)
+- [Community 83](Community_83.md) (4 shared connections)
+- [Community 42](Community_42.md) (3 shared connections)
+- [Community 9](Community_9.md) (3 shared connections)
+- [Community 46](Community_46.md) (3 shared connections)
 
 ## Source Files
 
@@ -62,16 +60,16 @@
 - `src/demo/reports/DemoReportsPage.jsx`
 - `src/demo/reports/report-data.js`
 - `src/demo/settings/DemoBackupPage.jsx`
-- `src/demo/settings/DemoBiometricsPage.jsx`
 - `src/demo/settings/DemoSettingsPage.jsx`
 - `src/demo/settings/backup-crypto.js`
+- `src/server/jobs/CsvImportDialog.jsx`
 - `src/shared/csv.js`
-- `src/showcase/ComponentsExample.jsx`
-- `src/showcase/Foundation.jsx`
+- `src/ui/components.jsx`
+- `src/ui/icons.js`
 
 ## Audit Trail
 
-- EXTRACTED: 1216 (99%)
+- EXTRACTED: 921 (99%)
 - INFERRED: 10 (1%)
 - AMBIGUOUS: 0 (0%)
 

@@ -19,6 +19,7 @@ ai/.venv/
 backups/
 
 infra/.env
+ai/models/w600k_mbf.onnx
 
 
 # Graphify local caches & large generated HTML (keep graph.json, GRAPH_REPORT.md, wiki/ in Git for agent portability)

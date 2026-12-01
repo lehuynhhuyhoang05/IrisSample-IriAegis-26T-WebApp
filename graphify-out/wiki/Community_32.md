@@ -1,6 +1,6 @@
 # Community 32
 
-> 15 nodes
+> 14 nodes
 
 ## Key Concepts
 
@@ -15,20 +15,18 @@
 - **validateLivenessResult()** (3 connections) — `src/liveness/liveness-api.js`
 - **cameraError()** (2 connections) — `src/camera/use-photo-camera.js`
 - **checkPhoto()** (2 connections) — `src/camera/use-photo-camera.js`
-- **@mediapipe/tasks-vision@0.10.21** (2 connections) — `package.json`
 - **LIVENESS_BASE_URL** (1 connections) — `src/liveness/liveness-api.js`
 - **blob** (1 connections) — `tests/unit/liveness.test.js`
 - **real** (1 connections) — `tests/unit/liveness.test.js`
 
 ## Relationships
 
-- [Community 35](Community_35.md) (8 shared connections)
+- [Community 42](Community_42.md) (9 shared connections)
 - [Community 83](Community_83.md) (5 shared connections)
 - [Community 53](Community_53.md) (3 shared connections)
-- [Community 70](Community_70.md) (2 shared connections)
+- [Community 35](Community_35.md) (3 shared connections)
 - [Community 45](Community_45.md) (2 shared connections)
-- [Community 9](Community_9.md) (2 shared connections)
-- [Community 0](Community_0.md) (1 shared connections)
+- [Community 36](Community_36.md) (1 shared connections)
 - [Community 17](Community_17.md) (1 shared connections)
 
 ## Source Files
@@ -41,7 +39,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 49 (100%)
+- EXTRACTED: 48 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

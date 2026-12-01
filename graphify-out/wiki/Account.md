@@ -1,6 +1,6 @@
 # Account
 
-> God node · 75 connections · `backend/src/main/java/vn/iriaegis/auth/Account.java`
+> God node · 64 connections · `backend/src/main/java/vn/iriaegis/auth/Account.java`
 
 **Community:** [Community 39](Community_39.md)
 
@@ -11,8 +11,6 @@
 
 ### imports
 - ReportEmailJobs.java `EXTRACTED`
-- Attendance.java `EXTRACTED`
-- BiometricVerification.java `EXTRACTED`
 - StudentCsvJobs.java `EXTRACTED`
 - Students.java `EXTRACTED`
 - Subjects.java `EXTRACTED`
@@ -30,13 +28,8 @@
 ### references
 - .requireReadyAccount() `EXTRACTED`
 - .checkAccess() `EXTRACTED`
-- .identifyAndRecord() `EXTRACTED`
-- .verifyAndRecord() `EXTRACTED`
 - .create() `EXTRACTED`
-- .history() `EXTRACTED`
-- .record() `EXTRACTED`
 - .parse() `EXTRACTED`
-- Summary `EXTRACTED`
 - .register() `EXTRACTED`
 - .open() `EXTRACTED`
 - .create() `EXTRACTED`
@@ -48,7 +41,12 @@
 - .update() `EXTRACTED`
 - .enqueue() `EXTRACTED`
 - .enroll() `EXTRACTED`
-- *…and 40 more `references` connection(s) not listed (lowest-degree first to go)*
+- .read() `EXTRACTED`
+- .close() `EXTRACTED`
+- .list() `EXTRACTED`
+- .requireSubject() `EXTRACTED`
+- .create() `EXTRACTED`
+- *…and 31 more `references` connection(s) not listed (lowest-degree first to go)*
 
 ---
 

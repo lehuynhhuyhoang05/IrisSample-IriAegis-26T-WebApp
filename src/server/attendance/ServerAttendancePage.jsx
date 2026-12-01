@@ -469,7 +469,7 @@ function AttendanceStep({ student, course, date, onEnrolled, onBack }) {
         <>
           <Badge tone="success">
             {biometricMeta
-              ? `Đã xác thực khuôn mặt 1:1 (${Math.round((biometricMeta.face_similarity || 0) * 100)}%)`
+              ? `Đã xác thực khuôn mặt 1:1 (${Math.round((biometricMeta.face_confidence ?? biometricMeta.face_similarity ?? 0) * 100)}%)`
               : 'Server đã xác nhận'}
           </Badge>
           <dl className="server-details">
