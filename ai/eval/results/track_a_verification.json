@@ -1,0 +1,213 @@
+{
+  "benchmark": "LFW Official 1:1 Verification (pairs.txt) + DevTrain->DevTest Calibration",
+  "extract_meta": {
+    "n_images_total": 10064,
+    "n_valid": 10058,
+    "fta_count": 6,
+    "fta_rate": 0.000596,
+    "no_face_or_small_count": 6,
+    "multi_face_center_resolved_count": 812,
+    "latency_ms": {
+      "mediapipe_detect_landmarks": {
+        "p50_ms": 26.7,
+        "p95_ms": 90.41,
+        "mean_ms": 30.83
+      },
+      "mobilefacenet_192d_tflite": {
+        "p50_ms": 15.99,
+        "p95_ms": 23.51,
+        "mean_ms": 15.41
+      },
+      "opencv_sface_128d": {
+        "p50_ms": 17.2,
+        "p95_ms": 31.0,
+        "mean_ms": 17.89
+      },
+      "arcface_w600k_mbf_512d": {
+        "p50_ms": 25.21,
+        "p95_ms": 32.98,
+        "mean_ms": 23.82
+      }
+    },
+    "model_hashes": {
+      "arcface_w600k_mbf_sha256": "9cc6e4a75f0e2bf0b1aed94578f144d15175f357bdc05e815e5c4a02b319eb4f",
+      "mobilefacenet_tflite_sha256": "b67366e085ec9f6c2afb05c10397a46edeb823367abaec77f64f5ce946ac2847",
+      "sface_onnx_sha256": "0ba9fbfa01b5270c96627c4ef784da859931e02f04419c829e83484087c34e79",
+      "pad_minifasnet_sha256": "a5eb02e1843f19b5386b953cc4c9f011c3f985d0ee2bb9819eea9a142099bec0"
+    }
+  },
+  "lfw_10fold_verification": {
+    "emb_192_raw": {
+      "n_pairs": 5993,
+      "n_genuine": 2996,
+      "n_impostor": 2997,
+      "auc_roc": 0.879549,
+      "pr_auc": 0.894182,
+      "eer": 0.199599,
+      "eer_ci95": [
+        0.190794,
+        0.20608
+      ],
+      "eer_threshold": 0.440447,
+      "tar_at_far_1e-2": 0.373832,
+      "tau_far_1e-2": 0.645933,
+      "tar_at_far_1e-3": 0.180908,
+      "tar_at_far_1e-3_ci95": [
+        0.130506,
+        0.248769
+      ],
+      "tau_far_1e-3": 0.731496,
+      "tar_at_far_1e-4": 0.138518,
+      "tau_far_1e-4": 0.754483,
+      "genuine_mean": 0.576652,
+      "genuine_std": 0.165665,
+      "impostor_mean": 0.306242,
+      "impostor_std": 0.157474,
+      "d_prime": 1.6731,
+      "label": "MobileFaceNet 192-D Raw (Baseline)",
+      "dropped_pairs_fta": 7,
+      "cv_10fold": {
+        "mean_acc": 0.799759,
+        "std_acc": 0.012345,
+        "mean_cv_threshold": 0.473797
+      }
+    },
+    "emb_192_aln": {
+      "n_pairs": 5993,
+      "n_genuine": 2996,
+      "n_impostor": 2997,
+      "auc_roc": 0.999455,
+      "pr_auc": 0.99952,
+      "eer": 0.008344,
+      "eer_ci95": [
+        0.004674,
+        0.011333
+      ],
+      "eer_threshold": 0.36237,
+      "tar_at_far_1e-2": 0.992323,
+      "tau_far_1e-2": 0.351649,
+      "tar_at_far_1e-3": 0.98231,
+      "tar_at_far_1e-3_ci95": [
+        0.974657,
+        0.989993
+      ],
+      "tau_far_1e-3": 0.45667,
+      "tar_at_far_1e-4": 0.97263,
+      "tau_far_1e-4": 0.486419,
+      "genuine_mean": 0.74625,
+      "genuine_std": 0.112914,
+      "impostor_mean": 0.00787,
+      "impostor_std": 0.146042,
+      "d_prime": 5.6567,
+      "label": "MobileFaceNet 192-D + 5-pt Umeyama",
+      "dropped_pairs_fta": 7,
+      "cv_10fold": {
+        "mean_acc": 0.99266,
+        "std_acc": 0.003742,
+        "mean_cv_threshold": 0.393576
+      }
+    },
+    "emb_sface": {
+      "n_pairs": 5993,
+      "n_genuine": 2996,
+      "n_impostor": 2997,
+      "auc_roc": 0.999337,
+      "pr_auc": 0.999521,
+      "eer": 0.005674,
+      "eer_ci95": [
+        0.002672,
+        0.008024
+      ],
+      "eer_threshold": 0.320095,
+      "tar_at_far_1e-2": 0.995995,
+      "tau_far_1e-2": 0.310534,
+      "tar_at_far_1e-3": 0.991989,
+      "tar_at_far_1e-3_ci95": [
+        0.987316,
+        0.996661
+      ],
+      "tau_far_1e-3": 0.369385,
+      "tar_at_far_1e-4": 0.991656,
+      "tau_far_1e-4": 0.375665,
+      "genuine_mean": 0.6855,
+      "genuine_std": 0.106279,
+      "impostor_mean": 0.101715,
+      "impostor_std": 0.088228,
+      "d_prime": 5.977,
+      "label": "OpenCV SFace 128-D (Apache-2.0)",
+      "dropped_pairs_fta": 7,
+      "cv_10fold": {
+        "mean_acc": 0.994993,
+        "std_acc": 0.004019,
+        "mean_cv_threshold": 0.367541
+      }
+    },
+    "emb_arcface": {
+      "n_pairs": 5993,
+      "n_genuine": 2996,
+      "n_impostor": 2997,
+      "auc_roc": 0.999326,
+      "pr_auc": 0.999531,
+      "eer": 0.004339,
+      "eer_ci95": [
+        0.002003,
+        0.006682
+      ],
+      "eer_threshold": 0.190418,
+      "tar_at_far_1e-2": 0.996662,
+      "tau_far_1e-2": 0.163924,
+      "tar_at_far_1e-3": 0.991989,
+      "tar_at_far_1e-3_ci95": [
+        0.985318,
+        0.996998
+      ],
+      "tau_far_1e-3": 0.259929,
+      "tar_at_far_1e-4": 0.985981,
+      "tau_far_1e-4": 0.315486,
+      "genuine_mean": 0.609993,
+      "genuine_std": 0.11906,
+      "impostor_mean": 0.004938,
+      "impostor_std": 0.066372,
+      "d_prime": 6.2774,
+      "label": "ArcFace w600k_mbf 512-D + 5-pt Umeyama",
+      "dropped_pairs_fta": 7,
+      "cv_10fold": {
+        "mean_acc": 0.996161,
+        "std_acc": 0.002249,
+        "mean_cv_threshold": 0.219154
+      }
+    }
+  },
+  "devtrain_to_devtest_calibration": {
+    "fitted_on": "LFW pairsDevTrain.txt (subject-disjoint from pairsDevTest.txt)",
+    "n_cal_pairs": 2194,
+    "n_test_pairs": 1000,
+    "dropped_cal": 6,
+    "dropped_test": 0,
+    "platt_a": 27.8417,
+    "platt_b_raw": -6.8366,
+    "operating_threshold": 0.4,
+    "platt_b_deploy": -11.1367,
+    "test_ece_raw_cosine": 0.197353,
+    "test_ece_platt": 0.00596,
+    "test_brier_raw_cosine": 0.081497,
+    "test_brier_platt": 0.005656,
+    "locked_threshold_eval_on_devtest": {
+      "devtrain_far_1e-3": {
+        "threshold": 0.20495,
+        "test_far": 0.012,
+        "test_tar": 0.992
+      },
+      "devtrain_eer": {
+        "threshold": 0.195859,
+        "test_far": 0.014,
+        "test_tar": 0.992
+      },
+      "prod_default_0.40": {
+        "threshold": 0.4,
+        "test_far": 0.0,
+        "test_tar": 0.964
+      }
+    }
+  }
+}

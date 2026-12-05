@@ -1,0 +1,40 @@
+name: Kiểm tra chất lượng
+
+on:
+  push:
+  pull_request:
+  merge_group:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Lint, test và build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Lấy source
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - name: Cài Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Cài dependency theo lockfile
+        run: npm ci
+      - name: Kiểm tra code
+        run: npm run lint
+      - name: Kiểm tra định dạng
+        run: npm run format:check
+      - name: Kiểm tra hợp đồng API
+        run: npm run audit:api
+      - name: Chạy kiểm thử
+        run: npm test
+      - name: Kiểm tra build
+        run: npm run build

@@ -1,0 +1,38 @@
+server:
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  port: ${PORT:8080}
+  # Set to "native" behind a reverse proxy so rate limiting sees the client IP.
+  forward-headers-strategy: ${IRIAEGIS_FORWARD_HEADERS:none}
+  error:
+    include-message: never
+spring:
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://127.0.0.1:5433/iriaegis}
+    username: ${DATABASE_USER:iriaegis}
+    password: ${DATABASE_PASSWORD}
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+  task:
+    execution:
+      pool:
+        core-size: 2
+        max-size: 2
+        queue-capacity: 20
+  mail:
+    properties:
+      mail.smtp.connectiontimeout: 3000
+      mail.smtp.timeout: 3000
+      mail.smtp.writetimeout: 3000
+iriaegis:
+  auth:
+    jwt-key: ${IRIAEGIS_JWT_KEY}
+    reset-from: ${IRIAEGIS_MAIL_FROM:}
+  ai:
+    base-url: ${IRIAEGIS_AI_URL:http://127.0.0.1:8000}
+  biometrics:
+    require-liveness-challenge: ${IRIAEGIS_REQUIRE_LIVENESS_CHALLENGE:false}
+    timeout-ms: ${IRIAEGIS_AI_TIMEOUT_MS:8000}

@@ -1,0 +1,245 @@
+/* Một khung camera dọc; trạng thái và thao tác nằm ngoài ảnh. */
+.main {
+  width: 100%;
+  max-width: 440px;
+  margin-inline: auto;
+  padding: 34px 20px 40px;
+}
+
+.heading {
+  display: block;
+  margin: 0 0 24px;
+  text-align: center;
+}
+
+.heading h1 {
+  color: var(--android-colorTextPrimary);
+  font-size: clamp(23px, 5vw, 28px);
+  line-height: 1.25;
+  letter-spacing: -0.6px;
+}
+
+.heading p {
+  margin: 8px 0 0;
+  color: var(--android-colorTextSecondary);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.workspace {
+  display: block;
+  width: 100%;
+}
+
+.camera-card {
+  padding: 0;
+  overflow: visible;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.viewport {
+  position: relative;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  aspect-ratio: 4 / 5;
+  margin: 0;
+  overflow: hidden;
+  background: #102121;
+  border-radius: 24px;
+  box-shadow: 0 12px 35px #163f3b1a;
+}
+
+.viewport video,
+.viewport img {
+  object-fit: cover;
+  object-position: center;
+  background: #102121;
+}
+
+.camera-placeholder {
+  color: #e1efeb;
+  padding: 20px;
+}
+.camera-placeholder span {
+  color: #b3cac5;
+}
+.camera-symbol {
+  color: #b8ece1;
+  background: #29413e;
+}
+
+.face-guide {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 66%;
+  max-width: 260px;
+  height: auto;
+  max-height: 78%;
+  aspect-ratio: 3 / 4;
+  transform: translate(-50%, -50%);
+  border: 2px solid #ffffffe0;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px #00000038,
+    inset 0 0 0 1px #00000038;
+  pointer-events: none;
+  transition: border-color 0.2s ease;
+}
+
+.face-guide.detected {
+  border-color: #8ce2c8;
+}
+.face-detection-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.face-detection-box {
+  position: absolute;
+  border: 2px solid var(--android-colorSurface);
+}
+.face-detection-box > span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 2px 5px;
+  background: var(--android-colorTextPrimary);
+  color: var(--android-colorSurface);
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.face-detection-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--ui-muted, var(--android-colorTextSecondary));
+}
+.face-detection-option input {
+  width: 18px;
+  height: 18px;
+}
+.photo-label {
+  top: 14px;
+  left: 14px;
+}
+
+.card-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 18px;
+  padding: 20px 0 0;
+  background: transparent;
+}
+
+.detect-status {
+  justify-content: center;
+  min-height: 20px;
+  gap: 8px;
+  color: var(--android-colorTextSecondary);
+}
+
+.detect-status strong {
+  color: inherit;
+  font-size: 13px;
+  font-weight: 600;
+}
+.status-dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: #90a4ae;
+}
+.status-dot.success {
+  background: #278a6b;
+}
+.actions {
+  display: flex;
+  width: 100%;
+  gap: 10px;
+}
+.actions .btn {
+  min-height: 50px;
+  font-size: 14px;
+}
+.actions .secondary {
+  flex: 1;
+  padding-inline: 12px;
+  color: #246d6d;
+}
+.actions .primary {
+  flex: 1.25;
+}
+.camera-card .error {
+  margin: 16px 0 0;
+}
+.liveness-disclosure {
+  margin: 0 0 12px;
+  color: var(--ui-muted, var(--android-colorTextSecondary));
+  font-size: 13px;
+  line-height: 1.5;
+}
+.liveness-details {
+  margin-top: 16px;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.liveness-details summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding-block: 12px;
+}
+.liveness-details p {
+  margin-top: 8px;
+  color: var(--ui-muted, var(--android-colorTextSecondary));
+}
+
+@media (max-width: 520px) {
+  .main {
+    padding: 24px 20px 32px;
+  }
+  .heading {
+    margin: 0 0 20px;
+  }
+  .heading h1 {
+    font-size: 23px;
+  }
+  .camera-card {
+    padding: 0;
+    border-radius: 0;
+  }
+  .viewport {
+    min-height: 0;
+    max-height: none;
+    border-radius: 20px;
+  }
+  .card-bottom {
+    padding: 18px 0 0;
+  }
+}
+
+@media (max-width: 360px) {
+  .actions .btn {
+    font-size: 12px;
+    gap: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .face-guide {
+    transition: none;
+  }
+}

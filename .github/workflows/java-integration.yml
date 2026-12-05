@@ -1,0 +1,68 @@
+name: Java integration
+
+on:
+  pull_request:
+  push:
+    branches: [HuyHoang, feat/java-foundation]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.7-pg17
+        env:
+          POSTGRES_USER: iriaegis
+          POSTGRES_DB: iriaegis
+          POSTGRES_PASSWORD: test-only-password
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U iriaegis -d iriaegis"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_PASSWORD: test-only-password
+      IRIAEGIS_DEMO_PASSWORD: test-only-iriaegis-password
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: actions/setup-java@c1e323688fd81a25caa38c78aa6df2d33d3e20d9 # v4.8.0
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Java tests and packaging
+        run: |
+          IRIAEGIS_JWT_KEY="$(openssl rand -base64 32)"
+          echo "::add-mask::$IRIAEGIS_JWT_KEY"
+          printf 'IRIAEGIS_JWT_KEY=%s\n' "$IRIAEGIS_JWT_KEY" >> "$GITHUB_ENV"
+          export IRIAEGIS_JWT_KEY
+          sh backend/mvnw -f backend/pom.xml --batch-mode verify
+      - name: Web checks
+        run: |
+          npm ci
+          npm run lint
+          npm test
+          npm run build
+      - name: Browser integration
+        run: |
+          npx playwright install --with-deps chromium webkit
+          SPRING_PROFILES_ACTIVE=demo java -jar backend/target/iriaegis-backend-0.1.0-SNAPSHOT.jar > backend.log 2>&1 &
+          api_pid=$!
+          trap 'kill "$api_pid" 2>/dev/null || true' EXIT
+          if ! curl --retry 25 --retry-connrefused --retry-delay 1 --max-time 2 --fail --silent http://127.0.0.1:8080/api/v1/health; then
+            cat backend.log
+            exit 1
+          fi
+          npm run test:integration

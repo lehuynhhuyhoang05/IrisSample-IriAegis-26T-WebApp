@@ -1,0 +1,522 @@
+import { useEffect, useState } from 'react'
+import { Badge, Button, DataTable, Dialog, EmptyState, Field, PageHeader } from '../../ui/index.js'
+
+function verificationLabel(method) {
+  if (method === 'KIOSK_FACE') return 'Kiosk AI'
+  if (method === 'QR_FACE') return 'QR + Khuôn mặt'
+  if (method === 'FACE_LIVENESS') return 'Khuôn mặt 1:1'
+  return 'Thủ công'
+}
+import { csvText, download } from '../../shared/csv.js'
+import { displayDate, today } from '../api/dates.js'
+import { useServer } from '../auth/ServerSessionProvider.jsx'
+import { useServerResource } from '../api/use-server-resource.js'
+import { queryString } from '../api/api-client.js'
+import { sortValue } from '../api/api-contract.js'
+import {
+  Pager,
+  RequestError,
+  ResourceState,
+  ServerConfirm,
+} from '../components/ServerResourceControls.jsx'
+import { SubjectPicker } from '../catalog/SubjectPicker.jsx'
+import { readAllPages } from '../api/pagination.js'
+import { useTask } from '../../shared/use-task.js'
+
+function reportCSV(rows, summary) {
+  return csvText(
+    summary
+      ? ['Mã SV', 'Họ tên', 'Có mặt', 'Vắng', 'Tỷ lệ %']
+      : ['Mã SV', 'Họ tên', 'Môn', 'Ngày', 'Giờ'],
+    rows.map(row =>
+      summary
+        ? [
+            row.student_id,
+            row.full_name,
+            row.present_count,
+            row.absent_count,
+            typeof row.attendance_rate === 'number' ? Math.round(row.attendance_rate * 100) : '',
+          ]
+        : [
+            row.student_id,
+            row.student_name || row.full_name,
+            row.subject_id,
+            row.checkin_date,
+            row.checkin_time,
+          ]
+    )
+  )
+}
+
+export function ServerReportsPage({ params }) {
+  const { api } = useServer()
+  const [course, setCourse] = useState(params.get('course') || ''),
+    [date, setDate] = useState(params.get('date') || today()),
+    [offset, setOffset] = useState(0),
+    [tab, setTab] = useState(params.get('tab') || 'day')
+  const [from, setFrom] = useState(params.get('date_from') || ''),
+    [to, setTo] = useState(params.get('date_to') || today())
+  const [student, setStudent] = useState(params.get('student_id') || ''),
+    [studentFilter, setStudentFilter] = useState(params.get('student_id') || ''),
+    [sort, setSort] = useState(params.get('sort') || '-checkin_date'),
+    [removing, setRemoving] = useState(null)
+  const [stats, setStats] = useState(null),
+    [progress, setProgress] = useState(null)
+  const exporting = useTask()
+  const invalid = tab !== 'day' && from && to && from > to
+  const canLoad = !invalid && (tab === 'history' || !!course) && (tab !== 'day' || !!date)
+  const path = !canLoad
+    ? null
+    : tab === 'day'
+      ? '/attendance' + queryString({ subject_id: course, date, limit: 25, offset })
+      : tab === 'history'
+        ? '/checkins' +
+          queryString({
+            subject_id: course,
+            student_id: studentFilter,
+            date_from: from,
+            date_to: to,
+            sort: sortValue(sort),
+            limit: 25,
+            offset,
+          })
+        : `/subjects/${encodeURIComponent(course)}/attendance-summary` +
+          queryString({ date_from: from, date_to: to })
+  const resource = useServerResource(path),
+    summary = tab === 'summary'
+  useEffect(() => {
+    exporting.cancel()
+    setProgress(null)
+    exporting.setError('')
+    setStats(null)
+  }, [path])
+  const returnPath =
+    '#/app/reports' +
+    queryString({
+      course,
+      date,
+      tab,
+      date_from: from,
+      date_to: to,
+      student_id: studentFilter,
+      sort,
+    })
+  return (
+    <>
+      <PageHeader title="Lịch sử & báo cáo" />
+      <div className="portal-tabs" role="tablist" aria-label="Loại báo cáo">
+        {[
+          ['day', 'Theo ngày'],
+          ['history', 'Lịch sử'],
+          ['summary', 'Tổng hợp học kỳ'],
+        ].map(([value, label]) => (
+          <button
+            key={value}
+            role="tab"
+            aria-selected={tab === value}
+            onClick={() => {
+              setTab(value)
+              setOffset(0)
+            }}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <div className="server-filter-card">
+        <SubjectPicker
+          value={course}
+          emptyLabel={tab === 'history' ? 'Tất cả môn được phép' : 'Chọn môn học'}
+          onChange={value => {
+            setCourse(value)
+            setOffset(0)
+          }}
+        />
+        {tab === 'day' ? (
+          <Field
+            label="Ngày điểm danh"
+            type="date"
+            value={date}
+            onChange={e => {
+              setDate(e.target.value)
+              setOffset(0)
+            }}
+          />
+        ) : (
+          <>
+            <Field
+              label="Từ ngày"
+              type="date"
+              value={from}
+              onChange={e => {
+                setFrom(e.target.value)
+                setOffset(0)
+              }}
+            />
+            <Field
+              label="Đến ngày"
+              type="date"
+              value={to}
+              min={from}
+              onChange={e => {
+                setTo(e.target.value)
+                setOffset(0)
+              }}
+            />
+          </>
+        )}
+      </div>
+      {tab === 'history' && (
+        <details className="server-filters">
+          <summary>Lọc sinh viên và sắp xếp</summary>
+          <form
+            className="portal-form"
+            onSubmit={e => {
+              e.preventDefault()
+              setStudentFilter(student.trim())
+              setOffset(0)
+            }}
+          >
+            <Field
+              label="Mã sinh viên cần lọc"
+              value={student}
+              onChange={e => setStudent(e.target.value)}
+            />
+            <Field
+              label="Sắp xếp lịch sử"
+              as="select"
+              value={sort}
+              onChange={e => {
+                setSort(e.target.value)
+                setOffset(0)
+              }}
+              options={['checkin_date', 'checkin_time', 'updated_at'].flatMap((key, index) => [
+                { value: key, label: ['Ngày', 'Giờ', 'Ngày cập nhật'][index] + ' tăng dần' },
+                { value: `-${key}`, label: ['Ngày', 'Giờ', 'Ngày cập nhật'][index] + ' giảm dần' },
+              ])}
+            />
+            <Button type="submit" variant="secondary">
+              Áp dụng mã sinh viên
+            </Button>
+          </form>
+        </details>
+      )}
+      {invalid && <RequestError error="Ngày bắt đầu phải trước hoặc bằng ngày kết thúc." />}
+      {!canLoad && !invalid ? (
+        <EmptyState
+          title={tab === 'day' && !date ? 'Chọn ngày điểm danh' : 'Chọn môn để xem báo cáo'}
+        />
+      ) : (
+        !invalid && (
+          <ResourceState resource={resource}>
+            {data => {
+              const rows = data.items || []
+              return (
+                <>
+                  <div className="ui-actions server-context-actions">
+                    <Button
+                      variant="secondary"
+                      disabled={!rows.length || exporting.busy}
+                      onClick={() =>
+                        download(
+                          reportCSV(rows, summary),
+                          `diem-danh-${course || 'tat-ca'}-${tab}-trang-${offset / 25 + 1}.csv`
+                        )
+                      }
+                    >
+                      {summary ? 'Xuất CSV tổng hợp' : 'Xuất CSV trang đang xem'}
+                    </Button>
+                    {!summary && (
+                      <Button
+                        variant="secondary"
+                        disabled={!rows.length}
+                        busy={exporting.busy}
+                        onClick={() =>
+                          exporting.run(async signal => {
+                            const all = await readAllPages(api, path, {
+                              signal,
+                              rowKey: 'checkin_id',
+                              onProgress: setProgress,
+                            })
+                            if (!signal.aborted)
+                              download(
+                                reportCSV(all.items, false),
+                                `diem-danh-${course || 'tat-ca'}-${tab}-toan-bo.csv`
+                              )
+                          })
+                        }
+                      >
+                        Xuất toàn bộ CSV
+                      </Button>
+                    )}
+                    {exporting.busy && (
+                      <Button variant="quiet" onClick={exporting.cancel}>
+                        Hủy xuất
+                      </Button>
+                    )}
+                    {course && (
+                      <a
+                        className="ui-button ui-button--secondary"
+                        href={`#/app/email?course=${encodeURIComponent(course)}&date_from=${tab === 'day' ? date : from}&date_to=${tab === 'day' ? date : to}&return=${encodeURIComponent(returnPath)}`}
+                      >
+                        Chuẩn bị email →
+                      </a>
+                    )}
+                  </div>
+                  <RequestError error={exporting.error} />
+                  {exporting.busy && progress && (
+                    <p role="status">
+                      Đã tải {progress.loaded}/{progress.total} bản ghi…
+                    </p>
+                  )}
+                  {summary && (
+                    <dl className="server-stat-grid" aria-label="Tổng quan báo cáo">
+                      <div className="server-stat-box">
+                        <dt>Số buổi học</dt>
+                        <dd>{data.total_sessions ?? 0}</dd>
+                      </div>
+                      <div className="server-stat-box">
+                        <dt>Sinh viên</dt>
+                        <dd>{rows.length}</dd>
+                      </div>
+                      <div className="server-stat-box">
+                        <dt>Lượt có mặt</dt>
+                        <dd>{rows.reduce((sum, row) => sum + (row.present_count || 0), 0)}</dd>
+                      </div>
+                      <div className="server-stat-box">
+                        <dt>Lượt vắng</dt>
+                        <dd>{rows.reduce((sum, row) => sum + (row.absent_count || 0), 0)}</dd>
+                      </div>
+                    </dl>
+                  )}
+                  <DataTable
+                    variant="server-card-table"
+                    caption="Báo cáo server"
+                    rowKey={summary ? 'student_id' : 'checkin_id'}
+                    rows={rows}
+                    columns={
+                      summary
+                        ? [
+                            {
+                              key: 'full_name',
+                              label: 'Sinh viên',
+                              render: row => (
+                                <span>
+                                  <a
+                                    className="server-student-link"
+                                    href={`#/app/students/${encodeURIComponent(row.student_id)}`}
+                                  >
+                                    {row.full_name}
+                                  </a>
+                                  <small className="portal-block-muted">{row.student_id}</small>
+                                </span>
+                              ),
+                            },
+                            { key: 'present_count', label: 'Có mặt' },
+                            { key: 'absent_count', label: 'Vắng' },
+                            {
+                              key: 'attendance_rate',
+                              label: 'Tỷ lệ',
+                              render: row => {
+                                if (typeof row.attendance_rate !== 'number') return '—'
+                                const pct = Math.round(row.attendance_rate * 100)
+                                return (
+                                  <Badge
+                                    tone={
+                                      (data.total_sessions || 0) > 0 && pct < 80
+                                        ? 'danger'
+                                        : 'success'
+                                    }
+                                  >
+                                    {pct}%
+                                  </Badge>
+                                )
+                              },
+                            },
+                            {
+                              key: 'actions',
+                              label: 'Chi tiết',
+                              render: row => (
+                                <Button variant="quiet" onClick={() => setStats(row)}>
+                                  Thống kê
+                                </Button>
+                              ),
+                            },
+                          ]
+                        : [
+                            {
+                              key: 'student_id',
+                              label: 'Sinh viên',
+                              render: row => (
+                                <span>
+                                  <strong>{row.student_name || row.student_id}</strong>
+                                  {row.student_name && (
+                                    <small className="portal-block-muted">{row.student_id}</small>
+                                  )}
+                                </span>
+                              ),
+                            },
+                            { key: 'subject_id', label: 'Môn' },
+                            {
+                              key: 'checkin_date',
+                              label: 'Ngày',
+                              render: row => displayDate(row.checkin_date),
+                            },
+                            { key: 'checkin_time', label: 'Giờ ghi nhận' },
+                            {
+                              key: 'attendance_status',
+                              label: 'Trạng thái',
+                              render: row => (
+                                <span>
+                                  <Badge
+                                    tone={row.attendance_status === 'LATE' ? 'warning' : 'success'}
+                                  >
+                                    {row.attendance_status === 'LATE' ? 'Đi muộn' : 'Đúng giờ'}
+                                  </Badge>
+                                  <small className="portal-block-muted">
+                                    {verificationLabel(row.verification_method)}
+                                  </small>
+                                </span>
+                              ),
+                            },
+                            {
+                              key: 'actions',
+                              label: 'Thao tác',
+                              render: row => (
+                                <div className="ui-actions">
+                                  <Button variant="quiet" onClick={() => setStats(row)}>
+                                    Thống kê
+                                  </Button>
+                                  <Button
+                                    variant="quiet"
+                                    disabled={row.checkin_id == null}
+                                    onClick={() => setRemoving(row)}
+                                  >
+                                    Xóa lượt
+                                  </Button>
+                                </div>
+                              ),
+                            },
+                          ]
+                    }
+                    empty={<EmptyState title="Chưa có bản ghi trong khoảng đã chọn" />}
+                  />
+                  {!summary && <Pager total={data.total} offset={offset} onChange={setOffset} />}
+                </>
+              )
+            }}
+          </ResourceState>
+        )
+      )}
+      {removing && (
+        <ServerConfirm
+          title={`Xóa lượt điểm danh của ${removing.student_id}?`}
+          description={`${removing.checkin_date} · ${removing.checkin_time}. Xóa mềm lượt đã chọn, không xóa sinh viên.`}
+          onClose={() => setRemoving(null)}
+          onConfirm={async signal => {
+            await api.request(`/checkins/${encodeURIComponent(removing.checkin_id)}`, {
+              method: 'DELETE',
+              signal,
+            })
+            resource.reload()
+          }}
+        />
+      )}
+      {stats && (
+        <StudentReport
+          row={stats}
+          course={stats.subject_id || course}
+          from={tab === 'day' ? date : from}
+          to={tab === 'day' ? date : to}
+          onClose={() => setStats(null)}
+        />
+      )}
+    </>
+  )
+}
+
+function StudentReport({ row, course, from, to, onClose }) {
+  const [offset, setOffset] = useState(0)
+  const history = useServerResource(
+    '/checkins' +
+      queryString({
+        subject_id: course,
+        student_id: row.student_id,
+        date_from: from,
+        date_to: to,
+        sort: sortValue('-checkin_date'),
+        limit: 25,
+        offset,
+      })
+  )
+  const summary = useServerResource(
+    course
+      ? `/subjects/${encodeURIComponent(course)}/attendance-summary` +
+          queryString({ date_from: from, date_to: to })
+      : null
+  )
+  const totals = summary.data?.items?.find(item => item.student_id === row.student_id)
+  return (
+    <Dialog
+      open
+      title={`Thống kê ${row.full_name || row.student_name || row.student_id}`}
+      onClose={onClose}
+      footer={
+        <Button variant="secondary" onClick={onClose}>
+          Đóng
+        </Button>
+      }
+    >
+      <p>
+        {row.student_id}
+        {course ? ` · ${course}` : ''}
+      </p>
+      <p className="ui-hint">
+        {from ? displayDate(from) : 'Từ đầu'} — {to ? displayDate(to) : 'hiện tại'}
+      </p>
+      <RequestError error={summary.error} />
+      {totals && (
+        <dl className="portal-report-summary">
+          <div>
+            <dt>Có mặt</dt>
+            <dd>{totals.present_count ?? '—'}</dd>
+          </div>
+          <div>
+            <dt>Vắng</dt>
+            <dd>{totals.absent_count ?? '—'}</dd>
+          </div>
+          <div>
+            <dt>Tỷ lệ</dt>
+            <dd>
+              {typeof totals.attendance_rate === 'number'
+                ? `${Math.round(totals.attendance_rate * 100)}%`
+                : '—'}
+            </dd>
+          </div>
+        </dl>
+      )}
+      <ResourceState resource={history}>
+        {data => (
+          <>
+            <DataTable
+              caption="Lịch sử sinh viên"
+              rowKey="checkin_id"
+              rows={data.items}
+              columns={[
+                { key: 'subject_id', label: 'Môn' },
+                {
+                  key: 'checkin_date',
+                  label: 'Ngày',
+                  render: item => displayDate(item.checkin_date),
+                },
+                { key: 'checkin_time', label: 'Giờ ghi nhận' },
+              ]}
+              empty={<EmptyState title="Chưa có lượt trong khoảng đã chọn" />}
+            />
+            <Pager total={data.total} offset={offset} onChange={setOffset} />
+          </>
+        )}
+      </ResourceState>
+    </Dialog>
+  )
+}

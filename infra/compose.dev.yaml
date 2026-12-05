@@ -1,0 +1,13 @@
+# Local development override: exposes backend (:8080) & AI (:8000) on localhost
+# so Vite dev server (npm run dev) can hot-reload UI against Docker services.
+# Usage: docker compose -f infra/compose.yaml -f infra/compose.dev.yaml --env-file infra/.env up -d --wait
+services:
+  ai:
+    ports:
+      - '127.0.0.1:8000:8000'
+  backend:
+    ports:
+      - '127.0.0.1:8080:8080'
+    environment:
+      SPRING_PROFILES_ACTIVE: demo
+      IRIAEGIS_DEMO_PASSWORD: ${IRIAEGIS_DEMO_PASSWORD:-Local-IriAegis-26T}

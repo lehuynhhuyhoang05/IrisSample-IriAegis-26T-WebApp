@@ -1,0 +1,107 @@
+name: Docker Compose smoke & DB recovery
+
+on:
+  pull_request:
+  push:
+    paths:
+      - 'infra/**'
+      - 'ai/**'
+      - 'backend/**'
+      - 'src/**'
+      - 'package*.json'
+      - '.github/workflows/docker-smoke.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-smoke-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compose-smoke:
+    name: Build 4-service stack, smoke test & backup/restore drill
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      DATABASE_PASSWORD: ci-smoke-db-password
+      IRIAEGIS_BOOTSTRAP_ADMIN_EMAIL: root@iriaegis.test
+      IRIAEGIS_BOOTSTRAP_ADMIN_PASSWORD: Ci-Smoke-Password-26T!
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+
+      - name: Start full Compose stack (db, ai, backend, web)
+        run: |
+          IRIAEGIS_JWT_KEY="$(openssl rand -base64 32)"
+          echo "::add-mask::$IRIAEGIS_JWT_KEY"
+          printf 'IRIAEGIS_JWT_KEY=%s\n' "$IRIAEGIS_JWT_KEY" >> "$GITHUB_ENV"
+          export IRIAEGIS_JWT_KEY
+          docker compose -f infra/compose.yaml up -d --build --wait
+
+      - name: Smoke test Nginx proxy, AI health, auth, backup & restore drill
+        run: |
+          set -euo pipefail
+          # 1. Verify SPA, same-origin proxies, signed flash challenge (V15), and pgvector HNSW (V16)
+          curl -fsS http://127.0.0.1:8081/ | grep -qi '<html'
+          curl -fsS http://127.0.0.1:8081/api/v1/health | grep -q '"status"'
+          curl -fsS http://127.0.0.1:8081/liveness-api/health | grep -q '"arcface-w600k-mbf-512d"'
+          curl -fsS -X POST http://127.0.0.1:8081/api/v1/liveness/challenge \
+            | grep -q '"signature"'
+          docker compose -f infra/compose.yaml exec -T db \
+            psql -U iriaegis -d iriaegis -tAc "SELECT extversion FROM pg_extension WHERE extname = 'vector';" \
+            | grep -q '^0\.8\.'
+
+          # 2. Authenticate as bootstrap root admin, finish first-login password change, and create a subject
+          INIT_TOKEN="$(curl -fsS -X POST http://127.0.0.1:8081/api/v1/auth/login \
+            -H 'Content-Type: application/json' \
+            -d "{\"email\":\"$IRIAEGIS_BOOTSTRAP_ADMIN_EMAIL\",\"password\":\"$IRIAEGIS_BOOTSTRAP_ADMIN_PASSWORD\"}" \
+            | python3 -c 'import json,sys; print(json.load(sys.stdin)["access_token"])')"
+
+          NEW_PW="Ci-Smoke-Rotated-26T!"
+          curl -fsS -X POST http://127.0.0.1:8081/api/v1/auth/change-password \
+            -H "Authorization: Bearer $INIT_TOKEN" \
+            -H 'Content-Type: application/json' \
+            -d "{\"current_password\":\"$IRIAEGIS_BOOTSTRAP_ADMIN_PASSWORD\",\"new_password\":\"$NEW_PW\"}"
+
+          TOKEN="$(curl -fsS -X POST http://127.0.0.1:8081/api/v1/auth/login \
+            -H 'Content-Type: application/json' \
+            -d "{\"email\":\"$IRIAEGIS_BOOTSTRAP_ADMIN_EMAIL\",\"password\":\"$NEW_PW\"}" \
+            | python3 -c 'import json,sys; print(json.load(sys.stdin)["access_token"])')"
+
+          curl -fsS -X POST http://127.0.0.1:8081/api/v1/subjects \
+            -H "Authorization: Bearer $TOKEN" \
+            -H 'Content-Type: application/json' \
+            -d '{"subject_id":"OPS101","subject_name":"Ops Smoke Course","start_date":"25/11/2026"}' \
+            | grep -q 'OPS101'
+
+          # 3. Backup -> mutate (delete subject) -> restore -> verify restored
+          DUMP="$(bash infra/scripts/backup-db.sh backups)"
+          echo "Created backup: $DUMP"
+
+          curl -fsS -X DELETE http://127.0.0.1:8081/api/v1/subjects/OPS101 \
+            -H "Authorization: Bearer $TOKEN"
+          STATUS_AFTER_DEL="$(curl -s -o /dev/null -w '%{http_code}' \
+            -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8081/api/v1/subjects/OPS101)"
+          test "$STATUS_AFTER_DEL" = "404"
+
+          docker compose -f infra/compose.yaml stop backend
+          bash infra/scripts/restore-db.sh "$DUMP"
+          docker compose -f infra/compose.yaml start backend
+
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8081/api/v1/health >/dev/null; then break; fi
+            sleep 1
+          done
+
+          curl -fsS -H "Authorization: Bearer $TOKEN" \
+            http://127.0.0.1:8081/api/v1/subjects/OPS101 | grep -q 'Ops Smoke Course'
+          echo "Backup/restore drill verified successfully."
+
+      - name: Logs on failure
+        if: failure()
+        run: docker compose -f infra/compose.yaml logs --no-color --tail 80
+
+      - name: Tear down stack
+        if: always()
+        run: docker compose -f infra/compose.yaml down -v

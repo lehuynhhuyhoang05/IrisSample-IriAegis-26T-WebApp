@@ -1,0 +1,7 @@
+person_id,session_id,device,lighting,label,pai_type,path
+sv_01,s01,laptop_webcam,indoor_front,bonafide,none,samples/sv_01/webcam_bonafide_01.jpg
+sv_01,s02,safari_iphone,outdoor_shade,bonafide,none,samples/sv_01/iphone_bonafide_01.jpg
+sv_01,s03,laptop_webcam,indoor_front,attack,print,samples/sv_01/attack_print_01.jpg
+sv_01,s04,laptop_webcam,indoor_front,attack,screen_replay,samples/sv_01/attack_replay_01.jpg
+sv_02,s01,safari_iphone,indoor_front,bonafide,none,samples/sv_02/iphone_bonafide_01.jpg
+sv_02,s02,safari_iphone,indoor_front,attack,screen_replay,samples/sv_02/attack_replay_01.jpg
