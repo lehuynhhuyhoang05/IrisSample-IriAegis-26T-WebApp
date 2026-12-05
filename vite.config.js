@@ -21,6 +21,7 @@ export default defineConfig(({ mode }) => {
     },
   }
   return {
+    publicDir: 'frontend/public',
     plugins: [react(), tailwindcss()],
     optimizeDeps: { entries: ['index.html'] },
     server: {

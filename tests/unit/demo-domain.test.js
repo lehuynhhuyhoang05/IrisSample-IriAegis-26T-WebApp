@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { classifyAttendance, command, coursesFor, roster, seedData, semesterReport, today, validateBackup } from '../../src/demo/data/demo-domain.js'
-import { csvText, parseCSV } from '../../src/shared/csv.js'
+import { classifyAttendance, command, coursesFor, roster, seedData, semesterReport, today, validateBackup } from '../../frontend/src/demo/data/demo-domain.js'
+import { csvText, parseCSV } from '../../frontend/src/shared/csv.js'
 
 test('dữ liệu mẫu liên kết đúng và hỗ trợ kiểm thử các vai trò, lớp học, điểm danh và báo cáo', () => {
   const db = seedData(), date = today()

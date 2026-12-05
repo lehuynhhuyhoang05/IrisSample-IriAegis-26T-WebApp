@@ -4,7 +4,7 @@
 
 ## Key Concepts
 
-- **quality.yml** (5 connections) — `.github/workflows/quality.yml`
+- **quality.yml** (6 connections) — `.github/workflows/quality.yml`
 - **quality** (5 connections) — `.github/workflows/quality.yml`
 - **on** (5 connections) — `.github/workflows/quality.yml`
 - **steps** (5 connections) — `.github/workflows/quality.yml`
@@ -31,7 +31,7 @@
 
 ## Relationships
 
-- No strong cross-community connections detected
+- [Community 27](Community_27.md) (1 shared connections)
 
 ## Source Files
 
@@ -39,7 +39,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 23 (100%)
+- EXTRACTED: 24 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

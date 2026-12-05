@@ -28,10 +28,10 @@
 
 ## Relationships
 
-- [Community 38](Community_38.md) (8 shared connections)
+- [Community 38](Community_38.md) (9 shared connections)
 - [Community 46](Community_46.md) (7 shared connections)
-- [Community 47](Community_47.md) (5 shared connections)
-- [Community 13](Community_13.md) (2 shared connections)
+- [Community 47](Community_47.md) (4 shared connections)
+- [Community 0](Community_0.md) (2 shared connections)
 
 ## Source Files
 

@@ -1,6 +1,6 @@
 /* global localStorage */
 import { test, expect } from '@playwright/test'
-import { localDate, seedData, today } from '../../src/demo/data/demo-domain.js'
+import { localDate, seedData, today } from '../../frontend/src/demo/data/demo-domain.js'
 
 test.use({ viewport: { width: 390, height: 844 } })
 

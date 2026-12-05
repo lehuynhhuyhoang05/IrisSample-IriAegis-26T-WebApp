@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { faceGuide, isFaceInsideGuide } from '../../src/liveness/face-guide.js'
+import { faceGuide, isFaceInsideGuide } from '../../frontend/src/liveness/face-guide.js'
 
 test('guide matches native contour bounds at portrait and landscape sizes', () => {
   const guide = faceGuide(400, 500)

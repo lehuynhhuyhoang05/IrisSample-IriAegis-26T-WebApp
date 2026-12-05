@@ -6,9 +6,9 @@
 
 - **integration** (6 connections) — `.github/workflows/java-integration.yml`
 - **with** (6 connections) — `.github/workflows/java-integration.yml`
+- **java-integration.yml** (5 connections) — `.github/workflows/java-integration.yml`
 - **steps** (5 connections) — `.github/workflows/java-integration.yml`
 - **postgres** (5 connections) — `.github/workflows/java-integration.yml`
-- **java-integration.yml** (4 connections) — `.github/workflows/java-integration.yml`
 - **on** (4 connections) — `.github/workflows/java-integration.yml`
 - **env** (4 connections) — `.github/workflows/java-integration.yml`
 - **env** (3 connections) — `.github/workflows/java-integration.yml`
@@ -33,7 +33,7 @@
 
 ## Relationships
 
-- No strong cross-community connections detected
+- [Community 27](Community_27.md) (1 shared connections)
 
 ## Source Files
 
@@ -41,7 +41,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 34 (100%)
+- EXTRACTED: 35 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

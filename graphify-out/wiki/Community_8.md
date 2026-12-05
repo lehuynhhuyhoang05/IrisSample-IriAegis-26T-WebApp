@@ -1,10 +1,11 @@
 # Community 8
 
-> 9 nodes
+> 10 nodes
 
 ## Key Concepts
 
 - **Thiết kế IriAegis Web** (9 connections) — `docs/design/DESIGN.md`
+- **DESIGN.md** (2 connections) — `docs/design/DESIGN.md`
 - **Bố cục điều hướng** (1 connections) — `docs/design/DESIGN.md`
 - **Chuyển động tương tác** (1 connections) — `docs/design/DESIGN.md`
 - **Kiểm tra** (1 connections) — `docs/design/DESIGN.md`
@@ -16,7 +17,7 @@
 
 ## Relationships
 
-- [Community 66](Community_66.md) (1 shared connections)
+- [Community 27](Community_27.md) (1 shared connections)
 
 ## Source Files
 
@@ -24,7 +25,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 9 (100%)
+- EXTRACTED: 10 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

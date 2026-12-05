@@ -1,26 +1,46 @@
 # Community 51
 
-> 5 nodes
+> 25 nodes
 
 ## Key Concepts
 
-- **Chương 2. Deep Metric Learning — Giải mã triệt để con số "69% giống Donald Trump"** (5 connections) — `docs/engineering/ai-cs-study-guide.md`
-- **2.1. Từ Classification truyền thống đến Open-Set Metric Learning** (1 connections) — `docs/engineering/ai-cs-study-guide.md`
-- **2.2. ArcFace Loss (Deng et al., CVPR 2019) hoạt động như thế nào?** (1 connections) — `docs/engineering/ai-cs-study-guide.md`
-- **2.3. Giải phẫu vụ "Mặt bạn vs Donald Trump = 69%" và lỗi nghiệp vụ ẩn sau nó** (1 connections) — `docs/engineering/ai-cs-study-guide.md`
-- **2.4. Score Calibration — Biến Cosine thành Xác suất có ý nghĩa thật** (1 connections) — `docs/engineering/ai-cs-study-guide.md`
+- **ai-tests.yml** (6 connections) — `.github/workflows/ai-tests.yml`
+- **pytest** (5 connections) — `.github/workflows/ai-tests.yml`
+- **steps** (5 connections) — `.github/workflows/ai-tests.yml`
+- **on** (4 connections) — `.github/workflows/ai-tests.yml`
+- **with** (4 connections) — `.github/workflows/ai-tests.yml`
+- **concurrency** (3 connections) — `.github/workflows/ai-tests.yml`
+- **jobs** (2 connections) — `.github/workflows/ai-tests.yml`
+- **push** (2 connections) — `.github/workflows/ai-tests.yml`
+- **permissions** (2 connections) — `.github/workflows/ai-tests.yml`
+- **cancel-in-progress** (1 connections) — `.github/workflows/ai-tests.yml`
+- **group** (1 connections) — `.github/workflows/ai-tests.yml`
+- **name** (1 connections) — `.github/workflows/ai-tests.yml`
+- **pull_request** (1 connections) — `.github/workflows/ai-tests.yml`
+- **workflow_dispatch** (1 connections) — `.github/workflows/ai-tests.yml`
+- **contents** (1 connections) — `.github/workflows/ai-tests.yml`
+- **paths** (1 connections) — `.github/workflows/ai-tests.yml`
+- **name** (1 connections) — `.github/workflows/ai-tests.yml`
+- **runs-on** (1 connections) — `.github/workflows/ai-tests.yml`
+- **timeout-minutes** (1 connections) — `.github/workflows/ai-tests.yml`
+- **name** (1 connections) — `.github/workflows/ai-tests.yml`
+- **run** (1 connections) — `.github/workflows/ai-tests.yml`
+- **uses** (1 connections) — `.github/workflows/ai-tests.yml`
+- **cache** (1 connections) — `.github/workflows/ai-tests.yml`
+- **cache-dependency-path** (1 connections) — `.github/workflows/ai-tests.yml`
+- **python-version** (1 connections) — `.github/workflows/ai-tests.yml`
 
 ## Relationships
 
-- [Community 16](Community_16.md) (1 shared connections)
+- [Community 27](Community_27.md) (1 shared connections)
 
 ## Source Files
 
-- `docs/engineering/ai-cs-study-guide.md`
+- `.github/workflows/ai-tests.yml`
 
 ## Audit Trail
 
-- EXTRACTED: 5 (100%)
+- EXTRACTED: 25 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

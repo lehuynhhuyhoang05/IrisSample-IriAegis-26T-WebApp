@@ -7,7 +7,7 @@ on:
       - 'infra/**'
       - 'ai/**'
       - 'backend/**'
-      - 'src/**'
+      - 'frontend/**'
       - 'package*.json'
       - '.github/workflows/docker-smoke.yml'
   workflow_dispatch:

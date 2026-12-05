@@ -16,9 +16,9 @@
 - icons.js `EXTRACTED`
 - DemoCatalogPage.jsx `EXTRACTED`
 - DemoPortal.jsx `EXTRACTED`
+- ServerAttendancePage.jsx `EXTRACTED`
 - ServerPortal.jsx `EXTRACTED`
 - DemoControls.jsx `EXTRACTED`
-- ServerAttendancePage.jsx `EXTRACTED`
 - DemoAttendancePage.jsx `EXTRACTED`
 - ServerReportsPage.jsx `EXTRACTED`
 - DemoReportsPage.jsx `EXTRACTED`
@@ -31,8 +31,8 @@
 - ServerSessionProvider.jsx `EXTRACTED`
 - ServerEmailPage.jsx `EXTRACTED`
 - DemoCheckinTool.jsx `EXTRACTED`
-- DemoAuthPage.jsx `EXTRACTED`
 - ClassroomSessionPanel.jsx `EXTRACTED`
+- DemoAuthPage.jsx `EXTRACTED`
 - *…and 28 more `imports_from` connection(s) not listed (lowest-degree first to go)*
 
 ---

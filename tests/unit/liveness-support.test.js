@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { cameraMeasurementContext, rememberFlashCheck, flashSupportReport } from '../../src/liveness/support-report.js'
-import { FlashSampler } from '../../src/liveness/flash-challenge.js'
+import { cameraMeasurementContext, rememberFlashCheck, flashSupportReport } from '../../frontend/src/liveness/support-report.js'
+import { FlashSampler } from '../../frontend/src/liveness/flash-challenge.js'
 
 test('support camera context excludes device identifiers and handles unsupported capabilities', () => {
   const context = cameraMeasurementContext({

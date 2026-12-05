@@ -1,33 +1,33 @@
 # ApiError
 
-> God node · 66 connections · `backend/src/main/java/vn/iriaegis/web/ApiError.java`
+> God node · 102 connections · `backend/src/main/java/vn/iriaegis/web/ApiError.java`
 
-**Community:** [Community 3](Community_3.md)
+**Community:** [Community 56](Community_56.md)
 
 ## Connections by Relation
 
 ### calls
 - .requireReadyAccount() `EXTRACTED`
+- .identifyAndRecord() `EXTRACTED`
+- .verifyAndRecord() `EXTRACTED`
+- .verifyQrCheckin() `EXTRACTED`
 - .create() `EXTRACTED`
+- .record() `EXTRACTED`
 - .parse() `EXTRACTED`
 - .register() `EXTRACTED`
 - .login() `EXTRACTED`
+- .verifyAndConsume() `EXTRACTED`
 - .create() `EXTRACTED`
 - .lockForProfileChange() `EXTRACTED`
+- .qrCheckin() `EXTRACTED`
+- .biometricVerificationBindsSingleUseSessionChecksLivenessAndMatches1To1() `EXTRACTED`
 - .check() `EXTRACTED`
+- .identify() `EXTRACTED`
+- .verify() `EXTRACTED`
+- .enrollSelfFace() `EXTRACTED`
 - .enqueue() `EXTRACTED`
 - .close() `EXTRACTED`
-- .change() `EXTRACTED`
-- .requireSubject() `EXTRACTED`
-- .enqueue() `EXTRACTED`
-- .enqueue() `EXTRACTED`
-- .login() `EXTRACTED`
-- .start() `EXTRACTED`
-- .detail() `EXTRACTED`
-- Dashboard `EXTRACTED`
-- .publicInfo() `EXTRACTED`
-- .get() `EXTRACTED`
-- *…and 11 more `calls` connection(s) not listed (lowest-degree first to go)*
+- *…and 34 more `calls` connection(s) not listed (lowest-degree first to go)*
 
 ### contains
 - ApiError.java `EXTRACTED`
@@ -35,26 +35,26 @@
 
 ### imports
 - ReportEmailJobs.java `EXTRACTED`
+- BiometricVerification.java `EXTRACTED`
+- Attendance.java `EXTRACTED`
+- LivenessChallengeService.java `EXTRACTED`
 - StudentCsvJobs.java `EXTRACTED`
 - Students.java `EXTRACTED`
 - StudentAuth.java `EXTRACTED`
 - Accounts.java `EXTRACTED`
-- PasswordRecovery.java `EXTRACTED`
 - Subjects.java `EXTRACTED`
+- PasswordRecovery.java `EXTRACTED`
+- PublicCheckinController.java `EXTRACTED`
 - ClassSessions.java `EXTRACTED`
 - AuthController.java `EXTRACTED`
 - Sessions.java `EXTRACTED`
+- BiometricAttendanceController.java `EXTRACTED`
+- StudentPortalController.java `EXTRACTED`
+- HttpAiClient.java `EXTRACTED`
 - EmailRecipients.java `EXTRACTED`
+- BiometricApiTest.java `EXTRACTED`
 - JobController.java `EXTRACTED`
-- StudentPortalService.java `EXTRACTED`
-- StudentCsvController.java `EXTRACTED`
-- SubjectInput.java `EXTRACTED`
-- PhotoNormalizer.java `EXTRACTED`
-- StudentCsv.java `EXTRACTED`
-- StudentPhotos.java `EXTRACTED`
-- AuthRateLimiter.java `EXTRACTED`
-- AuthRateLimiterTest.java `EXTRACTED`
-- *…and 3 more `imports` connection(s) not listed (lowest-degree first to go)*
+- *…and 14 more `imports` connection(s) not listed (lowest-degree first to go)*
 
 ### method
 - .invalid() `EXTRACTED`
@@ -66,7 +66,9 @@
 - org.slf4j.Logger `EXTRACTED`
 - .handle() `EXTRACTED`
 - .invalidImage() `EXTRACTED`
+- .missing() `EXTRACTED`
 - .invalidToken() `EXTRACTED`
+- .unavailable() `EXTRACTED`
 - .duplicate() `EXTRACTED`
 - .missing() `EXTRACTED`
 

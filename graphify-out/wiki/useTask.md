@@ -1,6 +1,6 @@
 # useTask()
 
-> God node · 54 connections · `src/shared/use-task.js`
+> God node · 54 connections · `frontend/src/shared/use-task.js`
 
 **Community:** [Community 0](Community_0.md)
 
@@ -22,11 +22,11 @@
 - ServerEntityForm() `EXTRACTED`
 - StudentPhotoDialog() `EXTRACTED`
 - CsvImportDialog() `EXTRACTED`
+- AttendanceStep() `EXTRACTED`
 - ServerDetailPage() `EXTRACTED`
+- StudentPortal() `EXTRACTED`
 - DemoAuthPage() `EXTRACTED`
 - FaceFlow() `EXTRACTED`
-- AttendanceStep() `EXTRACTED`
-- ServerAuthPage() `EXTRACTED`
 - *…and 11 more `calls` connection(s) not listed (lowest-degree first to go)*
 
 ### contains
@@ -34,9 +34,9 @@
 
 ### imports
 - DemoCatalogPage.jsx `EXTRACTED`
+- ServerAttendancePage.jsx `EXTRACTED`
 - ServerPortal.jsx `EXTRACTED`
 - DemoControls.jsx `EXTRACTED`
-- ServerAttendancePage.jsx `EXTRACTED`
 - DemoAttendancePage.jsx `EXTRACTED`
 - ServerReportsPage.jsx `EXTRACTED`
 - ServerDetailPage.jsx `EXTRACTED`
@@ -45,8 +45,8 @@
 - ServerResourceControls.jsx `EXTRACTED`
 - ServerEmailPage.jsx `EXTRACTED`
 - DemoCheckinTool.jsx `EXTRACTED`
-- DemoAuthPage.jsx `EXTRACTED`
 - ClassroomSessionPanel.jsx `EXTRACTED`
+- DemoAuthPage.jsx `EXTRACTED`
 - ServerEntityForm.jsx `EXTRACTED`
 - StudentPortal.jsx `EXTRACTED`
 - CsvImportDialog.jsx `EXTRACTED`

@@ -42,7 +42,7 @@ _AI_DIR = Path(__file__).resolve().parent
 _DEFAULT_PAD_PATH = _DEFAULT_PAD_27_PATH
 _DEFAULT_ONNX_EMBED_PATH = _AI_DIR / "models" / "w600k_mbf.onnx"
 _DEFAULT_TFLITE_EMBED_PATH = _AI_DIR / "models" / "mobile_face_net.tflite"
-_DEFAULT_LANDMARKER_PATH = _AI_DIR.parent / "public" / "models" / "face-landmarker" / "face_landmarker.task"
+_DEFAULT_LANDMARKER_PATH = _AI_DIR.parent / "frontend" / "public" / "models" / "face-landmarker" / "face_landmarker.task"
 
 
 @dataclass(frozen=True)
