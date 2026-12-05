@@ -1,26 +1,34 @@
 # Community 77
 
-> 5 nodes
+> 13 nodes
 
 ## Key Concepts
 
-- **Chương 3. Thống kê Sinh trắc học & Đánh giá Khoa học (NIST FRTE & ISO/IEC 30107-3)** (5 connections) — `docs/engineering/ai-cs-study-guide.md`
-- **3.1. Xác minh 1:1 (Verification) — Các chỉ số bắt buộc phải thuộc lòng** (1 connections) — `docs/engineering/ai-cs-study-guide.md`
-- **3.2. Nhận diện 1:N (Kiosk) — Bẫy xác suất Union Bound mà 90% Dev bị dính** (1 connections) — `docs/engineering/ai-cs-study-guide.md`
-- **3.3. Chống giả mạo (PAD — Chuẩn ISO/IEC 30107-3)** (1 connections) — `docs/engineering/ai-cs-study-guide.md`
-- **3.4. Lỗi chí mạng nhất khi đánh giá AI: Data Leakage theo người** (1 connections) — `docs/engineering/ai-cs-study-guide.md`
+- **Đối chiếu Web với API nhóm 1** (8 connections) — `docs/archive/api-server-comparison.md`
+- **5. Phần nhóm 1 cần chốt** (4 connections) — `docs/archive/api-server-comparison.md`
+- **api-server-comparison.md** (2 connections) — `docs/archive/api-server-comparison.md`
+- **2. Các phần thiếu / chưa khớp đã sửa** (2 connections) — `docs/archive/api-server-comparison.md`
+- **1. Kết quả** (1 connections) — `docs/archive/api-server-comparison.md`
+- **3. Ma trận toàn bộ operation Web** (1 connections) — `docs/archive/api-server-comparison.md`
+- **4. Có chức năng nào thừa không?** (1 connections) — `docs/archive/api-server-comparison.md`
+- **5.1. Hai path bị khai báo trùng** (1 connections) — `docs/archive/api-server-comparison.md`
+- **5.2. YAML và source backend cũ** (1 connections) — `docs/archive/api-server-comparison.md`
+- **5.3. Các phần chưa có API** (1 connections) — `docs/archive/api-server-comparison.md`
+- **6. Bằng chứng kiểm tra** (1 connections) — `docs/archive/api-server-comparison.md`
+- **7. Chạy lại khi API thay đổi** (1 connections) — `docs/archive/api-server-comparison.md`
+- **Bổ sung luồng FE ngày 17/11/2026** (1 connections) — `docs/archive/api-server-comparison.md`
 
 ## Relationships
 
-- [Community 16](Community_16.md) (1 shared connections)
+- [Community 27](Community_27.md) (1 shared connections)
 
 ## Source Files
 
-- `docs/engineering/ai-cs-study-guide.md`
+- `docs/archive/api-server-comparison.md`
 
 ## Audit Trail
 
-- EXTRACTED: 5 (100%)
+- EXTRACTED: 13 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

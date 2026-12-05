@@ -6,7 +6,7 @@ import {
   formatBytes,
   isSupportedImageFile,
   prepareFacePhoto,
-} from '../../src/shared/prepare-photo.js'
+} from '../../frontend/src/shared/prepare-photo.js'
 
 test('formatBytes formats bytes, KB, and MB clearly', () => {
   assert.equal(formatBytes(512), '512 B')

@@ -77,7 +77,7 @@ test('Java Server manages a roster and records attendance through the Web', asyn
     await dialog.getByRole('button', { name: 'Lưu sinh viên', exact: true }).click()
     await expect(page.getByRole('heading', { name: 'Sinh viên sau cập nhật', exact: true })).toBeVisible()
     await page.getByRole('button', { name: 'Xem / cập nhật ảnh' }).click()
-    await dialog.getByLabel('Hoặc chọn ảnh JPEG / PNG').setInputFiles('src/assets/android/ic_app_logo.png')
+    await dialog.getByLabel('Hoặc chọn ảnh JPEG / PNG').setInputFiles('frontend/src/assets/android/ic_app_logo.png')
     await dialog.getByRole('button', { name: 'Lưu ảnh lên server' }).click()
     await expect(dialog.getByText('Đã lưu ảnh lên server.')).toBeVisible()
     const closeDialog = dialog.getByRole('button', { name: 'Đóng', exact: true }).last()

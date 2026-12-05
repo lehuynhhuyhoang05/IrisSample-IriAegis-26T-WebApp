@@ -5,7 +5,7 @@ on:
   push:
     paths:
       - 'ai/**'
-      - 'public/models/**'
+      - 'frontend/public/models/**'
       - '.github/workflows/ai-tests.yml'
   workflow_dispatch:
 

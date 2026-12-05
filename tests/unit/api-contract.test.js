@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { requestErrors, responseErrors } from '../../scripts/openapi-contract.mjs'
 import { audit } from '../../scripts/audit-api.mjs'
-import { attendanceBody, changePasswordBody, entityBody, loginBody, reportBody, resetBody, sortValue } from '../../src/server/api/api-contract.js'
+import { attendanceBody, changePasswordBody, entityBody, loginBody, reportBody, resetBody, sortValue } from '../../frontend/src/server/api/api-contract.js'
 
 test('mọi operation Web có vị trí triển khai; không có mapping endpoint tự tạo', () => {
   const result = audit(); assert.deepEqual(result.missing, []); assert.deepEqual(result.extra, []); assert.equal(result.excluded.length, 3)

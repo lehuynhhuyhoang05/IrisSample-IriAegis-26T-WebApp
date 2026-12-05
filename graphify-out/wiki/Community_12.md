@@ -6,11 +6,11 @@
 
 - **spring** (6 connections) — `backend/src/main/resources/application.yml`
 - **server** (5 connections) — `backend/src/main/resources/application.yml`
+- **application.yml** (4 connections) — `backend/src/main/resources/application.yml`
 - **pool** (4 connections) — `backend/src/main/resources/application.yml`
 - **iriaegis** (4 connections) — `backend/src/main/resources/application.yml`
 - **properties** (4 connections) — `backend/src/main/resources/application.yml`
 - **datasource** (4 connections) — `backend/src/main/resources/application.yml`
-- **application.yml** (3 connections) — `backend/src/main/resources/application.yml`
 - **auth** (3 connections) — `backend/src/main/resources/application.yml`
 - **biometrics** (3 connections) — `backend/src/main/resources/application.yml`
 - **multipart** (3 connections) — `backend/src/main/resources/application.yml`
@@ -33,7 +33,7 @@
 
 ## Relationships
 
-- No strong cross-community connections detected
+- [Community 20](Community_20.md) (1 shared connections)
 
 ## Source Files
 
@@ -41,7 +41,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 37 (100%)
+- EXTRACTED: 38 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

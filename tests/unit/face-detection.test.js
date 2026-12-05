@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { detectionRegion, normalizeDetections } from '../../src/camera/visible-face-detection.js'
+import { detectionRegion, normalizeDetections } from '../../frontend/src/camera/visible-face-detection.js'
 
 const detection = (x, y, w, h, score = 0.9) => ({ boundingBox: { originX: x, originY: y, width: w, height: h }, categories: [{ score }] })
 

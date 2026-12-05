@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import YAML from 'yaml'
-import { ApiError, createApiClient, listResult, normalizeBaseURL, queryString } from '../../src/server/api/api-client.js'
+import { ApiError, createApiClient, listResult, normalizeBaseURL, queryString } from '../../frontend/src/server/api/api-client.js'
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } })
 test('JWT refresh dùng chung cho request đồng thời, gửi lại với token mới', async () => {

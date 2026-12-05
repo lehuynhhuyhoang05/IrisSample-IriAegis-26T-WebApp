@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { LivenessStateMachine, angleDistance } from '../../src/liveness/liveness-state-machine.js'
-import { FLASH_LIMITS, FLASH_PROFILE, checkFlashMetrics, evaluateFlash, FlashSampler, lockCamera } from '../../src/liveness/flash-challenge.js'
-import { EyeCalibration, eyeAspectRatio } from '../../src/liveness/landmark-input.js'
+import { LivenessStateMachine, angleDistance } from '../../frontend/src/liveness/liveness-state-machine.js'
+import { FLASH_LIMITS, FLASH_PROFILE, checkFlashMetrics, evaluateFlash, FlashSampler, lockCamera } from '../../frontend/src/liveness/flash-challenge.js'
+import { EyeCalibration, eyeAspectRatio } from '../../frontend/src/liveness/landmark-input.js'
 
 function frames() {
   const logic = new LivenessStateMachine(0); let now = 0, index = 0

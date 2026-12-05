@@ -1,13 +1,11 @@
 # Community 28
 
-> 8 nodes
+> 6 nodes
 
 ## Key Concepts
 
 - **StudentPortalService** (12 connections) — `backend/src/main/java/vn/iriaegis/studentportal/StudentPortalService.java`
 - **Dashboard** (8 connections) — `backend/src/main/java/vn/iriaegis/studentportal/StudentPortalService.java`
-- **.StudentPortalController()** (5 connections) — `backend/src/main/java/vn/iriaegis/studentportal/StudentPortalController.java`
-- **.changePassword()** (5 connections) — `backend/src/main/java/vn/iriaegis/studentportal/StudentPortalService.java`
 - **.history()** (4 connections) — `backend/src/main/java/vn/iriaegis/studentportal/StudentPortalService.java`
 - **.StudentPortalService()** (3 connections) — `backend/src/main/java/vn/iriaegis/studentportal/StudentPortalService.java`
 - **AttendanceItem** (2 connections) — `backend/src/main/java/vn/iriaegis/studentportal/StudentPortalService.java`
@@ -15,21 +13,21 @@
 
 ## Relationships
 
-- [Community 3](Community_3.md) (6 shared connections)
-- [Community 10](Community_10.md) (5 shared connections)
-- [Community 11](Community_11.md) (4 shared connections)
-- [Community 7](Community_7.md) (4 shared connections)
-- [Community 5](Community_5.md) (2 shared connections)
+- [Community 115](Community_115.md) (5 shared connections)
+- [Community 3](Community_3.md) (3 shared connections)
+- [Community 29](Community_29.md) (2 shared connections)
+- [Community 33](Community_33.md) (2 shared connections)
+- [Community 76](Community_76.md) (2 shared connections)
+- [Community 56](Community_56.md) (1 shared connections)
 
 ## Source Files
 
-- `backend/src/main/java/vn/iriaegis/studentportal/StudentPortalController.java`
 - `backend/src/main/java/vn/iriaegis/studentportal/StudentPortalService.java`
 
 ## Audit Trail
 
-- EXTRACTED: 29 (94%)
-- INFERRED: 2 (6%)
+- EXTRACTED: 22 (96%)
+- INFERRED: 1 (4%)
 - AMBIGUOUS: 0 (0%)
 
 ---

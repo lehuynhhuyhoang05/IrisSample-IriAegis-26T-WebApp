@@ -1,38 +1,66 @@
 # Community 26
 
-> 13 nodes
+> 60 nodes
 
 ## Key Concepts
 
-- **docker-smoke.yml** (7 connections) — `.github/workflows/docker-smoke.yml`
-- **on** (4 connections) — `.github/workflows/docker-smoke.yml`
-- **concurrency** (3 connections) — `.github/workflows/docker-smoke.yml`
-- **docs/operations.md** (3 connections) — `docs/operations.md`
-- **push** (2 connections) — `.github/workflows/docker-smoke.yml`
-- **permissions** (2 connections) — `.github/workflows/docker-smoke.yml`
-- **cancel-in-progress** (1 connections) — `.github/workflows/docker-smoke.yml`
-- **group** (1 connections) — `.github/workflows/docker-smoke.yml`
-- **name** (1 connections) — `.github/workflows/docker-smoke.yml`
-- **pull_request** (1 connections) — `.github/workflows/docker-smoke.yml`
-- **workflow_dispatch** (1 connections) — `.github/workflows/docker-smoke.yml`
-- **contents** (1 connections) — `.github/workflows/docker-smoke.yml`
-- **paths** (1 connections) — `.github/workflows/docker-smoke.yml`
+- **Button()** (92 connections) — `frontend/src/ui/components.jsx`
+- **DemoCatalogPage.jsx** (53 connections) — `frontend/src/demo/catalog/DemoCatalogPage.jsx`
+- **DemoPortal.jsx** (52 connections) — `frontend/src/demo/DemoPortal.jsx`
+- **DemoControls.jsx** (47 connections) — `frontend/src/demo/components/DemoControls.jsx`
+- **DemoEmailPage.jsx** (36 connections) — `frontend/src/demo/reports/DemoEmailPage.jsx`
+- **useDemo()** (32 connections) — `frontend/src/demo/data/DemoProvider.jsx`
+- **CourseDetail()** (27 connections) — `frontend/src/demo/catalog/DemoCatalogPage.jsx`
+- **DemoCheckinTool.jsx** (27 connections) — `frontend/src/demo/attendance/DemoCheckinTool.jsx`
+- **DemoEmailPage()** (26 connections) — `frontend/src/demo/reports/DemoEmailPage.jsx`
+- **DemoCatalogPage()** (25 connections) — `frontend/src/demo/catalog/DemoCatalogPage.jsx`
+- **DemoAuthPage.jsx** (25 connections) — `frontend/src/demo/auth/DemoAuthPage.jsx`
+- **Content()** (23 connections) — `frontend/src/demo/DemoPortal.jsx`
+- **DemoProvider.jsx** (23 connections) — `frontend/src/demo/data/DemoProvider.jsx`
+- **DemoCheckinTool()** (21 connections) — `frontend/src/demo/attendance/DemoCheckinTool.jsx`
+- **Confirm()** (20 connections) — `frontend/src/demo/components/DemoControls.jsx`
+- **ImportDialog()** (20 connections) — `frontend/src/demo/components/DemoControls.jsx`
+- **EntityForm()** (19 connections) — `frontend/src/demo/catalog/DemoCatalogPage.jsx`
+- **ErrorNotice()** (19 connections) — `frontend/src/demo/components/DemoControls.jsx`
+- **go()** (17 connections) — `frontend/src/demo/components/DemoControls.jsx`
+- **DemoHomePage.jsx** (17 connections) — `frontend/src/demo/attendance/DemoHomePage.jsx`
+- **DemoSettingsPage.jsx** (17 connections) — `frontend/src/demo/settings/DemoSettingsPage.jsx`
+- **DemoAuthPage()** (15 connections) — `frontend/src/demo/auth/DemoAuthPage.jsx`
+- **PersonDetail()** (15 connections) — `frontend/src/demo/catalog/DemoCatalogPage.jsx`
+- **FaceFlow()** (15 connections) — `frontend/src/demo/components/DemoControls.jsx`
+- **isSuper()** (15 connections) — `frontend/src/demo/data/demo-domain.js`
+- *... and 35 more nodes in this community*
 
 ## Relationships
 
-- [Community 66](Community_66.md) (2 shared connections)
-- [Community 49](Community_49.md) (1 shared connections)
-- [Community 42](Community_42.md) (1 shared connections)
+- [Community 0](Community_0.md) (124 shared connections)
+- [Community 22](Community_22.md) (111 shared connections)
+- [Community 15](Community_15.md) (78 shared connections)
+- [Community 2](Community_2.md) (44 shared connections)
+- [Community 13](Community_13.md) (32 shared connections)
+- [Community 52](Community_52.md) (5 shared connections)
 
 ## Source Files
 
-- `.github/workflows/docker-smoke.yml`
-- `docs/operations.md`
+- `frontend/src/demo/DemoPortal.jsx`
+- `frontend/src/demo/attendance/DemoAttendancePage.jsx`
+- `frontend/src/demo/attendance/DemoCheckinTool.jsx`
+- `frontend/src/demo/attendance/DemoHomePage.jsx`
+- `frontend/src/demo/auth/DemoAuthPage.jsx`
+- `frontend/src/demo/catalog/DemoCatalogPage.jsx`
+- `frontend/src/demo/components/DemoControls.jsx`
+- `frontend/src/demo/data/DemoProvider.jsx`
+- `frontend/src/demo/data/demo-domain.js`
+- `frontend/src/demo/reports/DemoEmailPage.jsx`
+- `frontend/src/demo/settings/DemoBiometricsPage.jsx`
+- `frontend/src/demo/settings/DemoSettingsPage.jsx`
+- `frontend/src/ui/components.jsx`
+- `frontend/src/ui/icons.js`
 
 ## Audit Trail
 
-- EXTRACTED: 16 (100%)
-- INFERRED: 0 (0%)
+- EXTRACTED: 652 (99%)
+- INFERRED: 8 (1%)
 - AMBIGUOUS: 0 (0%)
 
 ---

@@ -1,33 +1,49 @@
 # Community 55
 
-> 12 nodes
+> 17 nodes
 
 ## Key Concepts
 
-- **Đối chiếu Web với API nhóm 1** (8 connections) — `docs/archive/DOI-CHIEU-API-SERVER.md`
-- **5. Phần nhóm 1 cần chốt** (4 connections) — `docs/archive/DOI-CHIEU-API-SERVER.md`
-- **2. Các phần thiếu / chưa khớp đã sửa** (2 connections) — `docs/archive/DOI-CHIEU-API-SERVER.md`
-- **1. Kết quả** (1 connections) — `docs/archive/DOI-CHIEU-API-SERVER.md`
-- **3. Ma trận toàn bộ operation Web** (1 connections) — `docs/archive/DOI-CHIEU-API-SERVER.md`
-- **4. Có chức năng nào thừa không?** (1 connections) — `docs/archive/DOI-CHIEU-API-SERVER.md`
-- **5.1. Hai path bị khai báo trùng** (1 connections) — `docs/archive/DOI-CHIEU-API-SERVER.md`
-- **5.2. YAML và source backend cũ** (1 connections) — `docs/archive/DOI-CHIEU-API-SERVER.md`
-- **5.3. Các phần chưa có API** (1 connections) — `docs/archive/DOI-CHIEU-API-SERVER.md`
-- **6. Bằng chứng kiểm tra** (1 connections) — `docs/archive/DOI-CHIEU-API-SERVER.md`
-- **7. Chạy lại khi API thay đổi** (1 connections) — `docs/archive/DOI-CHIEU-API-SERVER.md`
-- **Bổ sung luồng FE ngày 17/11/2026** (1 connections) — `docs/archive/DOI-CHIEU-API-SERVER.md`
+- **RootAdminBootstrap.java** (14 connections) — `backend/src/main/java/vn/iriaegis/system/RootAdminBootstrap.java`
+- **org.springframework.stereotype.Component** (12 connections)
+- **DemoSeed.java** (10 connections) — `backend/src/main/java/vn/iriaegis/system/DemoSeed.java`
+- **DemoSeed** (9 connections) — `backend/src/main/java/vn/iriaegis/system/DemoSeed.java`
+- **RootAdminBootstrap** (8 connections) — `backend/src/main/java/vn/iriaegis/system/RootAdminBootstrap.java`
+- **org.slf4j.Logger** (8 connections)
+- **value** (7 connections)
+- **.run()** (5 connections) — `backend/src/main/java/vn/iriaegis/system/DemoSeed.java`
+- **.run()** (5 connections) — `backend/src/main/java/vn/iriaegis/system/RootAdminBootstrap.java`
+- **org.springframework.boot.ApplicationArguments** (4 connections)
+- **org.springframework.boot.ApplicationRunner** (4 connections)
+- **.DemoSeed()** (3 connections) — `backend/src/main/java/vn/iriaegis/system/DemoSeed.java`
+- **.RootAdminBootstrap()** (3 connections) — `backend/src/main/java/vn/iriaegis/system/RootAdminBootstrap.java`
+- **.seedTeacher()** (2 connections) — `backend/src/main/java/vn/iriaegis/system/DemoSeed.java`
+- **org.springframework.context.annotation.Profile** (2 connections)
+- **Override** (1 connections)
+- **Override** (1 connections)
 
 ## Relationships
 
-- [Community 27](Community_27.md) (1 shared connections)
+- [Community 33](Community_33.md) (9 shared connections)
+- [Community 76](Community_76.md) (7 shared connections)
+- [Community 3](Community_3.md) (5 shared connections)
+- [Community 29](Community_29.md) (5 shared connections)
+- [Community 36](Community_36.md) (5 shared connections)
+- [Community 1](Community_1.md) (3 shared connections)
+- [Community 4](Community_4.md) (3 shared connections)
+- [Community 7](Community_7.md) (2 shared connections)
+- [Community 9](Community_9.md) (1 shared connections)
+- [Community 56](Community_56.md) (1 shared connections)
+- [Community 94](Community_94.md) (1 shared connections)
 
 ## Source Files
 
-- `docs/archive/DOI-CHIEU-API-SERVER.md`
+- `backend/src/main/java/vn/iriaegis/system/DemoSeed.java`
+- `backend/src/main/java/vn/iriaegis/system/RootAdminBootstrap.java`
 
 ## Audit Trail
 
-- EXTRACTED: 12 (100%)
+- EXTRACTED: 70 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

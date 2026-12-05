@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { seedData, command, today } from '../../src/demo/data/demo-domain.js'
-import { reportRows, reportCSV } from '../../src/demo/reports/report-data.js'
-import { encryptBackup, decryptBackup } from '../../src/demo/settings/backup-crypto.js'
+import { seedData, command, today } from '../../frontend/src/demo/data/demo-domain.js'
+import { reportRows, reportCSV } from '../../frontend/src/demo/reports/report-data.js'
+import { encryptBackup, decryptBackup } from '../../frontend/src/demo/settings/backup-crypto.js'
 
 test('xóa điểm danh thử chỉ tác động môn hôm nay và kiểm tra quyền', () => {
   const db = seedData()

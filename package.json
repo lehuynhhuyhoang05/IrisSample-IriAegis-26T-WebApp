@@ -10,8 +10,8 @@
     "preview": "vite preview",
     "test": "node --test tests/unit/*.test.js",
     "lint": "eslint .",
-    "format": "prettier --write \"src/**/*.{js,jsx,css}\"",
-    "format:check": "prettier --check \"src/**/*.{js,jsx,css}\"",
+    "format": "prettier --write \"frontend/src/**/*.{js,jsx,css}\"",
+    "format:check": "prettier --check \"frontend/src/**/*.{js,jsx,css}\"",
     "test:ui": "playwright test",
     "test:webkit": "playwright test --config playwright.webkit.config.js",
     "test:integration": "playwright test --config playwright.integration.config.js"
