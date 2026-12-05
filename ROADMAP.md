@@ -2,7 +2,7 @@
 
 **Mục tiêu sản phẩm.** Giảng viên có thể đăng nhập, quản lý lớp, ghi nhận điểm danh và xem báo cáo. Luồng điểm danh bằng khuôn mặt sẽ có bước kiểm tra liveness và xác minh danh tính. Hệ thống có bản demo triển khai được với dữ liệu giả và hướng dẫn chạy lại.
 
-**Mốc ban đầu.** Repo phát triển là `lehuynhhuyhoang05/IrisSample-IriAegis-26T-WebApp`. Frontend React/Vite tại commit `a2e9698` trên `HuyHoang` là mốc đối chiếu. Các hạng mục F01–F04 (Java/PostgreSQL), A01–A02 (dịch vụ AI 192d & xác minh 1:1), R01 (Docker Compose + sao lưu/khôi phục) và P01 (chuẩn hóa mã nguồn & tài liệu) đã được triển khai trên `feat/java-foundation`. Xem [đối chiếu API](docs/archive/DOI-CHIEU-API-SERVER.md) và [tích hợp liveness](docs/engineering/LIVENESS.md).
+**Mốc ban đầu.** Repo phát triển là `lehuynhhuyhoang05/IrisSample-IriAegis-26T-WebApp`. Frontend React/Vite tại commit `a2e9698` trên `HuyHoang` là mốc đối chiếu. Các hạng mục F01–F04 (Java/PostgreSQL), A01–A02 (dịch vụ AI 192d & xác minh 1:1), R01 (Docker Compose + sao lưu/khôi phục) và P01 (chuẩn hóa mã nguồn & tài liệu) đã được triển khai trên `feat/java-foundation`. Xem [đối chiếu API](docs/archive/api-server-comparison.md) và [tích hợp liveness](docs/engineering/LIVENESS.md).
 
 ## Bộ kế hoạch triển khai
 

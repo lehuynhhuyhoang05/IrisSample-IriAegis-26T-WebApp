@@ -1,19 +1,17 @@
 # Community 85
 
-> 52 nodes
+> 53 nodes
 
 ## Key Concepts
 
-- **numpy** (53 connections)
-- **align_face_112()** (21 connections) — `ai/alignment.py`
-- **BiometricError** (18 connections) — `ai/errors.py`
+- **pipeline.py** (40 connections) — `ai/pipeline.py`
+- **BiometricError** (19 connections) — `ai/errors.py`
 - **test_pipeline.py** (18 connections) — `ai/tests/test_pipeline.py`
 - **cv2** (18 connections)
 - **assess_face_quality()** (16 connections) — `ai/quality.py`
 - **test_quality.py** (14 connections) — `ai/tests/test_quality.py`
-- **extract_5pts_from_mediapipe()** (12 connections) — `ai/alignment.py`
-- **alignment.py** (12 connections) — `ai/alignment.py`
-- **quality.py** (12 connections) — `ai/quality.py`
+- **alignment.py** (13 connections) — `ai/alignment.py`
+- **quality.py** (13 connections) — `ai/quality.py`
 - **pytest** (12 connections)
 - **test_alignment.py** (11 connections) — `ai/tests/test_alignment.py`
 - **FaceBox** (10 connections) — `ai/pipeline.py`
@@ -29,19 +27,21 @@
 - **test_align_face_112_rejects_degenerate_landmarks()** (5 connections) — `ai/tests/test_alignment.py`
 - **_frontal_landmarks()** (5 connections) — `ai/tests/test_quality.py`
 - **_good_5pts()** (5 connections) — `ai/tests/test_quality.py`
-- *... and 27 more nodes in this community*
+- **_textured_face_112()** (5 connections) — `ai/tests/test_quality.py`
+- **test_extract_5pts_from_mediapipe_uses_iris_when_478_landmarks_present()** (4 connections) — `ai/tests/test_alignment.py`
+- *... and 28 more nodes in this community*
 
 ## Relationships
 
-- [Community 107](Community_107.md) (29 shared connections)
-- [Community 89](Community_89.md) (23 shared connections)
-- [Community 18](Community_18.md) (19 shared connections)
-- [Community 20](Community_20.md) (12 shared connections)
-- [Community 6](Community_6.md) (7 shared connections)
-- [Community 106](Community_106.md) (6 shared connections)
-- [Community 43](Community_43.md) (5 shared connections)
-- [Community 25](Community_25.md) (5 shared connections)
-- [Community 19](Community_19.md) (1 shared connections)
+- [Community 107](Community_107.md) (37 shared connections)
+- [Community 18](Community_18.md) (23 shared connections)
+- [Community 89](Community_89.md) (12 shared connections)
+- [Community 20](Community_20.md) (10 shared connections)
+- [Community 43](Community_43.md) (6 shared connections)
+- [Community 6](Community_6.md) (5 shared connections)
+- [Community 25](Community_25.md) (4 shared connections)
+- [Community 106](Community_106.md) (2 shared connections)
+- [Community 72](Community_72.md) (2 shared connections)
 
 ## Source Files
 
@@ -55,8 +55,8 @@
 
 ## Audit Trail
 
-- EXTRACTED: 229 (99%)
-- INFERRED: 3 (1%)
+- EXTRACTED: 205 (98%)
+- INFERRED: 4 (2%)
 - AMBIGUOUS: 0 (0%)
 
 ---

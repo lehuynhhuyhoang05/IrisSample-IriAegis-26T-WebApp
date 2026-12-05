@@ -1,78 +1,78 @@
 # Community 0
 
-> 70 nodes
+> 97 nodes
 
 ## Key Concepts
 
-- **Button()** (80 connections) — `src/ui/components.jsx`
-- **Field()** (57 connections) — `src/ui/components.jsx`
-- **useTask()** (54 connections) — `src/shared/use-task.js`
+- **Field()** (66 connections) — `frontend/src/ui/components.jsx`
+- **useTask()** (54 connections) — `frontend/src/shared/use-task.js`
+- **Dialog()** (50 connections) — `frontend/src/ui/components.jsx`
 - **react** (50 connections) — `package.json`
-- **ServerPortal.jsx** (48 connections) — `src/server/ServerPortal.jsx`
-- **Dialog()** (47 connections) — `src/ui/components.jsx`
-- **ServerReportsPage.jsx** (39 connections) — `src/server/reports/ServerReportsPage.jsx`
-- **useServer()** (37 connections) — `src/server/auth/ServerSessionProvider.jsx`
-- **ServerDetailPage.jsx** (37 connections) — `src/server/catalog/ServerDetailPage.jsx`
-- **RequestError()** (36 connections) — `src/server/components/ServerResourceControls.jsx`
-- **ServerCatalogPage.jsx** (36 connections) — `src/server/catalog/ServerCatalogPage.jsx`
-- **ServerResourceControls.jsx** (30 connections) — `src/server/components/ServerResourceControls.jsx`
-- **ServerSessionProvider.jsx** (29 connections) — `src/server/auth/ServerSessionProvider.jsx`
-- **ServerEmailPage.jsx** (29 connections) — `src/server/email/ServerEmailPage.jsx`
-- **ServerReportsPage()** (26 connections) — `src/server/reports/ServerReportsPage.jsx`
-- **ServerEntityForm.jsx** (25 connections) — `src/server/catalog/ServerEntityForm.jsx`
-- **useServerResource()** (23 connections) — `src/server/api/use-server-resource.js`
-- **use-task.js** (23 connections) — `src/shared/use-task.js`
-- **ServerEmailPage()** (22 connections) — `src/server/email/ServerEmailPage.jsx`
-- **CsvImportDialog.jsx** (22 connections) — `src/server/jobs/CsvImportDialog.jsx`
-- **ResourceState()** (21 connections) — `src/server/components/ServerResourceControls.jsx`
-- **ServerCatalogPage()** (20 connections) — `src/server/catalog/ServerCatalogPage.jsx`
-- **Content()** (20 connections) — `src/server/ServerPortal.jsx`
-- **ServerAuthPage.jsx** (20 connections) — `src/server/auth/ServerAuthPage.jsx`
-- **StudentPhotoDialog.jsx** (20 connections) — `src/server/catalog/StudentPhotoDialog.jsx`
-- *... and 45 more nodes in this community*
+- **ServerAttendancePage.jsx** (49 connections) — `frontend/src/server/attendance/ServerAttendancePage.jsx`
+- **ServerPortal.jsx** (48 connections) — `frontend/src/server/ServerPortal.jsx`
+- **DataTable()** (39 connections) — `frontend/src/ui/components.jsx`
+- **ServerReportsPage.jsx** (39 connections) — `frontend/src/server/reports/ServerReportsPage.jsx`
+- **useServer()** (37 connections) — `frontend/src/server/auth/ServerSessionProvider.jsx`
+- **ServerDetailPage.jsx** (37 connections) — `frontend/src/server/catalog/ServerDetailPage.jsx`
+- **RequestError()** (36 connections) — `frontend/src/server/components/ServerResourceControls.jsx`
+- **EmptyState()** (36 connections) — `frontend/src/ui/components.jsx`
+- **ServerCatalogPage.jsx** (36 connections) — `frontend/src/server/catalog/ServerCatalogPage.jsx`
+- **ServerResourceControls.jsx** (30 connections) — `frontend/src/server/components/ServerResourceControls.jsx`
+- **ServerSessionProvider.jsx** (29 connections) — `frontend/src/server/auth/ServerSessionProvider.jsx`
+- **ServerEmailPage.jsx** (29 connections) — `frontend/src/server/email/ServerEmailPage.jsx`
+- **ServerAttendancePage()** (27 connections) — `frontend/src/server/attendance/ServerAttendancePage.jsx`
+- **ServerReportsPage()** (26 connections) — `frontend/src/server/reports/ServerReportsPage.jsx`
+- **ServerEntityForm.jsx** (25 connections) — `frontend/src/server/catalog/ServerEntityForm.jsx`
+- **useServerResource()** (23 connections) — `frontend/src/server/api/use-server-resource.js`
+- **use-task.js** (23 connections) — `frontend/src/shared/use-task.js`
+- **ServerEmailPage()** (22 connections) — `frontend/src/server/email/ServerEmailPage.jsx`
+- **ResourceState()** (21 connections) — `frontend/src/server/components/ServerResourceControls.jsx`
+- **api-contract.js** (21 connections) — `frontend/src/server/api/api-contract.js`
+- **ServerCatalogPage()** (20 connections) — `frontend/src/server/catalog/ServerCatalogPage.jsx`
+- *... and 72 more nodes in this community*
 
 ## Relationships
 
-- [Community 22](Community_22.md) (137 shared connections)
-- [Community 36](Community_36.md) (93 shared connections)
-- [Community 13](Community_13.md) (80 shared connections)
-- [Community 2](Community_2.md) (46 shared connections)
-- [Community 21](Community_21.md) (37 shared connections)
+- [Community 26](Community_26.md) (124 shared connections)
+- [Community 15](Community_15.md) (100 shared connections)
+- [Community 13](Community_13.md) (65 shared connections)
+- [Community 2](Community_2.md) (50 shared connections)
+- [Community 22](Community_22.md) (33 shared connections)
+- [Community 52](Community_52.md) (20 shared connections)
+- [Community 21](Community_21.md) (18 shared connections)
 - [Community 69](Community_69.md) (8 shared connections)
-- [Community 116](Community_116.md) (5 shared connections)
-- [Community 27](Community_27.md) (2 shared connections)
-- [Community 53](Community_53.md) (2 shared connections)
-- [Community 45](Community_45.md) (2 shared connections)
-- [Community 17](Community_17.md) (1 shared connections)
-- [Community 32](Community_32.md) (1 shared connections)
+- [Community 35](Community_35.md) (3 shared connections)
+- [Community 32](Community_32.md) (3 shared connections)
+- [Community 38](Community_38.md) (3 shared connections)
+- [Community 24](Community_24.md) (2 shared connections)
 
 ## Source Files
 
-- `package.json`
-- `src/app/data-mode.js`
-- `src/server/ServerPortal.jsx`
-- `src/server/api/api-client.js`
-- `src/server/api/api-contract.js`
-- `src/server/api/dates.js`
-- `src/server/api/use-server-resource.js`
-- `src/server/auth/ServerAuthPage.jsx`
-- `src/server/auth/ServerProfilePage.jsx`
-- `src/server/auth/ServerSessionProvider.jsx`
-- `src/server/catalog/ServerCatalogPage.jsx`
-- `src/server/catalog/ServerDetailPage.jsx`
-- `src/server/catalog/ServerEntityForm.jsx`
-- `src/server/catalog/ServerHomePage.jsx`
-- `src/server/catalog/StudentPhotoDialog.jsx`
-- `src/server/catalog/SubjectPicker.jsx`
-- `src/server/catalog/catalog-entities.js`
-- `src/server/components/ServerResourceControls.jsx`
-- `src/server/email/ServerEmailPage.jsx`
-- `src/server/jobs/CsvImportDialog.jsx`
+- `frontend/src/app/data-mode.js`
+- `frontend/src/server/ServerPortal.jsx`
+- `frontend/src/server/api/api-client.js`
+- `frontend/src/server/api/api-contract.js`
+- `frontend/src/server/api/dates.js`
+- `frontend/src/server/api/use-all-server-pages.js`
+- `frontend/src/server/api/use-server-resource.js`
+- `frontend/src/server/attendance/ServerAttendancePage.jsx`
+- `frontend/src/server/auth/ServerAuthPage.jsx`
+- `frontend/src/server/auth/ServerProfilePage.jsx`
+- `frontend/src/server/auth/ServerSessionProvider.jsx`
+- `frontend/src/server/catalog/ServerCatalogPage.jsx`
+- `frontend/src/server/catalog/ServerDetailPage.jsx`
+- `frontend/src/server/catalog/ServerEntityForm.jsx`
+- `frontend/src/server/catalog/ServerHomePage.jsx`
+- `frontend/src/server/catalog/StudentPhotoDialog.jsx`
+- `frontend/src/server/catalog/SubjectPicker.jsx`
+- `frontend/src/server/catalog/catalog-entities.js`
+- `frontend/src/server/components/ServerResourceControls.jsx`
+- `frontend/src/server/email/ServerEmailPage.jsx`
 
 ## Audit Trail
 
-- EXTRACTED: 827 (100%)
-- INFERRED: 2 (0%)
+- EXTRACTED: 943 (100%)
+- INFERRED: 4 (0%)
 - AMBIGUOUS: 0 (0%)
 
 ---

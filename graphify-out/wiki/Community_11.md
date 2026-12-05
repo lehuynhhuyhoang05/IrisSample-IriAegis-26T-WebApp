@@ -1,71 +1,67 @@
 # Community 11
 
-> 78 nodes
+> 40 nodes
 
 ## Key Concepts
 
-- **Sessions** (49 connections) — `backend/src/main/java/vn/iriaegis/auth/Sessions.java`
-- **org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder** (29 connections)
-- **StudentAuth.java** (23 connections) — `backend/src/main/java/vn/iriaegis/studentportal/StudentAuth.java`
-- **StudentAuth** (20 connections) — `backend/src/main/java/vn/iriaegis/studentportal/StudentAuth.java`
+- **Sessions** (52 connections) — `backend/src/main/java/vn/iriaegis/auth/Sessions.java`
 - **AuthController** (19 connections) — `backend/src/main/java/vn/iriaegis/auth/AuthController.java`
-- **Sessions.java** (19 connections) — `backend/src/main/java/vn/iriaegis/auth/Sessions.java`
-- **AuthRateLimiter** (12 connections) — `backend/src/main/java/vn/iriaegis/auth/AuthRateLimiter.java`
-- **org.springframework.stereotype.Component** (12 connections)
 - **.login()** (11 connections) — `backend/src/main/java/vn/iriaegis/auth/AuthController.java`
-- **.check()** (10 connections) — `backend/src/main/java/vn/iriaegis/auth/AuthRateLimiter.java`
-- **AuthRateLimiter.java** (10 connections) — `backend/src/main/java/vn/iriaegis/auth/AuthRateLimiter.java`
-- **DemoSeed.java** (10 connections) — `backend/src/main/java/vn/iriaegis/system/DemoSeed.java`
-- **AuthRateLimiterTest.java** (10 connections) — `backend/src/test/java/vn/iriaegis/auth/AuthRateLimiterTest.java`
-- **PasswordChange** (9 connections) — `backend/src/main/java/vn/iriaegis/auth/PasswordChange.java`
-- **DemoSeed** (9 connections) — `backend/src/main/java/vn/iriaegis/system/DemoSeed.java`
-- **.login()** (9 connections) — `backend/src/main/java/vn/iriaegis/studentportal/StudentAuth.java`
-- **PasswordChange.java** (9 connections) — `backend/src/main/java/vn/iriaegis/auth/PasswordChange.java`
-- **RootAdminBootstrap** (8 connections) — `backend/src/main/java/vn/iriaegis/system/RootAdminBootstrap.java`
-- **org.springframework.security.oauth2.jwt.JwtDecoder** (8 connections)
-- **org.springframework.security.oauth2.jwt.JwtEncoder** (8 connections)
-- **duration** (8 connections)
+- **ClassSessionController** (10 connections) — `backend/src/main/java/vn/iriaegis/attendance/ClassSessionController.java`
+- **StudentPhotoController** (9 connections) — `backend/src/main/java/vn/iriaegis/enrollment/StudentPhotoController.java`
+- **.requireAccount()** (9 connections) — `backend/src/main/java/vn/iriaegis/auth/Sessions.java`
+- **.change()** (9 connections) — `backend/src/main/java/vn/iriaegis/auth/PasswordChange.java`
+- **.open()** (8 connections) — `backend/src/main/java/vn/iriaegis/attendance/ClassSessionController.java`
+- **.start()** (8 connections) — `backend/src/main/java/vn/iriaegis/auth/Sessions.java`
+- **StudentCsvController** (7 connections) — `backend/src/main/java/vn/iriaegis/enrollment/StudentCsvController.java`
 - **.refresh()** (6 connections) — `backend/src/main/java/vn/iriaegis/auth/Sessions.java`
 - **.refresh()** (6 connections) — `backend/src/main/java/vn/iriaegis/auth/AuthController.java`
-- **.AuthController()** (6 connections) — `backend/src/main/java/vn/iriaegis/auth/AuthController.java`
-- **.StudentAuth()** (6 connections) — `backend/src/main/java/vn/iriaegis/studentportal/StudentAuth.java`
-- *... and 53 more nodes in this community*
+- **LoginTokens** (5 connections) — `backend/src/main/java/vn/iriaegis/auth/Sessions.java`
+- **.verify()** (5 connections) — `backend/src/main/java/vn/iriaegis/auth/Sessions.java`
+- **.changePassword()** (5 connections) — `backend/src/main/java/vn/iriaegis/auth/AuthController.java`
+- **.logout()** (5 connections) — `backend/src/main/java/vn/iriaegis/auth/AuthController.java`
+- **.me()** (5 connections) — `backend/src/main/java/vn/iriaegis/auth/AuthController.java`
+- **RefreshedToken** (4 connections) — `backend/src/main/java/vn/iriaegis/auth/Sessions.java`
+- **RefreshRequest** (4 connections) — `backend/src/main/java/vn/iriaegis/auth/AuthController.java`
+- **.decodeAccess()** (4 connections) — `backend/src/main/java/vn/iriaegis/auth/Sessions.java`
+- **.revoke()** (4 connections) — `backend/src/main/java/vn/iriaegis/auth/Sessions.java`
+- **.EmailReportController()** (4 connections) — `backend/src/main/java/vn/iriaegis/email/EmailReportController.java`
+- **LoginRequest** (3 connections) — `backend/src/main/java/vn/iriaegis/auth/AuthController.java`
+- **PasswordRequest** (3 connections) — `backend/src/main/java/vn/iriaegis/auth/AuthController.java`
+- **.ClassSessionController()** (3 connections) — `backend/src/main/java/vn/iriaegis/attendance/ClassSessionController.java`
+- *... and 15 more nodes in this community*
 
 ## Relationships
 
-- [Community 7](Community_7.md) (46 shared connections)
-- [Community 10](Community_10.md) (45 shared connections)
-- [Community 3](Community_3.md) (43 shared connections)
-- [Community 4](Community_4.md) (13 shared connections)
-- [Community 5](Community_5.md) (9 shared connections)
-- [Community 76](Community_76.md) (8 shared connections)
-- [Community 37](Community_37.md) (6 shared connections)
-- [Community 28](Community_28.md) (4 shared connections)
-- [Community 9](Community_9.md) (2 shared connections)
-- [Community 33](Community_33.md) (2 shared connections)
-- [Community 48](Community_48.md) (2 shared connections)
-- [Community 1](Community_1.md) (2 shared connections)
+- [Community 10](Community_10.md) (29 shared connections)
+- [Community 42](Community_42.md) (20 shared connections)
+- [Community 76](Community_76.md) (15 shared connections)
+- [Community 37](Community_37.md) (12 shared connections)
+- [Community 3](Community_3.md) (11 shared connections)
+- [Community 29](Community_29.md) (6 shared connections)
+- [Community 33](Community_33.md) (4 shared connections)
+- [Community 48](Community_48.md) (4 shared connections)
+- [Community 56](Community_56.md) (3 shared connections)
+- [Community 65](Community_65.md) (2 shared connections)
+- [Community 4](Community_4.md) (1 shared connections)
+- [Community 1](Community_1.md) (1 shared connections)
 
 ## Source Files
 
 - `backend/src/main/java/vn/iriaegis/attendance/ClassSessionController.java`
-- `backend/src/main/java/vn/iriaegis/auth/Accounts.java`
-- `backend/src/main/java/vn/iriaegis/auth/AdminController.java`
 - `backend/src/main/java/vn/iriaegis/auth/AuthController.java`
-- `backend/src/main/java/vn/iriaegis/auth/AuthRateLimiter.java`
 - `backend/src/main/java/vn/iriaegis/auth/PasswordChange.java`
 - `backend/src/main/java/vn/iriaegis/auth/Sessions.java`
+- `backend/src/main/java/vn/iriaegis/email/EmailReportController.java`
 - `backend/src/main/java/vn/iriaegis/enrollment/StudentController.java`
+- `backend/src/main/java/vn/iriaegis/enrollment/StudentCsvController.java`
 - `backend/src/main/java/vn/iriaegis/enrollment/StudentPhotoController.java`
-- `backend/src/main/java/vn/iriaegis/studentportal/StudentAuth.java`
-- `backend/src/main/java/vn/iriaegis/system/DemoSeed.java`
-- `backend/src/main/java/vn/iriaegis/system/RootAdminBootstrap.java`
-- `backend/src/test/java/vn/iriaegis/auth/AuthRateLimiterTest.java`
+- `backend/src/main/java/vn/iriaegis/jobs/JobController.java`
 
 ## Audit Trail
 
-- EXTRACTED: 323 (96%)
-- INFERRED: 14 (4%)
+- EXTRACTED: 163 (92%)
+- INFERRED: 14 (8%)
 - AMBIGUOUS: 0 (0%)
 
 ---

@@ -99,7 +99,7 @@ npm.cmd run test:integration   # Playwright E2E (Chromium + WebKit) với Java +
 
 | Đường dẫn | Vai trò |
 |---|---|
-| `src/` | Frontend React/Vite (`server/`, `demo/`, `student/`, `liveness/`, `camera/`, `ui/`, `shared/`). Xem [SOURCE-MAP.md](docs/engineering/SOURCE-MAP.md). |
+| `frontend/` | Frontend React/Vite (`frontend/src/`: `server/`, `demo/`, `student/`, `liveness/`, `camera/`, `ui/`, `shared/` và `frontend/public/`). Xem [SOURCE-MAP.md](docs/engineering/SOURCE-MAP.md). |
 | `backend/` | Spring Boot 4 + Flyway `V1–V16` + `pgvector` + `JdbcClient` chia theo vertical slice (`auth`, `catalog`, `enrollment`, `attendance`, `biometrics`, `email`, `jobs`, `system`, `web`). |
 | `ai/` | FastAPI inference (`pipeline.py`, `pad.py`, `alignment.py`, `quality.py`, `calibration.py`), benchmark (`benchmark.py`), lượng tử hóa (`scripts/quantize_arcface_int8.py`), bộ đánh giá (`eval/`), và `tests/`. |
 | `infra/` | `compose.yaml`, `compose.dev.yaml`, `nginx.conf`, `web.Dockerfile`, script sao lưu/khôi phục PostgreSQL (`scripts/backup-db.*`, `scripts/restore-db.*`). |

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { predictLiveness, validateLivenessResult } from '../../src/liveness/liveness-api.js'
-import { getLivenessCrop } from '../../src/liveness/liveness-crop.js'
+import { predictLiveness, validateLivenessResult } from '../../frontend/src/liveness/liveness-api.js'
+import { getLivenessCrop } from '../../frontend/src/liveness/liveness-crop.js'
 
 const real = { status: 'success', result: 'REAL', is_real: true, real_score: 0.83, spoof_score: 0.15, threshold_used: 0.108 }
 const blob = new Blob(['jpeg-test-fixture'], { type: 'image/jpeg' })

@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { getCoverCrop } from '../../src/camera/preview-crop.js'
+import { getCoverCrop } from '../../frontend/src/camera/preview-crop.js'
 
 test('cắt giữa frame ngang theo vùng preview dọc', () => {
   assert.deepEqual(getCoverCrop(1280, 720, 360, 450), { x: 352, y: 0, width: 576, height: 720 })

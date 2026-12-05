@@ -1,58 +1,63 @@
 # Community 76
 
-> 25 nodes
+> 31 nodes
 
 ## Key Concepts
 
-- **PasswordRecovery.java** (21 connections) — `backend/src/main/java/vn/iriaegis/auth/PasswordRecovery.java`
+- **Accounts** (34 connections) — `backend/src/main/java/vn/iriaegis/auth/Accounts.java`
+- **org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder** (29 connections)
 - **PasswordRecovery** (18 connections) — `backend/src/main/java/vn/iriaegis/auth/PasswordRecovery.java`
-- **RecoveryController** (10 connections) — `backend/src/main/java/vn/iriaegis/auth/RecoveryController.java`
+- **.read()** (10 connections) — `backend/src/main/java/vn/iriaegis/auth/Accounts.java`
 - **org.springframework.mail.javamail.JavaMailSender** (10 connections)
+- **PasswordChange** (9 connections) — `backend/src/main/java/vn/iriaegis/auth/PasswordChange.java`
 - **.reset()** (9 connections) — `backend/src/main/java/vn/iriaegis/auth/PasswordRecovery.java`
-- **java.security.SecureRandom** (8 connections)
-- **org.slf4j.Logger** (8 connections)
+- **.ReportEmailJobs()** (9 connections) — `backend/src/main/java/vn/iriaegis/email/ReportEmailJobs.java`
+- **PasswordChange.java** (9 connections) — `backend/src/main/java/vn/iriaegis/auth/PasswordChange.java`
+- **.get()** (7 connections) — `backend/src/main/java/vn/iriaegis/auth/Accounts.java`
 - **.PasswordRecovery()** (7 connections) — `backend/src/main/java/vn/iriaegis/auth/PasswordRecovery.java`
-- **.forgot()** (7 connections) — `backend/src/main/java/vn/iriaegis/auth/RecoveryController.java`
-- **.reset()** (7 connections) — `backend/src/main/java/vn/iriaegis/auth/RecoveryController.java`
+- **.detail()** (6 connections) — `backend/src/main/java/vn/iriaegis/auth/Accounts.java`
+- **.lockCredential()** (6 connections) — `backend/src/main/java/vn/iriaegis/auth/Accounts.java`
+- **.AuthController()** (6 connections) — `backend/src/main/java/vn/iriaegis/auth/AuthController.java`
 - **org.springframework.beans.factory.ObjectProvider** (6 connections)
+- **Credential** (5 connections) — `backend/src/main/java/vn/iriaegis/auth/Accounts.java`
+- **.create()** (5 connections) — `backend/src/main/java/vn/iriaegis/auth/Accounts.java`
+- **.findByEmail()** (5 connections) — `backend/src/main/java/vn/iriaegis/auth/Accounts.java`
 - **.deliver()** (5 connections) — `backend/src/main/java/vn/iriaegis/auth/PasswordRecovery.java`
 - **.sendCode()** (5 connections) — `backend/src/main/java/vn/iriaegis/auth/PasswordRecovery.java`
-- **ResetRequest** (3 connections) — `backend/src/main/java/vn/iriaegis/auth/RecoveryController.java`
+- **Registration** (4 connections) — `backend/src/main/java/vn/iriaegis/auth/Accounts.java`
+- **.findActiveSession()** (4 connections) — `backend/src/main/java/vn/iriaegis/auth/Accounts.java`
+- **.findCredential()** (4 connections) — `backend/src/main/java/vn/iriaegis/auth/Accounts.java`
+- **.PasswordChange()** (4 connections) — `backend/src/main/java/vn/iriaegis/auth/PasswordChange.java`
 - **.invalidToken()** (3 connections) — `backend/src/main/java/vn/iriaegis/auth/PasswordRecovery.java`
-- **.digest()** (3 connections) — `backend/src/main/java/vn/iriaegis/auth/PasswordRecovery.java`
-- **.RecoveryController()** (3 connections) — `backend/src/main/java/vn/iriaegis/auth/RecoveryController.java`
-- **org.springframework.core.task.TaskExecutor** (3 connections)
-- **ForgotRequest** (2 connections) — `backend/src/main/java/vn/iriaegis/auth/RecoveryController.java`
-- **.toString()** (2 connections) — `backend/src/main/java/vn/iriaegis/auth/RecoveryController.java`
-- **mailexception** (2 connections)
-- **nosuchalgorithmexception** (2 connections)
-- **Override** (1 connections)
-- **qualifier** (1 connections)
-- **taskrejectedexception** (1 connections)
+- *... and 6 more nodes in this community*
 
 ## Relationships
 
-- [Community 7](Community_7.md) (17 shared connections)
-- [Community 3](Community_3.md) (16 shared connections)
-- [Community 11](Community_11.md) (8 shared connections)
-- [Community 10](Community_10.md) (7 shared connections)
-- [Community 4](Community_4.md) (5 shared connections)
-- [Community 9](Community_9.md) (4 shared connections)
+- [Community 3](Community_3.md) (19 shared connections)
+- [Community 33](Community_33.md) (15 shared connections)
+- [Community 11](Community_11.md) (15 shared connections)
+- [Community 29](Community_29.md) (11 shared connections)
+- [Community 55](Community_55.md) (7 shared connections)
+- [Community 36](Community_36.md) (7 shared connections)
+- [Community 56](Community_56.md) (7 shared connections)
+- [Community 9](Community_9.md) (6 shared connections)
+- [Community 10](Community_10.md) (5 shared connections)
+- [Community 37](Community_37.md) (4 shared connections)
+- [Community 7](Community_7.md) (4 shared connections)
 - [Community 88](Community_88.md) (2 shared connections)
-- [Community 1](Community_1.md) (1 shared connections)
-- [Community 48](Community_48.md) (1 shared connections)
-- [Community 5](Community_5.md) (1 shared connections)
-- [Community 37](Community_37.md) (1 shared connections)
 
 ## Source Files
 
+- `backend/src/main/java/vn/iriaegis/auth/Accounts.java`
+- `backend/src/main/java/vn/iriaegis/auth/AuthController.java`
+- `backend/src/main/java/vn/iriaegis/auth/PasswordChange.java`
 - `backend/src/main/java/vn/iriaegis/auth/PasswordRecovery.java`
-- `backend/src/main/java/vn/iriaegis/auth/RecoveryController.java`
+- `backend/src/main/java/vn/iriaegis/email/ReportEmailJobs.java`
 
 ## Audit Trail
 
-- EXTRACTED: 97 (92%)
-- INFERRED: 8 (8%)
+- EXTRACTED: 156 (91%)
+- INFERRED: 15 (9%)
 - AMBIGUOUS: 0 (0%)
 
 ---

@@ -1,16 +1,16 @@
 # Community 18
 
-> 48 nodes
+> 45 nodes
 
 ## Key Concepts
 
-- **eval_verification.py** (32 connections) — `ai/eval/eval_verification.py`
-- **metrics.py** (22 connections) — `ai/eval/metrics.py`
+- **numpy** (53 connections)
+- **eval_verification.py** (33 connections) — `ai/eval/eval_verification.py`
+- **metrics.py** (23 connections) — `ai/eval/metrics.py`
 - **run_verification_benchmark()** (19 connections) — `ai/eval/eval_verification.py`
 - **test_eval_metrics.py** (16 connections) — `ai/tests/test_eval_metrics.py`
 - **compute_iso_pad_metrics()** (15 connections) — `ai/eval/metrics.py`
 - **compute_roc_det()** (15 connections) — `ai/eval/metrics.py`
-- **load_lfw_official_pairs()** (14 connections) — `ai/eval/dataset.py`
 - **compute_verification_summary()** (14 connections) — `ai/eval/metrics.py`
 - **Any** (13 connections)
 - **math** (13 connections)
@@ -24,35 +24,36 @@
 - **compute_ece()** (9 connections) — `ai/eval/metrics.py`
 - **bootstrap_metric_ci()** (8 connections) — `ai/eval/metrics.py`
 - **reliability_bins()** (7 connections) — `ai/eval/metrics.py`
-- **PairRecord** (6 connections) — `ai/eval/dataset.py`
 - **shift_platt_to_threshold()** (6 connections) — `ai/eval/metrics.py`
 - **test_platt_scaling_converges_and_improves_calibration()** (6 connections) — `ai/tests/test_eval_metrics.py`
 - **ndarray** (6 connections)
 - **_plot_platt_reliability()** (5 connections) — `ai/eval/eval_verification.py`
-- *... and 23 more nodes in this community*
+- **_score_pairs()** (5 connections) — `ai/eval/eval_verification.py`
+- *... and 20 more nodes in this community*
 
 ## Relationships
 
-- [Community 25](Community_25.md) (19 shared connections)
-- [Community 85](Community_85.md) (19 shared connections)
-- [Community 6](Community_6.md) (7 shared connections)
-- [Community 106](Community_106.md) (7 shared connections)
-- [Community 20](Community_20.md) (7 shared connections)
-- [Community 89](Community_89.md) (3 shared connections)
-- [Community 107](Community_107.md) (1 shared connections)
-- [Community 1](Community_1.md) (1 shared connections)
+- [Community 85](Community_85.md) (23 shared connections)
+- [Community 20](Community_20.md) (18 shared connections)
+- [Community 25](Community_25.md) (10 shared connections)
+- [Community 6](Community_6.md) (6 shared connections)
+- [Community 107](Community_107.md) (6 shared connections)
+- [Community 89](Community_89.md) (6 shared connections)
+- [Community 106](Community_106.md) (4 shared connections)
+- [Community 72](Community_72.md) (4 shared connections)
+- [Community 43](Community_43.md) (1 shared connections)
+- [Community 19](Community_19.md) (1 shared connections)
 
 ## Source Files
 
-- `ai/eval/dataset.py`
 - `ai/eval/eval_verification.py`
 - `ai/eval/metrics.py`
 - `ai/tests/test_eval_metrics.py`
 
 ## Audit Trail
 
-- EXTRACTED: 203 (99%)
-- INFERRED: 2 (1%)
+- EXTRACTED: 228 (100%)
+- INFERRED: 1 (0%)
 - AMBIGUOUS: 0 (0%)
 
 ---

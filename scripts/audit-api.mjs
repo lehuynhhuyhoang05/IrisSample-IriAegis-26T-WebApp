@@ -48,7 +48,7 @@ export function audit() {
   const excluded = [...operations.keys()].filter(key => key.includes('/sync/'))
   const missing = web.filter(key => !coverage[key])
   const extra = Object.keys(coverage).filter(key => !operations.has(key))
-  for (const [file] of Object.values(coverage)) if (!fs.existsSync(new URL(`../src/server/${file}`, import.meta.url))) extra.push(`File không có: ${file}`)
+  for (const [file] of Object.values(coverage)) if (!fs.existsSync(new URL(`../frontend/src/server/${file}`, import.meta.url))) extra.push(`File không có: ${file}`)
   return { web, excluded, missing, extra, duplicates }
 }
 if (process.argv[1] && new URL(import.meta.url).pathname.toLowerCase().endsWith(process.argv[1].replaceAll('\\', '/').split('/').at(-1).toLowerCase())) {

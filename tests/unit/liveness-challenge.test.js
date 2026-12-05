@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { FlashSampler } from '../../src/liveness/flash-challenge.js'
-import { appendLivenessChallenge, requestLivenessChallenge } from '../../src/liveness/liveness-api.js'
+import { FlashSampler } from '../../frontend/src/liveness/flash-challenge.js'
+import { appendLivenessChallenge, requestLivenessChallenge } from '../../frontend/src/liveness/liveness-api.js'
 
 const sampleRGB = {
   baseline: { r: 100, g: 100, b: 100 },

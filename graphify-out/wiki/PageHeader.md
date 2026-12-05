@@ -1,8 +1,8 @@
 # PageHeader()
 
-> God node · 46 connections · `src/ui/components.jsx`
+> God node · 48 connections · `frontend/src/ui/components.jsx`
 
-**Community:** [Community 36](Community_36.md)
+**Community:** [Community 15](Community_15.md)
 
 ## Connections by Relation
 
@@ -10,6 +10,7 @@
 - DemoAttendancePage() `EXTRACTED`
 - CourseDetail() `EXTRACTED`
 - DemoReportsPage() `EXTRACTED`
+- ServerAttendancePage() `EXTRACTED`
 - DemoEmailPage() `EXTRACTED`
 - ServerReportsPage() `EXTRACTED`
 - DemoCatalogPage() `EXTRACTED`
@@ -26,14 +27,14 @@
 - DemoSettingsPage() `EXTRACTED`
 - ServerProfilePage() `EXTRACTED`
 - ServerSettingsPage() `EXTRACTED`
-- DemoBiometricsPage() `EXTRACTED`
-- *…and 3 more `calls` connection(s) not listed (lowest-degree first to go)*
+- *…and 4 more `calls` connection(s) not listed (lowest-degree first to go)*
 
 ### contains
 - components.jsx `EXTRACTED`
 
 ### imports
 - DemoCatalogPage.jsx `EXTRACTED`
+- ServerAttendancePage.jsx `EXTRACTED`
 - ServerPortal.jsx `EXTRACTED`
 - DemoAttendancePage.jsx `EXTRACTED`
 - ServerReportsPage.jsx `EXTRACTED`
@@ -52,8 +53,7 @@
 - Foundation.jsx `EXTRACTED`
 - ServerSettingsPage.jsx `EXTRACTED`
 - DemoBiometricsPage.jsx `EXTRACTED`
-- ServerHomePage.jsx `EXTRACTED`
-- *…and 1 more `imports` connection(s) not listed (lowest-degree first to go)*
+- *…and 2 more `imports` connection(s) not listed (lowest-degree first to go)*
 
 ### re_exports
 - index.js `EXTRACTED`

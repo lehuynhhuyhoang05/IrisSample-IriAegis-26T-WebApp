@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.7
-# Build context is the repository root: the face landmarker model lives in public/.
+# Build context is the repository root: the face landmarker model lives in frontend/public/.
 FROM python:3.10-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -24,7 +24,7 @@ COPY ai/scripts/download_models.py ai/scripts/download_models.py
 RUN python ai/scripts/download_models.py
 
 COPY ai/__init__.py ai/alignment.py ai/calibration.py ai/errors.py ai/main.py ai/pad.py ai/pipeline.py ai/quality.py ai/
-COPY public/models/face-landmarker public/models/face-landmarker
+COPY frontend/public/models/face-landmarker frontend/public/models/face-landmarker
 
 USER iriaegis
 EXPOSE 8000

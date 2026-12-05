@@ -6,8 +6,8 @@ COPY package.json package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm \
     npm ci
 COPY index.html vite.config.js ./
-COPY public public
-COPY src src
+COPY frontend/public frontend/public
+COPY frontend/src frontend/src
 RUN npm run build
 
 FROM nginx:1.27-alpine

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readAllPages } from '../../src/server/api/pagination.js'
-import { recipientRows } from '../../src/server/email/parse-recipient-import.js'
+import { readAllPages } from '../../frontend/src/server/api/pagination.js'
+import { recipientRows } from '../../frontend/src/server/email/parse-recipient-import.js'
 
 test('full export preserves filters, restarts offset, follows server pages and reports progress', async () => {
   const requests = [], progress = [], rows = Array.from({ length: 203 }, (_, i) => ({ checkin_id: i }))

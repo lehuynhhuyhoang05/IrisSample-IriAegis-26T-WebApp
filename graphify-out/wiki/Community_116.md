@@ -1,32 +1,26 @@
 # Community 116
 
-> 5 nodes
+> 3 nodes
 
 ## Key Concepts
 
-- **PortalRouter.jsx** (9 connections) — `src/app/PortalRouter.jsx`
-- **DemoPortal()** (5 connections) — `src/demo/DemoPortal.jsx`
-- **ServerPortal()** (5 connections) — `src/server/ServerPortal.jsx`
-- **PortalRouter()** (4 connections) — `src/app/PortalRouter.jsx`
-- **readMode()** (3 connections) — `src/app/data-mode.js`
+- **Bản đồ source frontend** (3 connections) — `docs/engineering/SOURCE-MAP.md`
+- **Đặt tên và chọn vị trí** (2 connections) — `docs/engineering/SOURCE-MAP.md`
+- **Nối backend Java** (1 connections) — `docs/engineering/SOURCE-MAP.md`
 
 ## Relationships
 
-- [Community 0](Community_0.md) (5 shared connections)
-- [Community 22](Community_22.md) (4 shared connections)
-- [Community 21](Community_21.md) (3 shared connections)
+- [Community 27](Community_27.md) (1 shared connections)
+- [Community 0](Community_0.md) (1 shared connections)
 
 ## Source Files
 
-- `src/app/PortalRouter.jsx`
-- `src/app/data-mode.js`
-- `src/demo/DemoPortal.jsx`
-- `src/server/ServerPortal.jsx`
+- `docs/engineering/SOURCE-MAP.md`
 
 ## Audit Trail
 
-- EXTRACTED: 19 (100%)
-- INFERRED: 0 (0%)
+- EXTRACTED: 3 (75%)
+- INFERRED: 1 (25%)
 - AMBIGUOUS: 0 (0%)
 
 ---

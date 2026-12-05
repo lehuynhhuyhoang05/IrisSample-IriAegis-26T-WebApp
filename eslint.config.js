@@ -5,7 +5,7 @@ export default [
   { ignores: ['dist/**', 'node_modules/**', 'test-results/**', 'playwright-report/**', 'ai/**', 'backend/**'] },
   js.configs.recommended,
   {
-    files: ['src/**/*.{js,jsx}'],
+    files: ['frontend/src/**/*.{js,jsx}'],
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'module',
@@ -16,7 +16,7 @@ export default [
   {
     // ESLint core does not count component names used only in JSX as references.
     // Keep other recommended rules active; add JSX-aware lint before enabling this.
-    files: ['src/**/*.jsx'],
+    files: ['frontend/src/**/*.jsx'],
     rules: { 'no-unused-vars': 'off' },
   },
   {
