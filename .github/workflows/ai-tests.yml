@@ -45,4 +45,4 @@ jobs:
         run: python ai/scripts/download_models.py
 
       - name: Run pytest suite
-        run: pytest ai/tests -v
+        run: python -m pytest ai/tests -v
